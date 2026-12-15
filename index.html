@@ -454,6 +454,14 @@ body.dragging [data-dp="rs:"]{outline:2px dashed #ffffff30;outline-offset:2px}
 .tip{padding:10px 0;border-bottom:1px solid #1a2542}.tip:last-of-type{border-bottom:0}
 .tb.mvt th:nth-child(3),.tb.mvt td:nth-child(3){text-align:left}.tb.mvt th:nth-child(2),.tb.mvt td:nth-child(2){text-align:center}
 .ftb td{white-space:nowrap;font-size:13.5px;padding:7px 3px}.ftb td:first-child{white-space:normal;font-size:14px;padding-left:6px}.ftb th{padding:6px 3px}
+/* v13: Spielstände */
+.slc{position:relative;background:var(--s1);border:1px solid #24345a;border-radius:16px;padding:14px 48px 14px 14px;margin-bottom:10px;cursor:pointer}
+.slc.top{border-color:#2ee6a866;background:linear-gradient(180deg,#14304a,var(--s1))}
+.slc .slp{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2ee6a8,#4cb4ff);color:#06101f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;align-self:center}
+.slc .sld{position:absolute;top:8px;right:6px;width:36px;height:36px;border-radius:10px;font-size:16px;opacity:.75;background:transparent}
+.slc .sld:active{background:#fb4d6d33}
+.slc .row{align-items:center}
+.slc.del{padding:14px;border-color:#fb4d6d88;background:linear-gradient(180deg,#3a1420,var(--s1));cursor:default}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -1419,18 +1427,36 @@ const CIC={L:"⚽",P:"🏆",C:"⭐"},CSH=d=>d.k==="L"?"Liga":d.k==="P"?"Pokal":"
 const exTxt=(ex,ps,h)=>ex===2?` i.E. ${h?ps[0]+":"+ps[1]:ps[1]+":"+ps[0]}`:ex===1?" n.V.":"";
 function fxRow(f,meCls){const ex=f[4]?`<div class="xs mu c">${f[4]===2?`i.E. ${f[5]}:${f[6]}`:"n.V."}</div>`:"";const w=f[2]>=0?FM.fxWin(f):-1;return`<div class="fx ${f[0]===S.club||f[1]===S.club?"me":""}"><div class="t h"><span class="ell ${w===f[0]&&f[4]!=null&&meCls?"b":""}">${esc(CL[f[0]][0])}</span>${cb(f[0],"s")}</div><div class="s">${f[2]>=0?`${f[2]}:${f[3]}`:"–:–"}${ex}</div><div class="t">${cb(f[1],"s")}<span class="ell">${esc(CL[f[1]][0])}</span></div></div>`}
 
-/* ---------- save ---------- */
-let svT=null,dbDoc=null,dbMeta=null,dbOk=false,dbBusy=false,dbPend=null;
-function save(now){clearTimeout(svT);const go=()=>{if(!S)return;S.at=Date.now();const t=FM.ser(S);try{localStorage.setItem(LS,t)}catch(e){}queueDb(t)};if(now)go();else svT=setTimeout(go,500)}
-function queueDb(t){if(!dbOk)return;dbPend=t;if(!dbBusy)flushDb()}
-async function flushDb(){dbBusy=true;await new Promise(r=>setTimeout(r,1500));while(dbPend){const t=dbPend,at=S?S.at:Date.now();dbPend=null;try{const CH=200000,n=Math.ceil(t.length/CH);for(let i=0;i<n;i++)await dbDoc(i).set({v:t.slice(i*CH,(i+1)*CH),at});await dbMeta.set({n,at,len:t.length})}catch(e){}}dbBusy=false}
+/* ---------- save: mehrere Spielstände (Slots) ---------- */
+const LSI="mp-slots",LSP="mp-slot-",LSD="mp-del",MAXSL=8;let SLOT=null,svT=null,dbX=null,dbOk=false,dbBusy=false,dbPend=null,qWarn=0;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+function slots(){try{const a=JSON.parse(lsGet(LSI)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function setSlots(a){lsSet(LSI,JSON.stringify(a))}
+const newSlotId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function slotMeta(){const c=S.club;return{id:SLOT,club:c,mgr:S.mgr,season:S.season,week:S.week,day:S.day||0,pos:FM.posOf(S,c),bal:Math.round(S.cr[c].bal),tr:(S.trophies||[]).length,at:S.at||Date.now()}}
+function putMeta(m){const a=slots().filter(x=>x.id!==m.id);a.unshift(m);setSlots(a.sort((x,y)=>(y.at||0)-(x.at||0)))}
+function save(now){clearTimeout(svT);const go=()=>{if(!S||!SLOT)return;S.at=Date.now();const t=FM.ser(S);if(!lsSet(LSP+SLOT,t)&&Date.now()-qWarn>60000){qWarn=Date.now();toast("⚠️ Gerätespeicher voll – lösche alte Spielstände")}putMeta(slotMeta());lsSet("mp-last",SLOT);queueDb(t)};if(now)go();else svT=setTimeout(go,500)}
+function loadSlot(id){const t=lsGet(LSP+id);if(!t)return false;try{const s2=FM.deser(t);const mg=FM.migrate(s2);S=s2;SLOT=id;lsSet("mp-last",id);if(mg)setTimeout(()=>save(true),400);return true}catch(e){return false}}
+function delSlot(id){lsDel(LSP+id);setSlots(slots().filter(x=>x.id!==id));const d=JSON.parse(lsGet(LSD)||"[]");if(!d.includes(id)){d.push(id);lsSet(LSD,JSON.stringify(d))}if(SLOT===id){SLOT=null;S=null}cloudDel()}
+function migrateLegacy(){const t=lsGet(LS);if(!t||slots().some(x=>x.id==="mp"))return;try{const s2=FM.deser(t);FM.migrate(s2);const c=s2.club;if(lsSet(LSP+"mp",FM.ser(s2))){putMeta({id:"mp",club:c,mgr:s2.mgr,season:s2.season,week:s2.week,day:s2.day||0,pos:FM.posOf(s2,c),bal:Math.round(s2.cr[c].bal),tr:(s2.trophies||[]).length,at:s2.at||Date.now()});lsDel(LS)}}catch(e){}}
+/* Cloud (nur im Claude-Artefakt mit Konto): data/users/<uid>/<slot>_<i>, <slot>_meta, Index "slots" */
+function queueDb(t){if(!dbOk||!SLOT)return;dbPend={t,id:SLOT,at:S?S.at:Date.now()};if(!dbBusy)flushDb()}
+async function flushDb(){dbBusy=true;await new Promise(r=>setTimeout(r,1500));while(dbPend){const{t,id,at}=dbPend;dbPend=null;try{const CH=200000,n=Math.ceil(t.length/CH);for(let i=0;i<n;i++)await dbX.doc(id+"_"+i).set({v:t.slice(i*CH,(i+1)*CH),at});await dbX.doc(id+"_meta").set({n,at,len:t.length});await dbX.doc("slots").set({list:slots()})}catch(e){}}dbBusy=false}
+async function cloudDel(){if(!dbOk)return;const d=JSON.parse(lsGet(LSD)||"[]");const left=[];for(const id of d){try{const m=await dbX.doc(id+"_meta").get();const n=m.exists?(m.data().n||0):0;for(let i=0;i<n;i++)await dbX.doc(id+"_"+i).delete();if(m.exists)await dbX.doc(id+"_meta").delete()}catch(e){left.push(id)}}lsSet(LSD,JSON.stringify(left));try{await dbX.doc("slots").set({list:slots()})}catch(e){}}
+async function pullSlot(id,at){const ms=await dbX.doc(id+"_meta").get();if(!ms.exists)return false;const m=ms.data();if(!m||!m.n||(at&&m.at<at))return false;let t="";for(let i=0;i<m.n;i++){const x=await dbX.doc(id+"_"+i).get();const d=x.exists?x.data():null;if(!d||d.at!==m.at)return false;t+=d.v}if(t.length!==m.len)return false;if(!lsSet(LSP+id,t))return false;try{const s2=FM.deser(t),c=s2.club;putMeta({id,club:c,mgr:s2.mgr,season:s2.season,week:s2.week,day:s2.day||0,pos:FM.posOf(s2,c),bal:Math.round(s2.cr[c].bal),tr:(s2.trophies||[]).length,at:m.at})}catch(e){return false}return true}
 async function initDb(){
  try{const c=window.claude;if(!c||!c.use)return;const db=await c.use("db");if(!db)return;const us=await c.use("user");if(!us)return;const uid=await us.id();if(!uid)return;
-  dbDoc=i=>db.doc("data/users/"+uid+"/mp_"+i);dbMeta=db.doc("data/users/"+uid+"/mp_meta");
-  const snap=await Promise.race([dbMeta.get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);
-  if(snap.exists){const m=snap.data();if(m&&m.n&&m.at>((S&&S.at)||0)){let t="";for(let i=0;i<m.n;i++){const s=await dbDoc(i).get();const d=s.exists?s.data():null;if(!d||d.at!==m.at){t=null;break}t+=d.v}if(t&&t.length===m.len){S=FM.deser(t);FM.migrate(S);try{localStorage.setItem(LS,t)}catch(e){}if(!$("#title").hidden)rTitle();else render();toast("Spielstand aus deinem Konto geladen")}}dbOk=true}
-  else if(!(snap.metadata&&snap.metadata.fromCache))dbOk=true;
-  if(dbOk&&S&&S.at)queueDb(FM.ser(S));
+  const base="data/users/"+uid+"/";dbX={doc:k=>db.doc(base+k)};
+  const snap=await Promise.race([dbX.doc("slots").get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);
+  let cl=snap.exists?((snap.data()||{}).list||[]):[];
+  if(!snap.exists){if(snap.metadata&&snap.metadata.fromCache)return;const lm=await dbX.doc("mp_meta").get();if(lm.exists)cl=[{id:"mp",at:(lm.data()||{}).at||0}]}
+  dbOk=true;const del=JSON.parse(lsGet(LSD)||"[]"),loc=slots();let got=0;
+  for(const m of cl){if(!m||!m.id||del.includes(m.id)||m.id===SLOT)continue;const l=loc.find(x=>x.id===m.id);if(!l||(m.at||0)>(l.at||0)||!lsGet(LSP+m.id)){if(await pullSlot(m.id,l?l.at:0))got++}}
+  if(del.length)cloudDel();
+  if(got&&!$("#title").hidden){const nm=$("#mgrName");if(TS.step===1&&!(nm&&nm.value.trim()))TS.step=0;rTitle();toast(`☁️ ${got} Spielstand${got>1?"e":""} aus deinem Konto geladen`)}
+  for(const m of slots()){if(m.id===SLOT)continue;if(!cl.some(x=>x.id===m.id&&(x.at||0)>=(m.at||0))){const t=lsGet(LSP+m.id);if(t){dbPend=null;await (async()=>{try{const CH=200000,n=Math.ceil(t.length/CH);for(let i=0;i<n;i++)await dbX.doc(m.id+"_"+i).set({v:t.slice(i*CH,(i+1)*CH),at:m.at});await dbX.doc(m.id+"_meta").set({n,at:m.at,len:t.length})}catch(e){}})()}}}
+  try{await dbX.doc("slots").set({list:slots()})}catch(e){}
+  if(S&&SLOT)queueDb(FM.ser(S));
  }catch(e){}
 }
 
@@ -1638,7 +1664,7 @@ function rVerein(){
  const c=S.club,cr=S.cr[c],f=S.fin,W=FM.wageBill(S,c);let h=tabs+`<div class="card hl"><div class="row">${cb(c,"xl")}<div class="grow"><h3 style="margin:0 0 4px;font-size:20px">${esc(CL[c][0])}</h3><div class="mu sm">${FLAG[CL[c][2]]} ${LG[CL[c][2]][1]} · Stadion ${CL[c][5]}.000 Plätze</div><div class="sm" style="margin-top:4px">Trainer & Manager: <b>${esc(S.mgr)}</b></div></div></div></div>`;
  h+=`<div class="card"><div class="h2">Vorstand</div><div class="sm" style="margin-bottom:6px">Saisonziel: <b>${FM.goalText(S,S.board.goal)}</b></div><div class="meter"><i style="width:${S.board.conf}%"></i></div><div class="xs mu" style="margin-top:6px">Vertrauen ${Math.round(S.board.conf)}%. Fällt es auf 0, wirst du entlassen.</div></div>`;
  h+=`<div class="card"><div class="h2">Erfolge & Historie</div>${S.trophies.map(t=>`<div class="row sm" style="padding:4px 0">${t.k==="C"?"⭐":"🏆"} <b>${t.k==="C"?"Champions League":t.k==="P"?FM.CUPNAME[t.l]:"Meister "+LG[t.l][1]} ${season(t.s)}</b> <span class="mu">${esc(CL[t.c][1])}</span></div>`).join("")}${S.hist.slice().reverse().map(x=>`<div class="row sp sm" style="padding:6px 0;border-bottom:1px solid #18223d"><span>${season(x.s)} · ${esc(CL[x.c][1])}</span><span>Platz <b>${x.pos}</b> · ${x.pts} Pkt. · ${x.tf}:${x.tg} ${x.pos<=x.goal?"✅":"❌"}</span></div>`).join("")||`<div class="empty-st">Deine erste Saison läuft.</div>`}</div>`;
- h+=`<div class="card"><div class="h2">Spiel</div><div class="sm mu" style="margin-bottom:10px">Gespeichert wird automatisch${dbOk?" – auch in deinem Konto":" auf diesem Gerät"}.</div><button class="btn red full" data-a="newGame">Neues Spiel starten</button></div>`;
+ h+=`<div class="card"><div class="h2">Spiel</div><div class="sm mu" style="margin-bottom:10px">Gespeichert wird automatisch${dbOk?" – auch in deinem Konto":" auf diesem Gerät"}.</div><button class="btn pri full" data-a="toSlots">📂 Spielstände · neues Spiel</button><div class="xs mu c" style="margin-top:6px">Ein neues Spiel überschreibt nichts – jeder Spielstand bleibt erhalten.</div></div>`;
  return h;
 }
 
@@ -1830,7 +1856,7 @@ const ACT={
  offDec:v=>{S.off=S.off.filter(x=>x.id!==+v);save();render.keep=true;render()},
  offHag:v=>{const o=S.off.find(x=>x.id===+v);if(!o)return;const r=FM.haggle(S,o);toast(r.tx);save();render.keep=true;render()},
  lastRep:()=>showMatchRep(S.last),
- newGame:()=>{if(!confirm("Wirklich ein neues Spiel starten? Der aktuelle Spielstand wird überschrieben."))return;showTitle(true)},
+ newGame:()=>{closeSheet();showTitle(true)},toSlots:()=>{closeSheet();showTitle()},
 };
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const f=ACT[el.dataset.a]||LACT[el.dataset.a]||TACT[el.dataset.a];if(f){f(el.dataset.v,el,e)}});
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.a==="tfs"){const k=el.dataset.k;TF[k]=k==="sort"?el.value:+el.value;TF.n=40;render.keep=true;render()}});
@@ -2314,11 +2340,13 @@ function openFT(){const M=LV.M,T=LV.me,my=LV.side?M.a.g:M.h.g,ot=LV.side?M.h.g:M
 
 /* ---------- title / new game ---------- */
 let PREV=null,TS={step:0,l:0,name:""};
-function showTitle(force){$("#title").hidden=false;TS={step:S&&!force?0:1,l:0,name:TS.name||(S?S.mgr:"")};rTitle();$("#title").scrollTop=0}
+function showTitle(force){if(S&&SLOT)save(true);$("#title").hidden=false;TS={step:!force&&slots().length?0:1,l:0,name:TS.name||(S?S.mgr:""),del:null};rTitle();$("#title").scrollTop=0}
+const ago=t=>{const m=Math.round((Date.now()-(t||0))/60000);return m<1?"gerade eben":m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?"gestern":`vor ${Math.round(m/1440)} Tagen`};
+function slotCard(m,i){const c=m.club;if(c==null||!CL[c])return"";const conf=TS.del===m.id;return`<div class="slc ${conf?"del":""} ${i===0?"top":""}">${conf?`<div class="b" style="margin-bottom:4px">Spielstand „${esc(CL[c][0])}“ (${esc(m.mgr)}) wirklich löschen?</div><div class="xs mu" style="margin-bottom:10px">Das kann nicht rückgängig gemacht werden.</div><div class="row" style="gap:8px"><button class="btn grow" data-a="tDelNo">Abbrechen</button><button class="btn red grow" data-a="tDelYes" data-v="${m.id}">🗑️ Löschen</button></div>`:`<div class="row" style="gap:12px" data-a="tLoad" data-v="${m.id}">${cb(c,"l")}<div class="grow" style="min-width:0"><b class="ell" style="display:block;font-size:16px">${esc(CL[c][0])}</b><div class="sm mu ell">${esc(m.mgr)} · ${FLAG[CL[c][2]]} ${esc(LG[CL[c][2]][1])}</div><div class="xs mu" style="margin-top:3px">Saison ${season(m.season)} · Woche ${m.week+1} · Platz ${m.pos}</div><div class="xs mu">${money(m.bal,1)}${m.tr?` · 🏆 ${m.tr}`:""} · ${ago(m.at)}</div></div><span class="slp">▶</span></div><button class="sld" data-a="tDel" data-v="${m.id}" aria-label="Löschen">🗑️</button>`}</div>`}
 function rTitle(){
  const t=$("#title");let h=`<div class="in"><div class="logo">Matchplan<small>Fußball-Manager · Saison ${S&&TS.step===0?season(S.season):"2026/27"}</small></div>`;
- if(TS.step===0&&S){h+=`<div class="card hl" style="margin-top:28px"><div class="row">${cb(S.club,"l")}<div class="grow"><b>${esc(CL[S.club][0])}</b><div class="sm mu">${esc(S.mgr)} · ${season(S.season)} · Woche ${S.week+1} · Platz ${FM.posOf(S,S.club)}</div></div></div><button class="btn pri full" style="margin-top:14px;height:52px;font-size:17px" data-a="tCont">Weiterspielen ▶</button></div><button class="btn full" data-a="tNew">Neues Spiel</button>`}
- else if(TS.step===1){h+=`<p class="mu" style="margin:10px 0 22px">Echte Kader aus 6 Ligen, über 3.000 Spieler, erfundene Talente. Du bist Trainer und Manager: Aufstellung, Kabinenansprachen, Transfers, Verträge.</p><div class="sm b mu" style="margin-bottom:6px">DEIN NAME</div><input id="mgrName" style="width:100%;margin-bottom:18px" placeholder="z. B. Berat Satilmis" value="${esc(TS.name)}" maxlength="30"><div class="sm b mu" style="margin-bottom:8px">WÄHLE EINE LIGA</div><div class="lgt">${LG.map((l,i)=>`<button data-a="tLg" data-v="${i}"><span>${FLAG[i]}</span><b>${l[1]}</b><small>${l[2]} · ${FM.teamsOf(i).length} Teams</small></button>`).join("")}</div>${S?`<button class="btn ghost full" style="margin-top:14px" data-a="tBack">← Zurück</button>`:""}`}
+ if(TS.step===0){const sl=slots();h+=`<div class="sm b mu" style="margin:26px 2px 8px;letter-spacing:.06em">DEINE SPIELSTÄNDE (${sl.length})</div>${sl.map(slotCard).join("")}${sl.length<MAXSL?`<button class="btn gold full" style="height:52px;font-size:16px;margin-top:6px" data-a="tNew">＋ Neues Spiel</button>`:`<div class="msg cnt">Maximal ${MAXSL} Spielstände – lösche einen, um ein neues Spiel zu starten.</div>`}<div class="xs mu c" style="margin-top:12px">${dbOk?"☁️ Spielstände werden auch in deinem Konto gesichert.":"💾 Spielstände liegen auf diesem Gerät."}</div>`}
+ else if(TS.step===1){h+=`${slots().length?`<button class="btn ghost sm" style="margin-top:10px" data-a="tBack">← Spielstände</button>`:""}<p class="mu" style="margin:10px 0 22px">Echte Kader aus 6 Ligen, über 3.000 Spieler, erfundene Talente. Du bist Trainer und Manager: Aufstellung, Kabinenansprachen, Transfers, Verträge.</p><div class="sm b mu" style="margin-bottom:6px">DEIN NAME</div><input id="mgrName" style="width:100%;margin-bottom:18px" placeholder="z. B. Berat Satilmis" value="${esc(TS.name)}" maxlength="30"><div class="sm b mu" style="margin-bottom:8px">WÄHLE EINE LIGA</div><div class="lgt">${LG.map((l,i)=>`<button data-a="tLg" data-v="${i}"><span>${FLAG[i]}</span><b>${l[1]}</b><small>${l[2]} · ${FM.teamsOf(i).length} Teams</small></button>`).join("")}</div>`}
  else if(TS.step===2){if(!PREV)PREV=FM.newGame(0,"x");const l=TS.l,cs=FM.teamsOf(l).sort((a,b)=>FM.repOf(PREV,b)-FM.repOf(PREV,a));
   h+=`<div class="row sp" style="margin:14px 0 12px"><b style="font-size:18px">${FLAG[l]} ${LG[l][1]}</b><button class="btn sm" data-a="tBack1">← Liga</button></div><div class="sm mu" style="margin-bottom:10px">Wähle deinen Verein. Starke Klubs = hohe Erwartungen.</div>${cs.map((c,i)=>{const g=i===0?"Meister":i<=2?"Top 4":i<=5?"Europa":i<=8?"Top 9":i<=11?"Mittelfeld":"Klassenerhalt";const bud=PREV.cr[c].R*.3;return`<button class="clb" data-a="tClub" data-v="${c}">${cb(c,"l")}<div class="grow"><b>${esc(CL[c][0])}</b><div class="sm mu">Stärke ${FM.repOf(PREV,c).toFixed(1)} · Budget ~${money(bud,1)} · Ziel: ${g}</div></div>›</button>`}).join("")}`}
  else if(TS.step===3){const c=TS.c,top=PREV.pl.filter(p=>p.c===c).sort((a,b)=>b.r-a.r).slice(0,6),yt=PREV.pl.filter(p=>p.c===c&&p.a<=21).sort((a,b)=>b.pt-a.pt).slice(0,3);
@@ -2326,17 +2354,17 @@ function rTitle(){
  t.innerHTML=h+`</div>`;
 }
 const TACT={
- tCont:()=>{$("#title").hidden=true;render()},tNew:()=>{TS.step=1;rTitle()},tBack:()=>{TS.step=0;rTitle()},
+ tCont:()=>{$("#title").hidden=true;render()},tNew:()=>{if(slots().length>=MAXSL){toast("Lösche zuerst einen Spielstand.");return}TS.step=1;rTitle();$("#title").scrollTop=0},tBack:()=>{TS.step=0;TS.del=null;rTitle()},
+ tLoad:v=>{if(!loadSlot(v)){toast("Spielstand konnte nicht geladen werden.");return}closeSheet();LV=null;SIM=null;view="buero";$("#title").hidden=true;render();window.scrollTo(0,0);if(S.fired){showFired();return}toast(`▶ ${CL[S.club][0]} · ${season(S.season)}`)},
+ tDel:v=>{TS.del=v;rTitle()},tDelNo:()=>{TS.del=null;rTitle()},tDelYes:v=>{delSlot(v);TS.del=null;toast("🗑️ Spielstand gelöscht");if(!slots().length)TS.step=1;rTitle()},
  tLg:v=>{const n=$("#mgrName");TS.name=n?n.value.trim():"";TS.l=+v;TS.step=2;rTitle();$("#title").scrollTop=0},tBack1:()=>{TS.step=1;rTitle()},
  tClub:v=>{TS.c=+v;TS.step=3;rTitle();$("#title").scrollTop=0},tBack2:()=>{TS.step=2;rTitle()},
- tStart:()=>{S=FM.newGame(TS.c,TS.name||"Trainer");PREV=null;view="buero";$("#title").hidden=true;save(true);render();window.scrollTo(0,0);setTimeout(()=>openSheet(()=>`<div class="grab"></div><h3>Willkommen, ${esc(S.mgr)}!</h3><div class="c" style="margin:8px 0 12px">${cb(S.club,"xl")}</div><div class="msg ok">Der Vorstand von ${esc(CL[S.club][0])} erwartet <b>${esc(FM.goalText(S,S.board.goal))}</b>.</div><div class="sm" style="line-height:1.5">• <b>Kader</b>: Stelle deine Elf und Bank selbst auf.<br>• <b>Transfers</b>: Suche Spieler über alle 6 Ligen, biete Ablöse, verhandle Verträge.<br>• <b>Live-Spiel</b>: Motiviere oder kritisiere Spieler – je nach Charakter wirkt das anders. In der Halbzeit hältst du die Kabinenansprache.<br>• <b>Talentsterne</b> zeigen das Potenzial, die <b>Formkurve</b> die letzten Noten.</div><button class="btn pri full" style="margin-top:14px" data-a="scrimClose">Los geht's</button>`),300)},
+ tStart:()=>{S=FM.newGame(TS.c,TS.name||"Trainer");SLOT=newSlotId();PREV=null;view="buero";LV=null;SIM=null;$("#title").hidden=true;save(true);render();window.scrollTo(0,0);setTimeout(()=>openSheet(()=>`<div class="grab"></div><h3>Willkommen, ${esc(S.mgr)}!</h3><div class="c" style="margin:8px 0 12px">${cb(S.club,"xl")}</div><div class="msg ok">Der Vorstand von ${esc(CL[S.club][0])} erwartet <b>${esc(FM.goalText(S,S.board.goal))}</b>.</div><div class="sm" style="line-height:1.5">• <b>Kader</b>: Stelle deine Elf und Bank selbst auf.<br>• <b>Transfers</b>: Suche Spieler über alle 6 Ligen, biete Ablöse, verhandle Verträge.<br>• <b>Live-Spiel</b>: Motiviere oder kritisiere Spieler – je nach Charakter wirkt das anders. In der Halbzeit hältst du die Kabinenansprache.<br>• <b>Talentsterne</b> zeigen das Potenzial, die <b>Formkurve</b> die letzten Noten.</div><button class="btn pri full" style="margin-top:14px" data-a="scrimClose">Los geht's</button>`),300)},
 };
 
 Object.assign(ACT,FACT,PACT);
 function start(){
- let t=null;try{t=localStorage.getItem(LS)}catch(e){}
- if(t){try{S=FM.deser(t);if(FM.migrate(S))setTimeout(()=>{save(true);toast("Update: neue Finanzübersicht & realistische Gehälter")},500)}catch(e){S=null}}
- if(S){render();showTitle()}else showTitle();
+ migrateLegacy();showTitle();
  initDb();dgInit();
 }
 start();
