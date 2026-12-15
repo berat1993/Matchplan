@@ -453,6 +453,7 @@ body.dragging [data-dp="rs:"]{outline:2px dashed #ffffff30;outline-offset:2px}
 .fo1{padding:10px 0;border-bottom:1px solid #1a2542}
 .tip{padding:10px 0;border-bottom:1px solid #1a2542}.tip:last-of-type{border-bottom:0}
 .tb.mvt th:nth-child(3),.tb.mvt td:nth-child(3){text-align:left}.tb.mvt th:nth-child(2),.tb.mvt td:nth-child(2){text-align:center}
+.ftb td{white-space:nowrap;font-size:13.5px;padding:7px 3px}.ftb td:first-child{white-space:normal;font-size:14px;padding-left:6px}.ftb th{padding:6px 3px}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -1684,14 +1685,17 @@ function rFin(){
  // per match
  const pw=W*.0035,pd=W*.0012,pc=W*.005,mo=gross*.12,fac=l===1?FM.FACFEE:0;
  const cell=v=>`<td class="${v>0?"pos":v<0?"neg":""}">${Math.round(v)===0?"±0":mS(v,1,1)}</td>`;
- h+=`<div class="card"><div class="h2">Was bringt ein Spiel?</div><table class="tb ftb"><tr><th></th><th>Sieg</th><th>Remis</th><th>Niederl.</th></tr>
-  <tr><td>Liga Heim</td>${cell(gL-mo-pw+fac)}${cell(gL-mo-pd+fac)}${cell(gL-mo+fac)}</tr>
-  <tr><td>Liga Auswärts</td>${cell(-pw+fac)}${cell(-pd+fac)}${cell(fac)}</tr>
-  <tr><td>CL Gruppe (A)</td>${cell(FM.CLPZ.win-pc)}${cell(FM.CLPZ.draw-W*.0015)}${cell(0)}</tr>
-  <tr><td>CL Gruppe (H)</td>${cell(FM.CLPZ.win-pc+gross*1.6*.88)}${cell(FM.CLPZ.draw-W*.0015+gross*1.6*.88)}${cell(gross*1.6*.88)}</tr>
-  <tr><td>Pokal Heim</td>${cell(cupPZ[1]-pc+gross*.8*(.55-.12))}<td class="mu">K.-o.</td>${cell(gross*.8*(.55-.12))}</tr>
-  <tr class="ptv"><td>+ Punkte-Wert<br><span class="xs mu">TV-Prämie, geschätzt</span></td>${cell(3*fp.tvP*1.2/(n-1)/3)}${cell(fp.tvP*1.2/(n-1)/3)}${cell(0)}</tr></table>
-  <div class="xs mu" style="margin-top:8px;line-height:1.45">Die Liga zahlt <b>kein Geld pro Sieg</b> – du verdienst an Zuschauern (nur Heimspiele)${l===1?", TV-Spielhonoraren":""} und am Ende über den Tabellenplatz. Siege kosten sogar etwas: Die Spieler bekommen Prämien. Indirekt bringt jeder Platz besser ≈ <b>${money(fp.tvP*1.2/(n-1))}</b> TV-Leistungsprämie, Siegserien steigern das Merchandising.</div></div>`;
+ const ptW=fp.tvP*1.2/(n-1),mW=fp.merchW*.5,mD=fp.merchW*.5/3,base=gL-mo+fac,cupG=gross*.8*(.55-.12),cupNext=cupPZ[1]+gross*.8*.5*(.55-.12)+gross*.8*.5*.45,clG=gross*1.6*.88;
+ const totH=[base-pw+ptW+mW,base-pd+ptW/3+mD,base],totA=[fac-pw+ptW+mW,fac-pd+ptW/3+mD,fac],row=(t,vs)=>`<tr><td>${t}</td>${vs.map(v=>v==null?`<td class="mu">K.-o.</td>`:cell(v)).join("")}</tr>`;
+ h+=`<div class="card"><div class="h2">Was bringt ein Spiel?</div><div class="xs mu" style="margin:-4px 0 6px">Gesamtwert pro Ergebnis – inklusive Folgen: Punkte → TV-Prämie, Merchandising, Weiterkommen</div><table class="tb ftb"><tr><th></th><th>Sieg</th><th>Remis</th><th>Niederl.</th></tr>
+  ${row("Liga Heim",totH)}${row("Liga Auswärts",totA)}${row("CL Gruppe (A)",[FM.CLPZ.win-pc,FM.CLPZ.draw-W*.0015,0])}${row("CL Gruppe (H)",[FM.CLPZ.win-pc+clG,FM.CLPZ.draw-W*.0015+clG,clG])}${row(`Pokal Heim<br><span class="xs mu">Sieg inkl. nächster Runde</span>`,[cupG-pc+cupNext,null,cupG])}</table>
+  <div class="h2" style="margin-top:16px">Aufschlüsselung: Liga-Heimspiel</div><table class="tb ftb"><tr><th></th><th>Sieg</th><th>Remis</th><th>Niederl.</th></tr>
+  ${row(`🎟️ Zuschauer − Kosten<br><span class="xs mu">sofort · unabhängig vom Ergebnis</span>`,[base,base,base])}
+  ${row(`💰 Spielerprämien<br><span class="xs mu">sofort fällig</span>`,[-pw,-pd,0])}
+  ${row(`📺 Punkte → TV-Prämie<br><span class="xs mu">am Saisonende · geschätzt</span>`,[ptW,ptW/3,0])}
+  ${row(`🛍️ Merchandising<br><span class="xs mu">nächste Wochen · Formkurve</span>`,[mW,mD,0])}
+  <tr class="ptv"><td><b>= Gesamtwert</b></td>${totH.map(cell).join("")}</tr></table>
+  <div class="msg" style="margin-top:10px;font-size:13px;line-height:1.45"><b>Warum wirkt eine Niederlage auf den ersten Blick lukrativer?</b> Die Zuschauereinnahmen sind bei jedem Ergebnis gleich – die <b>Siegprämie für die Spieler (${money(pw)})</b> wird aber sofort fällig. Der Lohn für die Punkte kommt erst am Saisonende: Jeder Platz besser bringt ≈ <b>${money(ptW)}</b> mehr TV-Geld. Unterm Strich ist ein Sieg immer am meisten wert – dazu kommen Sponsor-Boni und Champions-League-Millionen, wenn am Ende die Plätze stimmen (siehe unten).</div></div>`;
  // placement value
  const k=FM.CLS[l],pv=p=>fp.tvP*(1.6-1.2*(p-1)/(n-1)),rows=[[1,pv(1)+fp.sp*.25+FM.CLPZ.start,"inkl. Meister- & CL-Bonus + CL-Startprämie"],[k,pv(k)+fp.sp*.1+FM.CLPZ.start,"inkl. CL-Bonus + CL-Startprämie im Folgejahr"],[k+1,pv(k+1),"kein Europapokal"],[Math.round(n/2),pv(Math.round(n/2)),"Mittelfeld"],[n-2,pv(n-2),"Abstiegszone – Job in Gefahr"]];
  h+=`<div class="card"><div class="h2">Was bringt die Platzierung?</div>${rows.map(([p,v,t])=>`<div class="row sp frow" style="${p===pj.pos?"background:#1c2f55;border-radius:8px;padding:6px":""}"><span class="grow"><b>Platz ${p}</b>${p===pj.pos?' <span class="tag mi">aktuell</span>':""}<br><span class="xs mu">${t}</span></span><b class="pos" style="white-space:nowrap">${money(v,1)}</b></div>`).join("")}<div class="xs mu" style="margin-top:6px">TV-Leistungsprämie am Saisonende + Sponsor-Boni + Champions-League-Startprämie (18,6 Mio) in der nächsten Saison.</div></div>`;
