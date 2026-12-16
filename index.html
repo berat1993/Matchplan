@@ -3036,27 +3036,26 @@ function fanLoop(home){if(!LV||!SND.bed||LV.M.done)return;const M=LV.M,hm=M.mom,
  if(SND.busyT<Date.now()&&!LV.paused){const p=home?.55+(hm-.5)*.8+(df>0?.15:df<0?-.1:0):.35+(.5-hm)*.6+(df<0?.2:0);
   if(Math.random()<p){const d=chant({k:pk(home?[0,1,2,3]:[0,1,3]),n:home?14:8,pan:home?-.45:.7,vol:home?.2:.12,drum:home?.27:.16,clap:home?.32:.19,f0:home?null:175});SND.busyT=Date.now()+d*1000*.6;wait=d*1000+rx(5000,14000)}}
  SND.tm.push(setTimeout(()=>fanLoop(home),wait||rx(home?7000:16000,home?16000:32000)))}
-function crowdStart(dby){if(!sndInit()||SND.bed)return;try{fanBus();fanDim(1);SND.base=dby?1+.12*dby.lv:1;bedStart();crowd(1,2);SND.busyT=0;SND.tm.forEach(clearTimeout);SND.tm=[setTimeout(()=>fanLoop(true),4000),setTimeout(()=>fanLoop(false),15000)]}catch(e){}}
-function crowdStop(){SND.tm.forEach(clearTimeout);SND.tm=[];if(!SND.bed)return;const cl=SND.cl,bed=SND.bed;crowd(0,.8);fanDim(0);setTimeout(()=>{for(const n of cl)try{n.stop()}catch(e){}try{bed.disconnect()}catch(e){}if(SND.fan){try{SND.fan.disconnect()}catch(e){}SND.fan=null}},1000);SND.bed=null;SND.cl=[]}
+function crowdStart(dby){if(!sndInit())return;try{SND.tm.forEach(clearTimeout);SND.tm=[];fanBus();fanDim(1)}catch(e){}}
+function crowdStop(){SND.tm.forEach(clearTimeout);SND.tm=[];if(!SND.bed){if(SND.fan){fanDim(0);const f=SND.fan;SND.fan=null;setTimeout(()=>{try{f.disconnect()}catch(e){}},600)}return}const cl=SND.cl,bed=SND.bed;crowd(0,.8);fanDim(0);setTimeout(()=>{for(const n of cl)try{n.stop()}catch(e){}try{bed.disconnect()}catch(e){}if(SND.fan){try{SND.fan.disconnect()}catch(e){}SND.fan=null}},1000);SND.bed=null;SND.cl=[]}
 function sfx(k){if(!sndOn()||!SND.ctx||SND.ctx.state!=="running"||!SND.nb)return;try{const c=SND.ctx,t=c.currentTime+.01;
  const whistle=(at,dur,v)=>{const o=c.createOscillator(),vb=c.createOscillator(),vg=c.createGain(),g=c.createGain(),s=c.createGain();o.type="sine";o.frequency.value=2900;vb.frequency.value=32;vg.gain.value=110;vb.connect(vg);vg.connect(o.frequency);const p=v||.14;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(p,at+.015);g.gain.setValueAtTime(p,at+dur-.05);g.gain.linearRampToValueAtTime(0,at+dur);o.connect(g);g.connect(SND.mg);s.gain.value=.3;g.connect(s);s.connect(SND.rev);o.start(at);vb.start(at);o.stop(at+dur+.05);vb.stop(at+dur+.05)};
  const fan=!!SND.fan;
  switch(k){
   case"w1":whistle(t,.26);break;
-  case"wk":whistle(t,.7);if(fan)applause(.6,2.2);break;
-  case"wht":whistle(t,.32);whistle(t+.48,.95);if(fan)applause(.45,2.5);break;
+  case"wk":whistle(t,.7);break;
+  case"wht":whistle(t,.32);whistle(t+.48,.95);break;
   case"wft":whistle(t,.3);whistle(t+.45,.3);whistle(t+.9,1.15);break;
   case"kick":{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+.11);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(SND.mg);o.start(t);o.stop(t+.18);break}
-  case"goal":if(!fan)break;choir({n:22,f0:165,spread:5,vow:"a",dur:3.4,vol:2,glide:4,gt:.5,att:.1,hold:.55,breath:.3});applause(.65,4.5);crowd(2.2,.2);SND.busyT=Date.now()+9000;
-   SND.tm.push(setTimeout(()=>{if(LV&&SND.fan)chant({k:4,n:16,pan:-.3,vol:.3,drum:.34,clap:.36})},2600),setTimeout(()=>crowd(1.25,2.5),3200));break;
-  case"goalaw":if(!fan)break;choir({n:10,f0:175,spread:4,vow:"a",dur:2.4,vol:.6,glide:3,pan:.75});crowd(.45,.3);SND.busyT=Date.now()+8000;SND.tm.push(setTimeout(()=>{if(LV&&SND.fan)chant({k:4,n:8,pan:.75,vol:.2,drum:.25,clap:.25,f0:180})},2200),setTimeout(()=>crowd(1,3),4000));break;
+  case"goal":if(!fan)break;choir({n:22,f0:165,spread:5,vow:"a",dur:3.4,vol:2,glide:4,gt:.5,att:.1,hold:.55,breath:.3});applause(.65,4.5);break;
+  case"goalaw":if(!fan)break;choir({n:10,f0:175,spread:4,vow:"a",dur:2.4,vol:.6,glide:3,pan:.75});applause(.25,2.5,.75);break;
   case"ooh":if(!fan)break;choir({n:18,f0:185,spread:4,vow:"o",dur:1.7,vol:.95,glide:-3,gt:1.2,att:.18,hold:.3});break;
-  case"boo":if(!fan)break;choir({n:16,f0:118,spread:3,vow:"u",dur:2.2,vol:.7,att:.25,hold:.5});fanWhistles(7,1.6,.05);break;
-  case"cheer":if(!fan)break;applause(.55,2);choir({n:12,f0:210,spread:3,vow:"e",dur:.55,vol:.55,att:.05,hold:.2});break;
-  case"clap":if(!fan)break;applause(.6,2.4);break;
-  case"ftw":if(!fan)break;applause(.8,5);SND.tm.push(setTimeout(()=>{if(SND.fan)chant({k:0,n:16,pan:-.3,vol:.26,drum:.32,clap:.3})},1800));break;
-  case"ftl":if(!fan)break;fanWhistles(14,3,.05);choir({n:14,f0:115,spread:3,vow:"u",dur:2.6,vol:.6,att:.3});break;
-  case"ftd":if(!fan)break;applause(.5,3);break}}catch(e){}}
+  case"boo":if(!fan)break;choir({n:16,f0:118,spread:3,vow:"u",dur:2.2,vol:.7,att:.25,hold:.5});break;
+  case"cheer":break;
+  case"clap":break;
+  case"ftw":if(!fan)break;choir({n:20,f0:170,spread:5,vow:"a",dur:2.6,vol:1.5,glide:3,gt:.5,att:.1,hold:.5,breath:.3});applause(.6,4);break;
+  case"ftl":if(!fan)break;choir({n:14,f0:115,spread:3,vow:"u",dur:2.6,vol:.6,att:.3});break;
+  case"ftd":break}}catch(e){}}
 function sndDanger(v){if(!SND.bed||!LV)return;if(!v){crowd(1,1);return}const home=(v===1)===(LV.side===0);crowd(home?1.7:1.25,.5)}
 /* ---------- v24: Menümusik – eigene Stücke, live erzeugt: Lo-Fi (Büro & Co.), Elektro (Startmenü, Spieltag), festlich (Saisonende) ---------- */
 const MUS={st:null,g:null,vol:null,rs:null,timer:null,nt:0,s:0,festU:0,cfg:null,out:null};
@@ -3367,7 +3366,7 @@ function cornerSteps(s,d0){const A=sideT(s),D=sideT(1-s),cx=pk([2.5,97.5]),tk=pi
 /* Mauer: vier Verteidiger 9 m vor dem Ball Richtung Tor */
 function wallSt(s,pt){const mine=s===LV.side,[d,l]=toTm(mine,pt[0],pt[1]),ud=100-d,ul=50-l,n=Math.hypot(ud,ul)||1,u=[ud/n,ul/n],wc=[d+u[0]*9,l+u[1]*9],D=sideT(1-s),ws=[0,1,2,3].map(i=>toScr(mine,wc[0]-u[1]*(i-1.5)*2.8,wc[1]+u[0]*(i-1.5)*2.8)),ids=nearestOf(D,...toScr(mine,wc[0],wc[1]),4);return ids.map((id,i)=>({run:id,pt:ws[i]}))}
 function flFoul(vs,fouler,victim){const V=sideT(vs),D=sideT(1-vs),q=LV.ps[victim]||{x:50,y:50},mine=vs===LV.side,[bd,bl]=toTm(mine,q.x,q.y);LV.fs=1;
- const st=[{snd:"w1",stat:["fo",1-vs],run:fouler,pt:[q.x+(q.x<50?3.5:-3.5),q.y+(mine?-1.5:1.5)]},{fall:victim,d:120},{fan:vs===0?"boo":null,lab:`⚠️ Foul · ${esc(ln(P(fouler).n))}`,mn:`Foul von ${N(fouler)} an ${N(victim)} – Freistoß.`,d:150},{p:victim,k:"set",d:0}];
+ const st=[{snd:"w1",stat:["fo",1-vs],run:fouler,pt:[q.x+(q.x<50?3.5:-3.5),q.y+(mine?-1.5:1.5)]},{fall:victim,d:120},{fan:vs===0&&Math.random()<.5?"boo":null,lab:`⚠️ Foul · ${esc(ln(P(fouler).n))}`,mn:`Foul von ${N(fouler)} an ${N(victim)} – Freistoß.`,d:150},{p:victim,k:"set",d:0}];
  if(bd>66&&bl>20&&bl<80){const fk=[q.x,q.y],gk=gkOf(D),dv=nearestOf(D,50,Yf(vs,9),1)[0];st.push({back:1,d:650},{fsB:1,lab:`🎯 Freistoß · ${shn(V)}`,mn:`Gefährlicher Freistoß für ${TMs(vs)}.`,spc:{t:"corner",s:vs,tk:victim}},...wallSt(vs,fk),{run:victim,pt:[fk[0],fk[1]+(mine?2:-2)]},{pt:fk,k:"set",hold:null},{p:Math.random()<.35&&gk!=null?gk:(dv!=null?dv:gk),k:"cross",d:1300},{spc:null,d:450})}
  else{const m=pickId(V,e=>e.st===2||e.st===1,[victim]);st.push({p:m,d:750})}
  st.push({back:1,d:300},{fsEnd:1});runSteps(st)}
