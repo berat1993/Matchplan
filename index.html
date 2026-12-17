@@ -791,6 +791,10 @@ body.dragging [data-dp="rs:"]{outline:2px dashed #ffffff30;outline-offset:2px}
 .zt.on.bad{background:#fb718530;border-color:#fb7185;box-shadow:0 0 0 3px #fb718533}
 .zt.on.mild{background:#fde04730;border-color:#fde047;box-shadow:0 0 0 3px #fde04733}
 .pitch:has(>.ztl) .slot:not(.dgsrc):not(.dgover){opacity:.5}
+/* v28.1: gezogene Karte bleibt so groß wie auf dem Feld */
+.dgclone{position:fixed!important;left:0!important;top:0!important;margin:0;z-index:300;pointer-events:none;transform-origin:center;filter:drop-shadow(0 10px 14px #000a);animation:dgFade .12s ease-out}
+.dgclone .av{box-shadow:0 0 0 3px #fff36b,0 0 18px #fff36b88}
+@keyframes dgFade{from{opacity:0}to{opacity:1}}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -2088,8 +2092,15 @@ const ZT=[[9,0,4,22,24],[10,22,4,78,24],[11,78,4,100,24],[7,0,24,22,51],[6,22,24
 function zoneAt(x,y){for(const z of ZT)if(x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4])return z;return null}
 function cfShape(d){const n=k=>d.filter(x=>k.includes(x)).length;return[n([1,2,3]),n([4]),n([5,7,8]),n([6]),n([9,10,11])].filter(x=>x>0).join("-")}
 function cfKat(d){const df=d.filter(x=>x>=1&&x<=3).length,fw=d.filter(x=>x>=9).length,am=d.filter(x=>x===6).length;return df>=5||(fw<=1&&am===0)?"D":fw>=3||fw+am>=4?"O":"B"}
+/* Formationsname: gleiche Positionen wie eine Standardformation → deren Name; sonst Abwehr nach Positionen und der Rest in Reihen nach Höhe auf dem Feld */
+function cfStd(d){const key=d.slice(1).sort((a,b)=>a-b).join(",");for(const f of FMTS)if(!isCF(f)&&sdet(f).slice(1).sort((a,b)=>a-b).join(",")===key)return f;return null}
+function cfConv(d){const c=k=>d.filter(x=>x===k).length,df=c(1)+c(2)+c(3),dm=c(4),zm=c(5),am=c(6),wd=c(7)+c(8),fw=c(9)+c(10)+c(11);
+ let mid=zm,att=am,dmm=dm;if(wd){if(zm)mid+=wd;else if(am)att+=wd;else mid+=wd}
+ if(dmm===1&&zm>=1&&!(wd&&zm))mid+=dmm,dmm=0;
+ return[df,dmm,mid,att,fw].filter(x=>x>0).join("-")}
+function cfShapeXY(xy,d){return d?(cfStd(d)||cfConv(d)):""}
 function isCF(f){return typeof f==="string"&&f.indexOf(CFK)===0}
-function fmtName(f){return isCF(f)&&FD[f]?`${f===CFL?"Eigene":"Eigene"} ${cfShape([0].concat(FD[f][1]))}`:f}
+function fmtName(f){if(!isCF(f)||!FD[f])return f;const d=[0].concat(FD[f][1]);return`Eigene ${CXY[f]?cfShapeXY(CXY[f],d):cfShape(d)}`}
 function regCF(S){for(const k of Object.keys(CXY)){delete CXY[k];delete FD[k]}if(!S||!S.cfs)return;for(const k of Object.keys(S.cfs)){const v=S.cfs[k];if(!v||!v.d||v.d.length!==11||!v.xy||v.xy.length!==11)continue;FD[k]=[cfKat(v.d),v.d.slice(1)];CXY[k]=v.xy.map(a=>a.slice())}}
 /* Abstand zu Mitspielern halten, ohne die Kachel zu verlassen */
 function cfFree(xy,k,x,y,z){const ok=(a,b)=>xy.every((q,j)=>j===k||Math.abs(q[0]-a)>=13||Math.abs(q[1]-b)>=8);if(ok(x,y))return[x,y];
@@ -2427,7 +2438,7 @@ function deser(t){
  applyLgm(o);regCF(o);
  return o;
 }
-return{CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
+return{cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
  mv,ovr,stars,formVal,formB,effR,avail,slotPen,wageDemand,wageBill,mkMatch,step,finish,quickPlay,doSub,canSub,benchFor,talk,teamTalk,tkSlot,TKN,TLIM,TPOOL,talksLeft,talkPhase,TEMO,TLV,lines,liveEff,perfNow,gradeNow,endWeek,
  askFee,willing,demand,finAct,finTips,decide,resolveNews,pressConf,pressAnswer,FO,OPSN,uPrice,priceEl,canBuy,bid,acceptCounter,offerContract,listPlayer,releasePlayer,sellToCpu,haggle,bestSetup,assignXI,swapPos,fixLineup,lineupIssues,setFormation,jobOffers,takeJob,fmtM,mvRound,news,
  finProj,FCAT,FIN_IN,FIN_OUT,CLPZ,ELPZ,EU,euC,CUPPZ,ELS,actL,lgN,tierOf,cupL,UPL,DNL,lg0,relN,applyLgm,FACFEE,AGENT,TVR,MON,advanceDay,playDay,fxDay,cupAlive,clAlive,ASN,CLS,CUPW,CUPN,CUPNAME,CLGW,CLKO,GRP,weekFx,userFixtures,clGroup,tieWin,fxWin,migrate,aggOf,tied,
@@ -3988,13 +3999,21 @@ function lvZoneDrop(src,x,y){if(!LV||LV.M.done)return;const id=+src.split(":")[1
  toast(`📐 ${ln(P(id).n)}: ${FM.DP[r.dp]}${pn>=FM.FOREIGN?" · ⚠️ fremde Position":""} · ${r.name}`);rLiveDyn();if(LV.luOpen){LV.lus={};luRender()}}
 /* ---------- Drag & Drop (Finger + Maus) ---------- */
 let DG=null,DGsup=0;
-function dgDown(el,x,y,touch){DG={el,src:el.dataset.dg,x0:x,y0:y,x,y,on:false,touch,imm:el.dataset.dgi==="1",over:null,zone:null,live:!!(LV&&el.closest("#live,#lvSheet"))};if(touch&&!DG.imm)DG.tm=setTimeout(dgStart,240)}
+function dgDown(el,x,y,touch){DG={gs:0,el,src:el.dataset.dg,x0:x,y0:y,x,y,on:false,touch,imm:el.dataset.dgi==="1",over:null,zone:null,live:!!(LV&&el.closest("#live,#lvSheet"))};if(touch&&!DG.imm)DG.tm=setTimeout(dgStart,240)}
 function dgStart(){if(!DG||DG.on)return;DG.on=true;const el=DG.el;el.classList.add("dgsrc");document.body.classList.add("dragging");
- const g=document.createElement("div");g.className="dgghost";const a=el.querySelector(".av");g.innerHTML=(a?a.outerHTML:"")+`<b>${el.dataset.dgn||""}</b>`;document.body.appendChild(g);DG.g=g;
+ let g;const a=el.querySelector(".av");
+ if(el.classList.contains("slot")){/* Karte in genau der Größe greifen, in der sie auf dem Feld steht */
+  const sc=parseFloat(getComputedStyle(el).scale)||1;g=el.cloneNode(true);g.classList.remove("dgsrc","dgover","sel","on");g.classList.add("dgclone");
+  for(const x of[g,...g.querySelectorAll("*")]){for(const k of["id","data-a","data-v","data-dg","data-dp","data-dgi","data-dgn"])x.removeAttribute(k)}
+  g.style.width=el.offsetWidth+"px";DG.gs=sc;document.body.appendChild(g);DG.gox=el.offsetWidth/2;DG.goy=el.offsetHeight/2+10}
+ else{g=document.createElement("div");g.className="dgghost";g.innerHTML=(a?a.outerHTML:"")+`<b>${el.dataset.dgn||""}</b>`;
+  if(a){const w=Math.round(a.getBoundingClientRect().width)||44,ga=g.querySelector(".av");ga.style.width=ga.style.height=w+"px";g.querySelector("b").style.fontSize=Math.max(9,Math.min(12,w*.21))+"px"}
+  document.body.appendChild(g);DG.gox=g.offsetWidth/2;DG.goy=g.offsetHeight-2}
+ DG.g=g;
  const hb=document.createElement("div");hb.className="dghint";hb.textContent=dgHint(DG.src);document.body.appendChild(hb);DG.hb=hb;{const zs=zoneSrc(el),pt=el.closest(".pitch");if(zs&&pt){DG.pitch=pt;DG.zo=zoneOverlay(pt,zs.p);hb.textContent=DG.live?"Freie Fläche = Position frei wählen · Mitspieler = tauschen · Bank = auswechseln":"Freie Fläche = Position frei wählen · Mitspieler = tauschen · Bank = rausnehmen"}}
  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}dgMove();requestAnimationFrame(dgAuto)}
 function dgHint(src){const k=src.split(":")[0];return k==="lp"?"Auf Mitspieler = Positionen tauschen · auf Bankspieler = auswechseln":k==="lb"?"Auf einen Spieler auf dem Platz ziehen = einwechseln":k==="rs"?"Auf eine Position oder die Bank ziehen":"Auf Position = tauschen · auf Bank / „Nicht im Kader“ = rausnehmen"}
-function dgMove(){if(!DG||!DG.on)return;DG.g.style.transform=`translate(${DG.x-30}px,${DG.y-78}px)`;
+function dgMove(){if(!DG||!DG.on)return;DG.g.style.transform=`translate(${DG.x-(DG.gox||30)}px,${DG.y-(DG.goy||78)}px)${DG.gs?` scale(${DG.gs})`:""}`;
  const t=document.elementFromPoint(DG.x,DG.y),d=t&&t.closest("[data-dp]");const ok=d&&d.dataset.dp!==DG.src&&(!DG.live||d.closest("#live,#lvSheet"))&&(DG.live||!d.closest("#live,#lvSheet"))?d:null;
  if(ok!==DG.over){if(DG.over)DG.over.classList.remove("dgover");DG.over=ok;if(ok){ok.classList.add("dgover");try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}}
  if(DG.zo){let z=null;if(!ok){const r=DG.pitch.getBoundingClientRect();if(DG.x>=r.left&&DG.x<=r.right&&DG.y>=r.top&&DG.y<=r.bottom){const x=(DG.x-r.left)/r.width*100,y=(DG.y-r.top)/r.height*100,zz=FM.zoneAt(x,y);if(zz&&zz[0]!==0)z={x,y,dp:zz[0]}}}
