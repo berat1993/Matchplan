@@ -3964,11 +3964,11 @@ function mvFrame(t){if(!LV)return;LV.raf=requestAnimationFrame(mvFrame);const pi
 /* v34: TV-Kamera – zoomt bei Angriffen/Standards mit und fährt dem Ball nach */
 let CAMON=(()=>{try{return localStorage.getItem("mp_cam")!=="0"}catch(e){return true}})();
 function camFrame(dt,W,H){const el=$("#lvCam");if(!el||!LV)return;const c=LV.cam||(LV.cam={z:1,x:50,y:50,on:0}),b=LV.ba,R=LV.rp;let tz=1,cx=50,cy=50;
- if(R){tz=1.75;cx=R.cx;cy=R.cy}
+ if(R){tz=1.45;cx=R.cx;cy=R.cy}
  else if(CAMON&&!LV.M.done&&!LV.paused){const sp=LV.spc,h=b.hold,hs=h!=null&&onPitch(h)?sideOfId(h):LV.pss,bd=hs!=null?toTm(hs===LV.side,b.x,b.y)[0]:50;
-  if(sp&&(sp.t==="corner"||sp.t==="pen")){tz=1.42;cx=b.x;cy=b.y}
-  else if(sp&&sp.t==="cel"){tz=1.3;const p=LV.ps[sp.id];if(p){cx=p.x;cy=p.y}}
-  else if(!(sp&&sp.t==="ko")){tz=1+.16*sst((bd-38)/30)+.2*sst((bd-66)/16)+(LV.dgv?.06:0);const dir=hs!=null?(atk(hs)?-1:1):0;cx=b.x;cy=b.y+dir*7*sst((bd-35)/40)}}
+  if(sp&&(sp.t==="corner"||sp.t==="pen")){tz=1.22;cx=b.x;cy=b.y}
+  else if(sp&&sp.t==="cel"){tz=1.15;const p=LV.ps[sp.id];if(p){cx=p.x;cy=p.y}}
+  else if(!(sp&&sp.t==="ko")){tz=1+.09*sst((bd-40)/30)+.1*sst((bd-68)/16)+(LV.dgv?.03:0);const dir=hs!=null?(atk(hs)?-1:1):0;cx=b.x;cy=b.y+dir*7*sst((bd-35)/40)}}
  const k=1-Math.exp(-dt/(R?.22:.8));c.z+=(tz-c.z)*k;c.x+=(cx-c.x)*k;c.y+=(cy-c.y)*k;
  const z=c.z;let tx=W/2-c.x/100*W*z,ty=H/2-c.y/100*H*z;tx=Math.min(0,Math.max(W-W*z,tx));ty=Math.min(0,Math.max(H-H*z,ty));
  if(z<1.003&&Math.abs(tx)<.5&&Math.abs(ty)<.5){if(c.on){el.style.transform="";c.on=0}return}
@@ -4330,7 +4330,7 @@ function rLiveDyn(){if(LV){const b=$("#lvHT");if(b)b.hidden=(LV.M.half||1)>=2||!
  const tb=$("#lvBnT");tb.innerHTML=`<i>🪑</i><span>Bank · ${T.subs}/5</span>`;tb.classList.toggle("off",!FM.canSub(T));
  $("#lvTacB").innerHTML=`<i>${TICO[T.tac]}</i><span>Taktik</span>`;
  const pitch=$("#lvPitch");if(!pitch.dataset.init){pitch.innerHTML=`<div class="box t"></div><div class="box"></div><i class="b6 t"></i><i class="b6 b"></i><i class="psp t"></i><i class="psp b"></i><i class="gl t"></i><i class="gl b"></i>`;pitch.dataset.init=1}
- LV.pw=pitch.clientWidth;LV.ph=pitch.clientHeight;LV.ls=Math.max(.8,Math.min(1,Math.min(LV.pw/370,LV.ph/450)));
+ LV.pw=pitch.clientWidth;LV.ph=pitch.clientHeight;LV.ls=Math.max(.68,Math.min(.86,Math.min(LV.pw/430,LV.ph/520)));
  const now=Date.now(),keep=new Set(),[c1,c2]=LV.tc||(LV.tc=teamCols());
  const draw=(X,mine)=>lvUsed(X).forEach(e=>{if(!e)return;const p=P(e.id),id=String(e.id);keep.add(id);
   let el=pitch.querySelector(`.slot[data-v="${id}"]`);if(!el){el=document.createElement("button");el.className="slot lt "+(mine?"me":"op");el.dataset.v=id;if(mine){el.dataset.a="lvPl";el.dataset.dg="lp:"+id;el.dataset.dp="lp:"+id;el.dataset.dgi="1";el.dataset.dgn=ln(p.n)}else el.dataset.a="lvOp";el.style.setProperty("--tc",mine?c1:c2);pitch.appendChild(el)}
