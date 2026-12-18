@@ -3960,9 +3960,9 @@ function mvFrame(t){if(!LV)return;LV.raf=requestAnimationFrame(mvFrame);const pi
  LV.fz=(LV.fz||0)+1;const zf=LV.fz%6===0,ch=!!(LV.spc&&(LV.spc.t==="corner"||LV.spc.t==="pen"));if(ch!==LV.lch){LV.lch=ch;const pw=pitch.closest(".pw");if(pw)pw.classList.toggle("spf",ch)}
  for(const el of pitch.children){if(!el.classList.contains("lt"))continue;const p=LV.ps[el.dataset.v];if(!p)continue;const v=Math.hypot(p.vx,p.vy);p.ph2=((p.ph2||0)+v*dt*.11)%628;const bob=Math.min(2.4,v/45)*Math.abs(Math.sin(p.ph2))*s;
   el.style.transform=`translate3d(${(p.x*W/100).toFixed(1)}px,${(p.y*H/100-bob).toFixed(1)}px,0) translate(-50%,-50%) scale(${s})`;const tl=Math.max(-9,Math.min(9,p.vx/14));if(Math.abs(tl-(p.tl||0))>.6){p.tl=tl;el.style.setProperty("--tl",tl.toFixed(1)+"deg")}if(zf)el.style.zIndex=10+Math.round(p.y)}
- ballFrame(t,W,H);recFrame(t);camFrame(dt,W,H)}
+ ballFrame(t,W,H);camFrame(dt,W,H)}
 /* v34: TV-Kamera – zoomt bei Angriffen/Standards mit und fährt dem Ball nach */
-let CAMON=(()=>{try{return localStorage.getItem("mp_cam")!=="0"}catch(e){return true}})();
+let CAMON=(()=>{try{return localStorage.getItem("mp_cam2")==="1"}catch(e){return false}})();
 function camFrame(dt,W,H){const el=$("#lvCam");if(!el||!LV)return;const c=LV.cam||(LV.cam={z:1,x:50,y:50,on:0}),b=LV.ba,R=LV.rp;let tz=1,cx=50,cy=50;
  if(R){tz=1.45;cx=R.cx;cy=R.cy}
  else if(CAMON&&!LV.M.done&&!LV.paused){const sp=LV.spc,h=b.hold,hs=h!=null&&onPitch(h)?sideOfId(h):LV.pss,bd=hs!=null?toTm(hs===LV.side,b.x,b.y)[0]:50;
@@ -4249,7 +4249,6 @@ function scene(e){
   const up=()=>{LV.sc=e.sc.slice();rvGoal(e);celeb(e);sfx(e.s===0?"goal":"goalaw");rLiveDyn();if(mine){confetti([CL[LV.me.c][3],CL[LV.me.c][4],"#ffe066"]);if(navigator.vibrate)try{navigator.vibrate([60,40,140])}catch(x){}}};
   lines.push({t:mine?`⚽ <b>TOOOOOOR!!! ${tm.toUpperCase()}!</b>`:`⚽ Tor für ${tm}.`,d:1300,c:mine?"goal":"goalop",bs:endSteps(e,"goal",B.sp),fx:up,flash:mine?"TOOOR!":"Gegentor",fc:mine?"":"op",fp:e.id,fs:`${e.as>=0&&P(e.as)?`Vorlage ${ln(P(e.as).n)} · `:""}${e.sc[0]}:${e.sc[1]}${e.n>=2?(e.n===2?" · Doppelpack":" · Hattrick"):""}`});
   lines.push({t:`${N(e.id)} trifft ${pk(["ins lange Eck","unhaltbar unter die Latte","flach ins rechte Eck","mit dem Vollspann","eiskalt ins kurze Eck","mit einem Lupfer – frech!"])}${e.as>=0?` – Vorlage ${N(e.as)}`:""}. ${e.sc[0]}:${e.sc[1]}!`,d:1000,c:mine?"goal2":""});
-  lines.push({t:pk(["🔁 Schauen wir uns das noch einmal an …","🔁 Die Wiederholung – was für ein Treffer!","🔁 Noch einmal in Zeitlupe …"]),d:900,c:"rp",rpl:1,fx:startReplay});
   if(Math.random()<.12)lines.push({t:`Moment … der Schiedsrichter fasst sich ans Ohr. VAR-Check …`,d:1300,c:"sus"},{t:`Das Tor zählt!!! ${mine?"Riesenjubel!":"Bitter."}`,d:1800,c:mine?"goal2":""});
   const ctx=goalCtx(e);if(ctx)lines.push({t:ctx,d:1100});
   lines.push({t:mine?pk(["Das Stadion bebt!","Die Bank springt auf – was für ein Moment!","Der Torschütze dreht jubelnd ab Richtung Fankurve!"]):pk(["Eiskalt erwischt.","Das tut weh.","Stille auf den Rängen – nur der Gästeblock tobt."]),d:1000});
@@ -4286,7 +4285,7 @@ function penScene(e,scored){
  const mine=e.s===LV.side,tm=TMs(e.s),g=e.gk>=0?N(e.gk):"der Keeper",fo=e.fo>=0?N(e.fo):"der Stürmer",fd=e.fd>=0?N(e.fd):"sein Gegenspieler",fp=runPt(e.s,e.fo>=0?e.fo:e.id),ES=endSteps(e,scored?"goal":e.wood?"wood":"save",[50,Yf(e.s,17)]);
  const up=()=>{LV.sc=e.sc.slice();rvGoal(e);celeb(e);sfx(e.s===0?"goal":"goalaw");rLiveDyn();if(mine)confetti([CL[LV.me.c][3],CL[LV.me.c][4],"#ffe066"])};
  const lines=[{t:`${fo} zieht in den Strafraum … ${fd} kommt von hinten … ER GEHT RUNTER!`,bs:penA(e,fp)},{t:`Der Schiedsrichter zeigt auf den Punkt – <b>ELFMETER!</b>`,d:1300,c:"sus",snd:"w1",flash:"ELFMETER!",fc:"pen",fp:e.fo,fs:e.fd>=0&&P(e.fd)?`Foul von ${ln(P(e.fd).n)}`:"Foul im Strafraum"},{t:`${N(e.id)} legt sich den Ball zurecht. ${g} tänzelt auf der Linie …`,d:1600,c:"sus",bs:[{back:1},{spc:{t:"pen",s:e.s,tk:e.id}},{run:e.id,pt:[50,Yf(e.s,22)]},{pt:[50,Yf(e.s,17)],k:"set",hold:null,d:350}]},{t:`Anlauf …`,d:1700,c:"sus"}];
- if(scored)lines.push({t:mine?`⚽ <b>DRIIIIN!!!</b> ${N(e.id)} verwandelt eiskalt!`:`⚽ Drin. ${N(e.id)} verwandelt sicher.`,d:1500,c:mine?"goal":"goalop",bs:ES,fx:up,flash:mine?"TOOOR!":"Gegentor",fc:mine?"":"op",fp:e.id,fs:`Elfmeter · ${e.sc[0]}:${e.sc[1]}`},{t:"🔁 Der Elfmeter noch einmal in Zeitlupe …",d:1000,c:"rp",rpl:1,fx:startReplay},{t:goalCtx(e)||`${e.sc[0]}:${e.sc[1]}.`,d:1000});
+ if(scored)lines.push({t:mine?`⚽ <b>DRIIIIN!!!</b> ${N(e.id)} verwandelt eiskalt!`:`⚽ Drin. ${N(e.id)} verwandelt sicher.`,d:1500,c:mine?"goal":"goalop",bs:ES,fx:up,flash:mine?"TOOOR!":"Gegentor",fc:mine?"":"op",fp:e.id,fs:`Elfmeter · ${e.sc[0]}:${e.sc[1]}`},{t:goalCtx(e)||`${e.sc[0]}:${e.sc[1]}.`,d:1000});
  else lines.push({t:e.wood?`PFOSTEN!!! ${N(e.id)} vergibt!`:`GEHALTEN!!! ${g} ahnt die Ecke!`,d:1500,c:"res",snd:e.wood?null:"ooh",fan:e.wood?"ooh":null,bs:ES,flash:e.wood?"PFOSTEN!":"GEHALTEN!",fc:mine?"op":"",fp:e.wood?e.id:e.gk,fs:e.wood?"Elfmeter vergeben":"Elfmeter pariert"},{t:mine?"Was für eine verpasste Chance …":"Der Held des Abends? Die Fans feiern ihren Keeper!",d:1000});
  return{m:lbl(e),dg:mine?1:2,hot:[e.id,e.fo,e.gk].filter(x=>x>=0),lines,ab:scored?{ko:1-e.s}:e.wood?{gk:1-e.s}:{p:e.gk},cls:scored?(mine?"g":"go"):"",sum:scored?`⚽ <b>Elfmeter-Tor für ${tm}!</b> ${N(e.id)} – ${e.sc[0]}:${e.sc[1]}`:`❌ Elfmeter vergeben! ${N(e.id)} scheitert.`,tail:900};
 }
@@ -4318,7 +4317,7 @@ function rLive(){
  <div class="lv-meta"><span class="lv-min" id="lvMin"></span><div class="lv-prog"><i id="lvPr"></i></div><div class="lv-ctl"><button data-a="lvPause" id="lvPa"></button><button data-a="lvSkipHT" id="lvHT" class="lv-skip lv-ht" title="Bis zur Halbzeit springen">½⏭</button><button data-a="lvSkipAll" class="lv-skip" title="Rest des Spiels sofort simulieren">⏭</button><button data-a="lvSnd" id="lvSnd" class="lv-skip" title="Stadionklang"></button>${[1,2,3].map(s=>`<button data-a="lvSpd" data-v="${s}" class="${LV.speed===s?"on":""}">${["","1×","2×","4×"][s]}</button>`).join("")}</div></div>
  <div class="lv-mom"><i id="lvMh" style="background:${CL[M.h.c][3]}"></i><i id="lvMa" style="background:${CL[M.a.c][3]};margin-left:auto"></i></div></div>
  <div class="lv-tabs"><button data-a="lvBnT" id="lvBnT"></button><button data-a="lvTac" id="lvTacB"></button><button data-a="lvStats"><i>📊</i><span>Stats</span></button><button data-a="lvLog"><i>📜</i><span>Ticker</span></button></div>
- <div class="lv-body"><div class="pw"><div class="cam" id="lvCam"><div class="pitch" id="lvPitch"></div><div id="lvBall" class="lbw" style="opacity:0"><i class="lbv"></i><i class="lbs"></i></div></div><button class="lv-cam${CAMON?"":" off"}" id="lvCamB" data-a="lvCam" aria-label="TV-Kamera">🎥</button><button class="lv-rp" id="lvRp" data-a="lvRpSkip" hidden><span>🔁 WIEDERHOLUNG · tippen zum Überspringen</span></button><div class="dgv"></div><button class="lv-tkc" id="lvTkc" data-a="lvTkInfo"></button><div class="lvf t" id="lvFo"></div><div class="lvf b" id="lvFm"></div><div class="lvlab" id="lvLab"></div></div></div>
+ <div class="lv-body"><div class="pw"><div class="cam" id="lvCam"><div class="pitch" id="lvPitch"></div><div id="lvBall" class="lbw" style="opacity:0"><i class="lbv"></i><i class="lbs"></i></div></div><button class="lv-cam${CAMON?"":" off"}" id="lvCamB" data-a="lvCam" aria-label="TV-Kamera">🎥</button><div class="dgv"></div><button class="lv-tkc" id="lvTkc" data-a="lvTkInfo"></button><div class="lvf t" id="lvFo"></div><div class="lvf b" id="lvFm"></div><div class="lvlab" id="lvLab"></div></div></div>
  <div class="lv-low"><div class="lv-com bot" id="lvComW" data-a="lvSkip" ${UIB.tk?"":"hidden"}><div class="lv-mic">🎙️</div><div id="lvCom" class="lv-ct"></div></div><div class="lv-xi" id="lvXI" ${UIB.tk?"hidden":""}></div></div>`;
  const el=$("#lvCom");if(el)el.innerHTML=LV.com.map(x=>`<div class="cl ${x.c||""} old">${x.t}</div>`).join("");
  rLiveDyn();mvStart();
@@ -4476,7 +4475,7 @@ function lvDrop(src,dst){if(!LV||LV.M.done)return;const T=LV.me,M=LV.M,[sk,sv]=s
 const LACT={
  lvPause:()=>{if(LV.M.done)return;LV.paused=!LV.paused;rLiveDyn();if(!LV.paused)loop()},
  lvSkip:()=>{if(LV&&LV.busy)LV.skip=true},
-lvCam:()=>{CAMON=!CAMON;try{localStorage.setItem("mp_cam",CAMON?"1":"0")}catch(e){}const b=$("#lvCamB");if(b)b.classList.toggle("off",!CAMON);toast(CAMON?"🎥 TV-Kamera an – zoomt bei Angriffen mit":"🎥 TV-Kamera aus – immer ganzes Spielfeld")},
+lvCam:()=>{CAMON=!CAMON;try{localStorage.setItem("mp_cam2",CAMON?"1":"0")}catch(e){}const b=$("#lvCamB");if(b)b.classList.toggle("off",!CAMON);toast(CAMON?"🎥 TV-Kamera an – zoomt bei Angriffen mit":"🎥 TV-Kamera aus – immer ganzes Spielfeld")},
 lvRpSkip:()=>endReplay(),
  lvBnT:()=>openLu(),
  lvSnd:()=>{UIB.snd=!sndOn();try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}if(sndOn()){sndInit();crowdStart(LV.M.dby);toast("🔊 Stadionklang an")}else{crowdStop();toast("🔇 Stadionklang aus")}rLiveDyn()},
