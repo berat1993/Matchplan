@@ -876,6 +876,42 @@ body.dragging [data-dp="rs:"]{outline:2px dashed #ffffff30;outline-offset:2px}
 @keyframes rpc{0%{filter:none}35%{filter:brightness(2.4) saturate(.2)}100%{filter:none}}
 .cl.rp{color:#ff8a9a;font-weight:800}
 .lv-cam{right:auto;bottom:auto;left:8px;top:42px;width:32px;height:32px;font-size:15px}
+/* v37: Halbzeit-Reiter, Änderungen übernehmen, Positions-Ratings */
+.httabs{margin-bottom:10px}
+.httabs button{flex:1}
+.pendb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#ffd84d26,#ffd84d10);border:1.5px solid #ffd84d;color:#ffe9a0;animation:pendp 1.6s ease-in-out infinite}
+.pendb b{font-size:14px}
+@keyframes pendp{50%{box-shadow:0 0 0 3px #ffd84d30}}
+.ztl.zinfo{animation:none;z-index:1}
+.pitch.lu .ztl.zinfo .zt{opacity:.9}
+.pmapw{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 12px}
+.pitch.pmap{position:relative;width:170px;height:220px;aspect-ratio:auto;flex:none}
+.pitch.pmap .zt i{display:none}
+.pitch.pmap .zt b{font-size:9px}
+.pitch.pmap .zt small{font-size:12px;font-weight:900}
+#app{padding-bottom:calc(var(--nav) + 84px + env(safe-area-inset-bottom))}
+/* v37: Privat */
+.pvh{background:linear-gradient(140deg,#1f2b52,#172036)}
+.pvc{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.pvbs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pvb .fb2{height:6px;border-radius:4px;background:#ffffff14;margin:5px 0 4px;overflow:hidden}
+.pvb .fb2 i{display:block;height:100%;border-radius:4px}
+.pvacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pva{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px;border-radius:12px;background:var(--s3,#1c2a48);border:1px solid #33456f;color:inherit;font:inherit}
+.pva i{font-style:normal;font-size:20px}
+.pva b{font-size:13px;line-height:1.2}
+.pva small{font-size:11px;color:var(--mu,#9fb0d0);font-weight:700}
+.pva span{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.pva.off{opacity:.5}
+.pvi,.pvo,.pvl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #ffffff10}
+.pvi:first-of-type,.pvo:first-of-type,.pvl:first-of-type{border-top:0}
+.pvi>i,.pvo>i{font-style:normal;font-size:24px;width:30px;text-align:center}
+.pvi.has{opacity:.75}
+.pvp{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:84px;text-align:right}
+.pvxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.pvx{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#7dffcb1f;color:#9dffd8}
+.pvx.neg{background:#fb4d6d1f;color:#ff9aac}
+.tabs button{white-space:nowrap;letter-spacing:-.01em}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -1401,7 +1437,7 @@ function decide(S,id,k,v){const n=S.news.find(x=>x.id===id),p=v!=null&&v!==""&&!
  else if(k==="bestxi"){const b=bestSetup(S,S.club,S.fmt,S.lu);S.lu=b.lu;S.bn=b.bn;tx="Beste Elf aufgestellt."}
  else if(k==="tlTop"){const lu=new Set(S.lu),q=squad(S,S.club).filter(x=>!lu.has(x.id)&&!x.tl).sort((a,b)=>b.w-a.w)[0];if(q){q.tl=mv(q);tx=`${q.n} (${fmtM(q.w)}/Jahr) steht auf der Transferliste.`}else tx="Kein passender Spieler gefunden."}
  else if(k==="ack")tx="Zur Kenntnis genommen.";
- else if(k==="iss"&&n&&n.iss){const o=n.iss.o[+v];if(!o)return{ok:false};const ch=issApply(S,o);tx=o.tx+(ch.length?` (Moral: ${ch.join(", ")})`:"")}
+ else if(k==="iss"&&n&&n.iss){const o=n.iss.o[+v];if(!o)return{ok:false};const ch=issApply(S,o);tx=o.tx+(ch.length?` (${n.pv?"Auswirkung":"Moral"}: ${ch.join(", ")})`:"")}
  else return{ok:false};
  if(n){n.done=tx;n.rd=1}return{ok:true,tx}}
 /* offene Entscheidungen automatisch abhaken, wenn sich die Lage erledigt hat */
@@ -1428,8 +1464,37 @@ function issApply(S,o){const out=[],sq=squad(S,S.club),c=S.club;const mo=(p,d,m)
  if(o.tl!=null){const p=S.pl[o.tl];if(p&&p.c===c)p.tl=mv(p)}
  if(o.prm!=null){const p=S.pl[o.prm];if(p)p.prm=S.week+3}
  if(o.board)S.board.conf=clamp(S.board.conf+o.board,0,100);
+ if(o.pv){const ch=privAdd(S,o.pv,null);if(ch.length)out.push(...ch)}
+ if(o.pc){const P=privInit(S);P.cash=Math.round((P.cash+o.pc)*10)/10;out.push(`Privatkonto ${o.pc>0?"+":"−"}${fmtM(Math.abs(o.pc))}`)}
+ if(o.start){const P=privInit(S);P.su=(P.su||[]).concat([{s:S.season,v:30}])}
+ if(o.fans){fanAdd(S,o.fans,"Privat");out.push(`Fans +${o.fans}`)}
+ if(o.fan){fanAdd(S,o.fan,"Angelegenheit");out.push(`Fans ${o.fan>0?"+":""}${String(o.fan).replace(".",",")}`)}
  return out}
-function issPick(S){const c=S.club,sq=squad(S,c).filter(p=>p.c===c),lu=new Set(S.lu),bn=new Set(S.bn),fx=p=>formVal(p),cd=S.icd||(S.icd={}),g=S.season*100+S.week,ok=k=>cd[k]==null||g-cd[k]>=6;
+/* v37: viele neue Angelegenheiten mit Textvarianten – damit nicht ständig dasselbe aufploppt */
+const EW=(a,b,c,d)=>[a,b,c,d];
+const ISX={
+ late:{w:2,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a<=30));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Zu spät: ${N}`,`Verschlafen: ${N}`]),tx:pick([`${N} kam heute 25 Minuten zu spät zum Training – angeblich Stau auf der Autobahn.`,`${N} hat die Teambesprechung verpasst. Sein Wecker habe nicht geklingelt, sagt er.`,`${N} erschien erst zum Aufwärmen – die Mannschaft hat es natürlich mitbekommen.`]),o:[{l:"💸 Geldstrafe (10 T€)",p:[p.id,-4],team:[1],cash:10,ct:`Geldstrafe ${ln2(N)}`,tx:"Regeln sind Regeln – die Kabine nimmt es zur Kenntnis."},{l:"☝️ Verwarnung",p:[p.id,-1],tx:`${N} entschuldigt sich bei der Mannschaft.`},{l:"😅 Kann passieren",p:[p.id,2],team:[-1.5],tx:"Einige Spieler fragen sich, ob für alle die gleichen Regeln gelten."}],ign:{team:[-1]}})},
+ media:{w:1.5,c:(S,x)=>{const p=x.av2.filter(p=>x.lu.has(p.id)).sort((a,b)=>b.r-a.r)[0];return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`TV-Anfrage: ${N}`,`Talkshow-Einladung: ${N}`]),tx:pick([`Eine große Sonntags-Talkshow möchte ${N} als Gast. Er hätte Lust – die Sendung ist am Abend vor dem Abschlusstraining.`,`Ein Streamingdienst will eine Doku-Folge über ${N} drehen. Das Team würde dafür zwei Tage begleitet.`]),o:[{l:"🎬 Zusagen (+40 T€)",p:[p.id,6],team:[-1],cash:40,ct:"Medienhonorar",tx:`${N} ist begeistert – einige Mitspieler verdrehen die Augen.`},{l:"📅 Erst nach der Saison",p:[p.id,-1],tx:`${N} versteht es, ist aber ein bisschen enttäuscht.`},{l:"✋ Absagen",p:[p.id,-4,EW(.6,1.4,.5,1)],team:[1],tx:"Fokus auf Fußball – die Mannschaft registriert das positiv."}],ign:{p:[p.id,-3]}})},
+ charity:{w:1.5,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a>=23));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Benefizprojekt: ${N}`,`Herzensprojekt von ${N}`]),tx:pick([`${N} möchte in der Länderspielpause ein Benefizturnier für Kinder in seiner Heimatstadt organisieren und bittet um Unterstützung des Vereins.`,`${N} sammelt Spenden für ein Jugendzentrum und fragt, ob der Verein Trikots und einen Zuschuss beisteuert.`]),o:[{l:"❤️ Voll unterstützen (30 T€)",p:[p.id,9],team:[2],cash:-30,ct:"Benefizprojekt",board:2,fan:2,tx:"Großes Echo in den Medien – die Fans sind stolz auf ihren Klub."},{l:"👕 Trikots & Werbung",p:[p.id,5],team:[1],fan:1,tx:`${N} freut sich über die Hilfe.`},{l:"🙅 Privatsache",p:[p.id,-6],team:[-1],tx:`${N} hatte sich mehr erhofft.`}],ign:{p:[p.id,-4]}})},
+ diet:{w:1.2,c:(S,x)=>[x.sq[0]],mk:(S,p,q,N)=>({t:pick(["Neues Ernährungskonzept","Vorschlag des Ernährungsberaters"]),tx:pick(["Der Ernährungsberater schlägt ein neues Konzept vor: eigene Köchin am Trainingsgelände, individuelle Pläne für jeden Spieler. Kosten: 60 T€ pro Saison.","Der Athletiktrainer möchte Zucker und Fast Food am Trainingsgelände komplett verbannen und dafür einen Smoothie-Bar-Partner holen."]),o:[{l:"🥗 Umsetzen (60 T€)",team:[1],ft:["team",4],cash:-60,ct:"Ernährungskonzept",tx:"Die Spieler fühlen sich spürbar frischer."},{l:"🧪 Erst mit fünf Spielern testen",ft:["team",1],cash:-15,ct:"Ernährungstest",tx:"Ein vorsichtiger Start."},{l:"🍔 Lassen wir",team:[1,EW(.6,1.2,1.4,1)],tx:"Die Mannschaft ist eher erleichtert."}],ign:{}})},
+ school:{w:1.2,c:(S,x)=>[x.sq[0]],mk:(S,p,q,N)=>({t:pick(["Besuch einer Schulklasse","Fußball-AG zu Besuch"]),tx:pick(["Eine Grundschulklasse möchte beim Training zuschauen und Autogramme sammeln. Das würde die Einheit um eine halbe Stunde verlängern.","Die Fußball-AG einer Förderschule fragt, ob sie ein Training besuchen darf – mit gemeinsamem Elfmeterschießen danach."]),o:[{l:"🧒 Herzlich willkommen",team:[2],fan:1.5,board:1,tx:"Leuchtende Kinderaugen – und auch die Profis haben sichtlich Spaß."},{l:"✍️ Nur Autogrammstunde",team:[.5],fan:.5,tx:"Ein netter Termin, kurz und schmerzlos."},{l:"🚫 Absagen",team:[-1],fan:-1,tx:"Das kommt in der Stadt nicht gut an."}],ign:{fan:-1}})},
+ freedom:{w:1.5,c:(S,x)=>{const p=x.rnd(x.av2.filter(p=>x.lu.has(p.id)&&[6,7,8,9,10,11].includes(p.dp)));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Mehr Freiheiten: ${N}`,`Taktikwunsch: ${N}`]),tx:pick([`${N} bittet um mehr Freiheiten im Offensivspiel – er fühle sich in seiner Rolle eingeengt.`,`${N} möchte nicht mehr so viel nach hinten arbeiten müssen und sich auf das Toreschießen konzentrieren.`]),o:[{l:"🎨 Okay, mehr Freiheiten",p:[p.id,8],team:[-1.5,EW(.6,1.5,.8,1)],tx:`${N} ist begeistert – die Defensivspieler weniger.`},{l:"🧩 Nur bei Ballbesitz",p:[p.id,3],tx:"Ein Kompromiss, mit dem alle leben können."},{l:"🛡️ Alle arbeiten mit",p:[p.id,-5],team:[1.5],tx:"Klare Ansage: Teamwork geht vor."}],ign:{p:[p.id,-3]}})},
+ lang:{w:1.5,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a<=26&&p.n&&CL[S.club]&&p.mo<70));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Sprachbarriere: ${N}`,`Eingewöhnung: ${N}`]),tx:pick([`${N} tut sich mit der Sprache noch schwer und versteht in den Besprechungen nur die Hälfte.`,`${N} fühlt sich in der Kabine etwas außen vor – er spricht kaum die Landessprache.`]),o:[{l:"📚 Intensiv-Sprachkurs (15 T€)",p:[p.id,8],cash:-15,ct:`Sprachkurs ${ln2(N)}`,tx:`${N} macht schnelle Fortschritte.`},{l:"🧑‍🤝‍🧑 Paten im Team suchen",p:[p.id,5],team:[1],tx:"Die Mitspieler kümmern sich rührend."},{l:"⏳ Das wird schon",p:[p.id,-3],tx:`${N} fühlt sich allein gelassen.`}],ign:{p:[p.id,-3]}})},
+ bday:{w:1.5,c:(S,x)=>{const p=x.rnd(x.sq);return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Geburtstag: ${N}`,`Einladung von ${N}`]),tx:pick([`${N} feiert am Wochenende Geburtstag und lädt die ganze Mannschaft ein – zwei Tage vor dem nächsten Spiel.`,`${N} möchte nach dem Training eine Torte und eine kleine Feier in der Kabine ausrichten.`]),o:[{l:"🎂 Feiert schön!",team:[3],ft:["team",-3],tx:"Ein lustiger Abend – der Teamgeist profitiert."},{l:"🥤 Ja, aber ohne Alkohol",team:[1.5],tx:"Eine ruhige, nette Feier."},{l:"📅 Nach dem Spiel",p:[p.id,-3],team:[.5],tx:`${N} verschiebt die Party.`}],ign:{}})},
+ fanhate:{w:1.5,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.mo<60));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Anfeindungen im Netz: ${N}`,`Shitstorm gegen ${N}`]),tx:pick([`Nach schwachen Leistungen wird ${N} in sozialen Medien heftig beleidigt. Er wirkt mitgenommen.`,`Ein Teil der Fans hat ${N} beim Training ausgepfiffen. Die Mannschaft wartet auf ein Zeichen von dir.`]),o:[{l:"🛡️ Öffentlich vor ihn stellen",p:[p.id,10],team:[2],fan:-1,tx:"Ein starkes Zeichen – die Mannschaft steht geschlossen hinter ihm."},{l:"🤝 Fans um Unterstützung bitten",p:[p.id,5],fan:1,tx:"Ein ausgewogener Appell, der gut ankommt."},{l:"🤐 Nichts sagen",p:[p.id,-6],team:[-1.5],tx:`${N} fühlt sich im Stich gelassen.`}],ign:{p:[p.id,-5]}})},
+ pet:{w:1,c:(S,x)=>{const p=x.rnd(x.sq);return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Ungewöhnlicher Wunsch: ${N}`,`Vierbeiner im Training?`]),tx:pick([`${N} möchte seinen jungen Hund mit zum Training bringen – er sei sonst den ganzen Tag allein.`,`${N} fragt, ob sein Hund beim Abschlusstraining am Spielfeldrand liegen darf. Er bringe Glück, sagt er.`]),o:[{l:"🐶 Klar, neues Maskottchen!",p:[p.id,6],team:[2],tx:"Der Hund ist der Star des Trainings."},{l:"🦮 Nur beim Auslaufen",p:[p.id,2],tx:"Ein Kompromiss."},{l:"🚫 Nein",p:[p.id,-3],tx:`${N} ist enttäuscht.`}],ign:{}})},
+ rest:{w:2,c:(S,x)=>{const p=x.av2.filter(p=>x.lu.has(p.id)&&p.ft<85).sort((a,b)=>a.ft-b.ft)[0];return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Ärztlicher Rat: ${N}`,`Belastung: ${N}`]),tx:pick([`Der Mannschaftsarzt rät dringend, ${N} beim nächsten Spiel zu schonen – die Muskulatur ist verhärtet.`,`Die Leistungsdaten zeigen: ${N} ist überlastet. Das medizinische Team empfiehlt eine Pause.`]),o:[{l:"🛋️ Pause gönnen",p:[p.id,-1],ft:[p.id,18],tx:`${N} tankt auf.`},{l:"⚖️ Nur eine Halbzeit spielen",ft:[p.id,8],tx:"Wir dosieren die Belastung."},{l:"💪 Er spielt",p:[p.id,3,EW(1.4,.8,1,1)],ft:[p.id,-6],tx:`${N} will unbedingt spielen – das Risiko bleibt.`}],ign:{ft:[p.id,-4]}})},
+ rivalry:{w:1.6,c:(S,x)=>{const a=x.rnd(x.av2.filter(p=>x.lu.has(p.id)));if(!a)return null;const b=x.av2.filter(p=>!x.lu.has(p.id)&&p.dp===a.dp&&p.id!==a.id).sort((u,v)=>v.r-u.r)[0];return b?[a,b]:null},mk:(S,p,q,N)=>({t:pick([`Konkurrenzkampf: ${ln2(N)} vs. ${ln2(q.n)}`,`Wer ist die Nummer eins?`]),tx:pick([`${q.n} fragt dich direkt, warum ${N} auf seiner Position gesetzt ist. Er will klare Ansagen.`,`Zwischen ${N} und ${q.n} herrscht dicke Luft – beide wollen auf derselben Position spielen.`]),o:[{l:`🥇 ${ln2(N)} bleibt gesetzt`,p:[p.id,6],p2:[q.id,-8],tx:"Klare Hierarchie."},{l:"🔄 Leistungsprinzip, offen",p:[p.id,-2],p2:[q.id,4],team:[1],tx:"Der Konkurrenzkampf belebt das Training."},{l:`⭐ Chance für ${ln2(q.n)}`,p:[p.id,-7],p2:[q.id,9],prm:q.id,tx:`${q.n} bekommt seine Chance – versprochen.`}],ign:{p2:[q.id,-4]}})},
+ veteran:{w:1.4,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a>=32));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Karriereende? ${N}`,`Zukunftsfrage: ${N}`]),tx:pick([`${N} (${p.a}) denkt laut über ein Karriereende im Sommer nach und sucht das Gespräch.`,`${N} fragt, ob er nach der Karriere eine Rolle im Trainerteam bekommen könnte.`]),o:[{l:"🎓 Trainerrolle in Aussicht stellen",p:[p.id,9],team:[1.5],tx:`${N} ist gerührt – er wird zum verlängerten Arm des Trainers.`},{l:"💪 Du hast noch Jahre vor dir",p:[p.id,5],tx:`${N} schöpft neuen Mut.`},{l:"🤷 Deine Entscheidung",p:[p.id,-2],tx:"Neutral, aber ohne Wärme."}],ign:{p:[p.id,-2]}})},
+ gaming:{w:1.3,c:(S,x)=>[x.sq[0]],mk:(S,p,q,N)=>({t:pick(["Nächtliche Zockerrunden","Müde Gesichter im Training"]),tx:pick(["Einige Spieler zocken im Mannschaftshotel bis tief in die Nacht Videospiele – im Training gähnen sie.","Der Athletiktrainer meldet: Mehrere Spieler schlafen zu wenig. Grund sind Online-Turniere bis 3 Uhr."]),o:[{l:"📵 Konsolen-Verbot im Hotel",team:[-2,EW(.6,1.4,.8,1)],ft:["team",4],tx:"Murren, aber erholtere Gesichter."},{l:"⏰ Nachtruhe ab 23 Uhr",team:[-.5],ft:["team",2],tx:"Eine vernünftige Regel."},{l:"🎮 Teamturnier daraus machen",team:[2.5],ft:["team",-1],tx:"Ein Riesenspaß – zumindest für die Sieger."}],ign:{ft:["team",-2]}})},
+ study:{w:1,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a>=22&&p.a<=30));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Fernstudium: ${N}`,`Plan B: ${N}`]),tx:pick([`${N} möchte nebenbei ein Fernstudium in BWL beginnen und bittet um flexible Zeiten an freien Tagen.`,`${N} will einen Trainerschein machen und fragt, ob er bei der Jugend hospitieren darf.`]),o:[{l:"🎓 Voll unterstützen",p:[p.id,8],ft:[p.id,-3],board:1,tx:`${N} ist dankbar – ein Vorbild für die Jüngeren.`},{l:"⚖️ Ja, aber Fußball geht vor",p:[p.id,4],tx:"Ein sinnvoller Kompromiss."},{l:"🙅 Jetzt nicht",p:[p.id,-5],tx:`${N} ist enttäuscht.`}],ign:{}})},
+ song:{w:1,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a<=27));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Musikkarriere? ${N}`,`Neuer Song von ${N}`]),tx:pick([`${N} hat unter Künstlernamen einen Song veröffentlicht – er geht gerade viral. Die Medien stürzen sich darauf.`,`${N} will in der Halbzeitpause eines Heimspiels seinen neuen Song im Stadion präsentieren.`]),o:[{l:"🎤 Lass ihn machen",p:[p.id,7],team:[1],fan:1,tx:"Die Fans feiern es, die Kabine auch."},{l:"☝️ Bitte nicht während der Saison",p:[p.id,-3],tx:`${N} verschiebt seine Pläne.`},{l:"🚫 Klares Nein",p:[p.id,-7],team:[.5],tx:"Fokus auf Fußball."}],ign:{}})},
+ kit:{w:1,c:(S,x)=>{const p=x.av2.filter(p=>x.lu.has(p.id)).sort((a,b)=>b.r-a.r)[0];return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Ausrüsterstreit: ${N}`,`Schuhvertrag: ${N}`]),tx:pick([`${N} hat einen privaten Schuhvertrag mit einer anderen Marke als der Vereinsausrüster. Der Ausrüster beschwert sich.`,`Der Ausrüster möchte, dass ${N} in einer neuen Werbekampagne auftritt – ohne Extrahonorar für ihn.`]),o:[{l:"🤝 Vermitteln (Verein zahlt 25 T€)",p:[p.id,4],cash:-25,ct:"Ausrüster-Kompromiss",tx:"Alle Seiten sind zufrieden."},{l:"🏷️ Ausrüster geht vor",p:[p.id,-6],cash:40,ct:"Ausrüster-Bonus",tx:`${N} grummelt, der Verein kassiert.`},{l:"🛡️ Spieler unterstützen",p:[p.id,7],cash:-40,ct:"Vertragsstrafe Ausrüster",board:-1,tx:"Teuer, aber der Spieler ist dir dankbar."}],ign:{p:[p.id,-2]}})},
+ ritual:{w:1,c:(S,x)=>{const p=x.rnd(x.sq);return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Aberglaube: ${N}`,`Glücksbringer von ${N}`]),tx:pick([`${N} besteht darauf, dass der Bus vor jedem Heimspiel dieselbe Route fährt – seit der Umleitung läuft es nicht.`,`${N} will, dass die Mannschaft vor jedem Spiel dasselbe Lied in der Kabine hört. Einige finden es nervig.`]),o:[{l:"🍀 Machen wir!",p:[p.id,5],team:[1],tx:"Wer weiß – vielleicht hilft es ja."},{l:"🗳️ Mannschaft abstimmen lassen",team:[1.5],tx:"Demokratie in der Kabine."},{l:"🙄 Unsinn",p:[p.id,-4],tx:`${N} ist überzeugt: Das bringt Unglück.`}],ign:{}})},
+ scoutrep:{w:1.2,c:(S,x)=>{const p=x.rnd(x.sq.filter(p=>p.a<=21));return p?[p]:null},mk:(S,p,q,N)=>({t:pick([`Leihanfrage für ${N}`,`Spielpraxis für ${N}?`]),tx:pick([`Ein Zweitligist würde ${N} gern für Spielpraxis ausleihen. ${N} selbst ist hin- und hergerissen.`,`${N} fragt, ob er öfter bei der U23 spielen darf, um Spielpraxis zu sammeln.`]),o:[{l:"🌱 Mehr Einsätze versprechen",p:[p.id,7],prm:p.id,tx:`${N} wird in den nächsten Wochen Chancen bekommen.`},{l:"🧑‍🏫 Extraschichten mit dem Co-Trainer",p:[p.id,4],tx:`${N} arbeitet hart an sich.`},{l:"⏳ Geduld, deine Zeit kommt",p:[p.id,-3],tx:`${N} hatte auf mehr gehofft.`}],ign:{p:[p.id,-2]}})},
+ bus:{w:1,c:(S,x)=>[x.sq[0]],mk:(S,p,q,N)=>({t:pick(["Panne auf der Auswärtsfahrt","Chaos bei der Anreise"]),tx:pick(["Der Mannschaftsbus hatte eine Panne – das Team steht seit einer Stunde am Rastplatz. Ersatzbus oder warten?","Das Hotel für das nächste Auswärtsspiel ist doppelt gebucht. Ein Ausweichhotel liegt eine Stunde entfernt."]),o:[{l:"🚐 Sofort Ersatz organisieren (35 T€)",team:[1],cash:-35,ct:"Ersatz-Logistik",tx:"Schnell gelöst – die Mannschaft ist erleichtert."},{l:"⏳ Abwarten",team:[-1],ft:["team",-3],tx:"Lange Wartezeit, schwere Beine."},{l:"🎲 Teamevent daraus machen",team:[2],ft:["team",-2],tx:"Kartenrunde am Rastplatz – die Stimmung kippt ins Positive."}],ign:{team:[-1]}})}
+};
+function issPick(S){const c=S.club,sq=squad(S,c).filter(p=>p.c===c),lu=new Set(S.lu),bn=new Set(S.bn),fx=p=>formVal(p),cd=S.icd||(S.icd={}),g=S.season*100+S.week,ok=k=>cd[k]==null||(g-cd[k]>=(g-cd[k]>=60?0:16));
  const rnd=a=>a.length?a[Math.floor(R()*a.length)]:null,av2=sq.filter(avail),W=wageBill(S,c),cands=[];
  const star=rnd(sq.filter(p=>lu.has(p.id)&&fx(p)!=null&&fx(p)<=2.9&&p.a>=21&&!p.prm&&p.ce>S.season));if(star&&ok("pay"))cands.push(["pay",3,star]);
  const fam=rnd(av2.filter(p=>p.a>=24));if(fam&&ok("fam"))cands.push(["fam",2,fam]);
@@ -1443,9 +1508,10 @@ function issPick(S){const c=S.club,sq=squad(S,c).filter(p=>p.c===c),lu=new Set(S
  if(ok("train")&&sq.filter(p=>p.ft<80).length>=4)cands.push(["train",3,sq[0]]);
  const sp=av2.filter(p=>lu.has(p.id)).sort((a,b)=>b.r-a.r);if(sp.length>=2&&ok("spon"))cands.push(["spon",1,sp[0],sp[1]]);
  const sd=sdet(S.fmt),oop=S.lu.map((id,k)=>id>=0&&S.pl[id]&&foreign(S.pl[id],sd[k])?[S.pl[id],sd[k]]:null).filter(Boolean)[0];if(oop&&ok("pos"))cands.push(["pos",4,oop[0],oop[1]]);
- return cands.length?wpick(cands,x=>x[1]):null}
+ {const ctx={sq,lu,bn,av2,rnd};for(const k in ISX){if(!ok(k))continue;let c=null;try{c=ISX[k].c(S,ctx)}catch(e){c=null}if(c)cands.push([k,ISX[k].w,c[0],c[1]])}}
+ const hh=S.isH||[];return cands.length?wpick(cands,x=>x[1]*(hh.includes(x[0])?.12:1)):null}
 function playerIssues(S){if(S.fired||!S.fx||!S.fx.length)return;const day=S.day||0;if(userFixtures(S).some(x=>!x.played&&fxDay(x)===day))return;
- if(S.news.some(n=>n.kind==="iss"&&!n.done&&n.s===S.season))return;if(R()>.15)return;
+ if(S.news.some(n=>n.kind==="iss"&&!n.pv&&!n.done&&n.s===S.season))return;if(R()>.15)return;
  const x=issPick(S);if(!x)return;const[k,,p,q]=x,N=p?p.n:"",c=S.club,fp=S.cr[c].fp||{},W=wageBill(S,c);let t,tx,o,ign;S.icd[k]=S.season*100+S.week;
  const E=(a,b,c2,d)=>[a,b,c2,d];
  if(k==="pay"){t=`Gehaltsforderung: ${N}`;tx=`${N} ist in Topform (Ø-Note ${formVal(p).toFixed(1).replace(".",",")}) und fordert eine Gehaltserhöhung. Sein Berater spricht von +20 % (≈ ${fmtM(p.w*.2)} mehr pro Jahr).`;
@@ -1472,7 +1538,8 @@ function playerIssues(S){if(S.fired||!S.fx||!S.fx.length)return;const day=S.day|
   o=[{l:`📸 Zusagen (+${fmtM(fee)})`,p:[p.id,-3],p2:[q.id,-3],cash:fee,ct:"Sponsorentermin",tx:"Der Sponsor ist zufrieden, die Spieler weniger."},{l:"🤝 Nur einer geht",p:[p.id,-2],cash:Math.round(fee/2),ct:"Sponsorentermin",tx:`${N} übernimmt den Termin allein.`},{l:"✋ Absagen",board:-1,team:[1],tx:"Die Spieler danken es dir – der Vorstand murrt."}];ign={board:-1}}
  else if(k==="pos"){const ps=DPL[q];t=`Positionsfrage: ${N}`;tx=`${N} beschwert sich: Er spielt als ${ps} statt auf seiner Stammposition (${DPL[p.dp]}) und fühlt sich dort nicht wohl.`;
   o=[{l:"🔁 Okay, ich stelle um",p:[p.id,6],tx:`${N} ist erleichtert – stell ihn in der Aufstellung um.`},{l:"🧩 Die Mannschaft braucht dich dort",p:[p.id,-3,E(.3,1.5,.5,1)],team:[.5],tx:`${N} fügt sich – widerwillig.`},{l:"📈 Chance, dich zu beweisen",p:[p.id,2,E(2,-.5,.5,1)],tx:`${N} nimmt die Herausforderung an${p.ps===1?" – wirkt aber verunsichert":""}.`}];ign={p:[p.id,-5]}}
- if(!o)return;const dec=o.map((x,i)=>[x.l,"iss",String(i)]);if(o.renew!=null)dec.splice(1,0,["✍️ Neuen Vertrag anbieten","renew",o.renew]);
+ if(!o&&ISX[k]){const r=ISX[k].mk(S,p,q,N);t=r.t;tx=r.tx;o=r.o;ign=r.ign}
+ if(!o)return;S.isH=[k].concat(S.isH||[]).slice(0,12);const dec=o.map((x,i)=>[x.l,"iss",String(i)]);if(o.renew!=null)dec.splice(1,0,["✍️ Neuen Vertrag anbieten","renew",o.renew]);
  news(S,"🗣️",t,tx,{pr:2,sq:1,kind:"iss",pid:p?p.id:null,iss:{o:o.map(x=>Object.assign({},x)),ig:ign},dec})}
 function promiseCheck(S,me){for(const e of me.all){if(e.sub)continue;const p=S.pl[e.id];if(p&&p.prm){delete p.prm;p.mo=clamp(p.mo+4,0,100);news(S,"🤝","Versprechen gehalten",`${p.n} stand wie versprochen in der Startelf.`,{pr:0,rd:1})}}}
 function promiseWeek(S){for(const p of squad(S,S.club))if(p.prm&&S.week>=p.prm){delete p.prm;p.mo=clamp(p.mo-15,0,100);news(S,"💔","Versprechen gebrochen",`${p.n} hat nicht wie versprochen von Beginn an gespielt. Er ist schwer enttäuscht (Moral −15).`,{pr:1,sq:1,pid:p.id})}}
@@ -1845,7 +1912,7 @@ function talk(S,M,T,e,kind){
  else if(kind==="lob"){d=good?.38:bad?[-.18,.14,0,-.05][p.ps]:.12;if(good)d*=[.75,1.45,.45,1][p.ps];else if(!bad)d*=[.8,1.4,.45,1][p.ps]}
  else{if(good)d=[-.15,-.45,-.05,-.2][p.ps];else if(bad)d=[.5,-.42,.12,.1][p.ps];else d=[.28,-.28,.04,0][p.ps]}
  if(p.ps===3)d=d*(R()*2.2-.4)+(R()-.5)*.35;
- T.talk++;const many=T.talk>7;if(many)d*=.55;
+ T.talk++;const many=T.talk>7;if(many)d*=.55;d*=privMul(S,d);
  d=Math.round(d*100)/100;const mo0=p.mo;e.m+=d*.6;e.b+=d;moAdd(S,p,d*14,d<0?"Ansprache":null);
  const tx=talkTxt(p.n.split(" ").slice(-1)[0],d,kind),L=TLV(d),q=talkQuote(p,kind,d,pf);ev(M,{t:"talk",s:sideOf(M,T),id:e.id,k:kind,d,tx,q,u:T.user?1:0});
  return{ok:true,d,tx,q,L,emo:TEMO[L],eff:TEFF[L],why:talkWhy(p,kind,d,pf,many),mo0,mo1:p.mo,kind,h,id:e.id};
@@ -1859,7 +1926,7 @@ function teamTalk(S,M,T,opt){
   if(opt==="druck"||opt==="wut"){if(tp<-.2)d+=.1;if(p.ps===0)d=d>0?d*1.5:d*.5;if(p.ps===1)d=opt==="wut"?-.3:d-.18}
   if(opt==="motiv"&&p.ps===1)d*=1.3;
   if(p.ps===2)d*=.45;if(p.ps===3)d=d*(R()*2.2-.5)+(R()-.5)*.3;
-  if(d>0&&T.cpl)d*=1+.15*T.cpl;d+=gauss()*.06;d=Math.round(d*100)/100;e.m+=d*.5;e.b+=d;const m0=p.mo;moAdd(S,p,d*12,d<0?"Kabinenansprache":null);rs.push({id:e.id,d,dm:Math.round((p.mo-m0)*10)/10});}
+  if(d>0&&T.cpl)d*=1+.15*T.cpl;d*=privMul(S,d);d+=gauss()*.06;d=Math.round(d*100)/100;e.m+=d*.5;e.b+=d;const m0=p.mo;moAdd(S,p,d*12,d<0?"Kabinenansprache":null);rs.push({id:e.id,d,dm:Math.round((p.mo-m0)*10)/10});}
  const pos=rs.filter(r=>r.d>=.12).length,neg=rs.filter(r=>r.d<=-.08).length;
  const tx=pos>=7?"Die Kabine brennt – alle sind heiß auf die 2. Halbzeit! 🔥":pos>=4&&neg<=2?"Die Ansprache kommt gut an. 💪":neg>=5?"Die Ansprache geht nach hinten los – Unruhe in der Kabine. 😟":"Gemischte Reaktionen in der Kabine. 😐";
  const kd=opt==="druck"||opt==="wut"?"krit":"mot",vo=[],srt=rs.slice().sort((a,b)=>b.d-a.d);
@@ -1929,7 +1996,7 @@ function quickPlay(S,M){while(!M.done){step(S,M,true)}return finish(S,M)}
 /* ---------- Pressekonferenz ---------- */
 const REP=[["Lena Krüger","Sportecho"],["Tom Becker","Ballwelt"],["Mira Aydın","Stadionecho"],["Jonas Hahn","Torjournal"],["Clara Weiß","Abpfiff TV"],["Deniz Arslan","Kurvenblatt"],["Paul Richter","Matchday Radio"]];
 /* Antwort: fx=[[wer,basis,[Ehrgeizig,Sensibel,Gelassen,Launisch]-Faktoren]], wer: "team" | "bench" | Spieler-id; bc=Vorstand */
-function pressConf(S){const L=S.last;if(!L||L.pc)return null;const me=L.h===S.club,my=me?L.hg:L.ag,ot=me?L.ag:L.hg,op=me?L.a:L.h,on=CL[op][0],df=my-ot,rd=repOf(S,op)-repOf(S,S.club),won=L.kw!=null&&L.kw>=0&&L.k!=="L"?L.kw===S.club:null,title=won&&/Finale/i.test(L.lab||"");
+function pressConf(S){const RT=new Set(S.pcT||[]),pick=a=>{const f=a.filter(x=>!RT.has(x)),b=f.length?f:a;return b[Math.floor(R()*b.length)]};const L=S.last;if(!L||L.pc)return null;const me=L.h===S.club,my=me?L.hg:L.ag,ot=me?L.ag:L.hg,op=me?L.a:L.h,on=CL[op][0],df=my-ot,rd=repOf(S,op)-repOf(S,S.club),won=L.kw!=null&&L.kw>=0&&L.k!=="L"?L.kw===S.club:null,title=won&&/Finale/i.test(L.lab||"");
  const N=id=>S.pl[id].n,qs=[],used=new Set();const st=(L.me||[]).filter(e=>!e.sub&&e.mi>=45),pl=id=>S.pl[id]&&S.pl[id].c===S.club;
  /* v19: großer Fragenkatalog – Ergebnis-Frage mit vielen Varianten + Themenpool mit Kontext */
  const PR=[.6,1.4,.5,1],CR=[2.5,-1,.5,1],HD=[-1.5,2.5,.5,1],NE=[1,1,1,1],CF=[1.6,.6,.8,1],CA=[.6,1.6,1,1],BR=[1,1.2,.8,1];
@@ -1959,7 +2026,7 @@ function pressConf(S){const L=S.last;if(!L||L.pc)return null;const me=L.h===S.cl
   {t:pick(["So eine Leistung ist inakzeptabel – jeder muss sich hinterfragen.","Einige Spieler haben heute nicht ihr Gesicht gezeigt."]),fx:[["team",-2,[-1.5,2.5,.5,1]]],bc:1,hl:"Abrechnung nach der Pleite"},
   {t:pick(["Der Gegner war heute einfach besser. Mund abwischen, weiter.","Solche Tage gibt es. Wir lernen daraus."]),fx:[["team",1,NE]],bc:0,hl:"„Mund abwischen, weiter“"}]};
  rq.k="res";qs.push(rq);
- const pool=[],add=(w,q)=>{const h=S.pcH||[];if(h.includes(q.k))w*=.25;pool.push([w,q])};
+ const pool=[],add=(w,q)=>{const h=S.pcH||[],i=h.indexOf(q.k);if(i>=0)w*=i<6?.04:.15;if(RT.has(q.q))w*=.05;pool.push([w,q])};
  /* v23: Derby */
  if(L.dby)add(9,{k:"dby",q:df>0?pick([`Derbysieg gegen ${on}! Was bedeutet Ihnen dieser Sieg im ${L.dby}?`,`Der ${L.dby} geht an Sie – wie feiern Sie heute?`]):df<0?pick([`Niederlage im ${L.dby} – wie erklären Sie das den Fans?`,`Das Derby ist verloren. Was sagen Sie den enttäuschten Anhängern?`]):pick([`Remis im ${L.dby} – können Sie damit leben?`,`Ein Unentschieden im Derby – Punkt gewonnen oder zwei verloren?`]),a:df>0?[
   {t:"Dieser Sieg gehört unseren Fans – sie haben ihn verdient.",fx:[["team",3,CF]],bc:1,hl:"Derbysieg für die Fans"},
@@ -2146,6 +2213,24 @@ function pressConf(S){const L=S.last;if(!L||L.pc)return null;const me=L.h===S.cl
   {t:"Absolut – unsere Talente sind die Zukunft des Vereins.",fx:[["bench",3,PR]],bc:1},
   {t:"Wer gut genug ist, spielt. Das Alter ist egal.",fx:[["team",1,NE]],bc:0},
   {t:"Wir brauchen jetzt erfahrene Spieler.",fx:[["bench",-2,[.5,1.5,.5,1]]],bc:0}]});
+ /* v37: neue Themen – breiter Pool, damit nichts ständig wiederkommt */
+ {const NT=[
+  ["ana",1.4,[`Die Datenanalysten loben Ihre Expected-Goals-Werte. Wie wichtig sind Ihnen solche Zahlen?`,`Spielen Statistiken bei Ihren Entscheidungen eine große Rolle?`,`Ihr Team erspielt viele Großchancen – woran liegt das?`],[["Daten helfen, aber am Ende entscheidet das Bauchgefühl.",[["team",1,NE]],0,"Trainer: „Bauchgefühl schlägt Statistik“"],["Wir arbeiten jeden Tag mit unseren Analysten – das ist moderner Fußball.",[["team",1,[1.3,.8,1,1]]],1,"Trainer setzt auf Datenanalyse"],["Zahlen gewinnen keine Spiele. Tore schon.",[["team",1,[.8,1.2,1,1]]],0,null]]],
+  ["set",1.2,[`Wie viel Zeit investieren Sie in Standardsituationen?`,`Standards entscheiden oft enge Spiele – sind Sie da gut genug?`,`Haben Sie für Ecken und Freistöße spezielle Varianten einstudiert?`],[["Wir haben einige Varianten in petto – mehr verrate ich nicht.",[["team",2,CF]],1,"Geheimwaffe Standards?"],["Da müssen wir noch zulegen, das ist klar.",[["team",0,CR]],0,null],["Standards sind Kopfsache – wer will den Ball mehr?",[["team",1,BR]],0,null]]],
+  ["fit",1.2,[`Das Programm ist eng getaktet. Wie halten Sie die Spieler frisch?`,`Rotation oder immer die beste Elf – wie gehen Sie mit der Belastung um?`,`Ist Ihre Mannschaft fit genug für die kommenden Wochen?`],[["Wir steuern die Belastung genau, jeder bekommt seine Pausen.",[["bench",2,PR]],1,"Trainer kündigt Rotation an"],["Wer fit ist, spielt. Ausreden gibt es nicht.",[["team",-1,CR]],0,"„Ausreden gibt es nicht“"],["Die Jungs sind topfit – da mache ich mir keine Sorgen.",[["team",2,CF]],0,null]]],
+  ["expert",1.2,[`Ein TV-Experte hat Ihre Spielweise als „altbacken“ bezeichnet. Ihre Antwort?`,`Im Fernsehen wurde Ihre Taktik zerlegt. Ärgert Sie so etwas?`,`Kritik aus dem Expertenstudio – lesen Sie so etwas überhaupt?`],[["Jeder darf seine Meinung haben. Ich konzentriere mich auf meine Arbeit.",[["team",1,NE]],1,"Trainer bleibt gelassen"],["Wer nie an der Seitenlinie stand, redet sich leicht.",[["team",2,[.8,1.4,.8,1]]],-1,"Trainer keilt gegen TV-Experten"],["Manches davon stimmt sogar – wir arbeiten daran.",[["team",0,CR]],1,null]]],
+  ["press2",1.1,[`Ihr Team läuft auffällig früh an. Ist Pressing Ihr Markenzeichen?`,`Wie viel Risiko darf eine Mannschaft gegen den Ball gehen?`,`Wird Ihr Team in dieser Saison noch mutiger auftreten?`],[["Wir wollen den Gegner zu Fehlern zwingen – das ist unsere DNA.",[["team",2,CF]],1,"„Pressing ist unsere DNA“"],["Mut ja, Harakiri nein. Es geht um die Balance.",[["team",1,NE]],1,null],["Das hängt vom Gegner ab. Wir sind flexibel.",[["team",1,NE]],0,null]]],
+  ["ultras",1.1,[`Die Kurve hatte heute eine beeindruckende Choreo. Haben Sie sie gesehen?`,`Die Fans standen heute 90 Minuten hinter dem Team – was bedeutet Ihnen das?`,`Wie wichtig ist die Stimmung im Stadion für Ihre Mannschaft?`],[["Gänsehaut. So etwas trägt die Mannschaft.",[["team",2,BR]],1,"Trainer schwärmt von der Kurve"],["Die Fans haben mehr verdient, als wir heute gezeigt haben.",[["team",0,CR]],0,null],["Wir spielen auch für die Leute auf den Rängen – das wissen die Jungs.",[["team",2,PR]],1,null]]],
+  ["travel",1,[`Die Reisestrapazen waren zuletzt enorm. Merkt man das?`,`Wie bereiten Sie die Mannschaft auf lange Auswärtsfahrten vor?`,`Spielt der volle Terminkalender im Kopf eine Rolle?`],[["Das ist unser Job – andere haben es schwerer.",[["team",0,CR]],0,null],["Wir achten auf jedes Detail, vom Schlaf bis zur Ernährung.",[["team",1,PR]],1,"Trainer setzt auf Regeneration"],["Natürlich zehrt das. Wir rotieren klug.",[["bench",1,PR]],0,null]]],
+  ["press3",1,[`Was macht Sie an Ihrer Mannschaft gerade am meisten stolz?`,`Wenn Sie ein Wort für die letzten Wochen wählen müssten – welches?`,`Was hat sich unter Ihnen am meisten verändert?`],[["Der Zusammenhalt. Hier kämpft jeder für jeden.",[["team",3,BR]],0,"Trainer lobt den Zusammenhalt"],["Die Mentalität. Wir geben uns nie auf.",[["team",2,PR]],0,null],["Stolz bin ich erst, wenn wir etwas gewonnen haben.",[["team",0,CR]],1,"Trainer: „Stolz erst mit Titeln“"]]],
+  ["vid",1,[`Wie viel Videoanalyse steckt in Ihrer Spielvorbereitung?`,`Schauen Sie sich das Spiel heute Nacht noch einmal an?`,`Was nehmen Sie aus der Analyse dieses Spiels mit?`],[["Jede Szene wird analysiert – morgen gibt es die Besprechung.",[["team",1,CF]],1,null],["Heute nicht mehr. Kopf freikriegen gehört dazu.",[["team",1,BR]],0,null],["Einiges – und das bespreche ich zuerst mit der Mannschaft.",[["team",1,NE]],0,null]]],
+  ["pressure",1.1,[`Die Erwartungen im Umfeld steigen. Spüren Sie Druck?`,`Wie gehen Sie persönlich mit der Kritik nach schwächeren Spielen um?`,`Schlafen Sie nach solchen Spielen eigentlich gut?`],[["Druck ist ein Privileg. Ich liebe diesen Job.",[["team",2,CF]],1,"„Druck ist ein Privileg“"],["Ich bin selbst mein größter Kritiker.",[["team",1,NE]],1,null],["Ehrlich gesagt nicht immer. Fußball lässt einen nicht los.",[["team",1,BR]],0,"Trainer offen: „Fußball lässt einen nicht los“"]]],
+  ["kids",.9,[`Viele Kinder tragen inzwischen Trikots Ihrer Spieler. Spüren die Profis diese Vorbildrolle?`,`Ihr Verein war diese Woche in Schulen unterwegs. Warum ist Ihnen das wichtig?`,`Was raten Sie jungen Fußballern, die Profi werden wollen?`],[["Die Jungs wissen, dass sie Vorbilder sind – und leben das.",[["team",2,PR]],1,"Profis als Vorbilder"],["Hart arbeiten, Spaß behalten und die Schule nicht vergessen.",[["team",1,NE]],1,"Trainer mit Rat an den Nachwuchs"],["Die Basis ist das Wichtigste, was ein Verein hat.",[["bench",1,PR]],1,null]]]];
+  for(const[k,w,qv,av]of NT)add(w,{k,q:pick(qv),a:av.map(([t,fx,bc,hl])=>Object.assign({t,fx,bc},hl?{hl}:{}))})}
+ {const P=S.priv||{},it=P.it||[],lux=it.find(x=>PRIV_ITEMS[x]&&PRIV_ITEMS[x].lux&&!(P.asked||[]).includes(x));if(lux&&R()<.5){const I=PRIV_ITEMS[lux];(P.asked=P.asked||[]).push(lux);add(3,{k:"lux",q:pick([pos>=14?`Man hat Sie mit einem neuen ${I.n} gesehen. Passt das zu einem Trainer im Abstiegskampf?`:`Man hat Sie mit einem neuen ${I.n} gesehen. Wie wichtig ist Ihnen so etwas?`,`Die Boulevardpresse berichtet über Ihren ${I.n}. Stört Sie das?`,`Gönnen Sie sich gerade etwas? Ihr ${I.n} ist Stadtgespräch.`]),a:[
+  {t:"Ich arbeite hart und gönne mir auch mal etwas. Das ist privat.",fx:[["team",1,[1.2,.9,1,1]]],bc:-1,hl:`Trainer verteidigt ${I.n}`},
+  {t:"Das lenkt nur ab – ich stelle das Thema hintan.",fx:[["team",1,NE]],bc:1},
+  {t:"Die Spieler sehen: Erfolg lohnt sich. Das motiviert.",fx:[["team",2,[1.4,.8,1,1]]],bc:-2,hl:"„Erfolg lohnt sich“"}]})}}
  const nmax=pool.length>=3&&R()<.25?3:pool.length>=2&&R()<.7?2:1;
  const want=nmax;
  for(let i=0;i<want&&pool.length;i++){const x=wpick(pool,y=>y[0]);pool.splice(pool.indexOf(x),1);if(x[1].pid!=null&&used.has(x[1].pid)){i--;continue}if(x[1].pid!=null)used.add(x[1].pid);qs.push(x[1])}
@@ -2158,7 +2243,7 @@ function pressAnswer(S,pc,ai){const q=pc.qs[pc.i],a=q&&q.a[ai];if(!a)return null
  if(a.bc)S.board.conf=clamp(S.board.conf+a.bc,0,100);
  const arr=[...rs.entries()].map(([id,d])=>({id,d})),avg=sq.length?arr.reduce((s,x)=>s+x.d,0)/sq.length:0;
  const r={q:q.q,a:a.t,rs:arr,avg,pid:q.pid,bc:a.bc||0,hl:a.hl,prm:a.prm};pc.log.push(r);pc.i++;
- if(pc.i>=pc.qs.length){S.last.pc=1;S.pcH=pc.qs.map(x=>x.k).concat(S.pcH||[]).slice(0,10);const tot=pc.log.reduce((s,x)=>s+x.avg,0),h=(pc.log[0]&&pc.log[0].hl)||"Pressekonferenz",rp=pc.qs[0].r;news(S,"🎤","Pressekonferenz",`${rp[1]}: ${h}. Stimmung in der Kabine danach: ${tot>=1?"besser":tot<=-1?"angespannt":"unverändert"}.`,{pr:0,rd:1})}
+ if(pc.i>=pc.qs.length){S.last.pc=1;S.pcH=pc.qs.map(x=>x.k).concat(S.pcH||[]).slice(0,24);S.pcT=pc.qs.map(x=>x.q).concat(S.pcT||[]).slice(0,160);const tot=pc.log.reduce((s,x)=>s+x.avg,0),h=(pc.log[0]&&pc.log[0].hl)||"Pressekonferenz",rp=pc.qs[0].r;news(S,"🎤","Pressekonferenz",`${rp[1]}: ${h}. Stimmung in der Kabine danach: ${tot>=1?"besser":tot<=-1?"angespannt":"unverändert"}.`,{pr:0,rd:1})}
  return r}
 /* ---------- week processing ---------- */
 const NPR={"📨":2,"📝":2,"😠":2,"💼":2,"⚠️":2,"🚪":2,"🔄":1,"🔒":1,"🎱":1,"⭐":1,"🏆":1,"💔":1,"📅":1,"✅":1,"📉":1,"🌱":1,"🧩":1,"👋":1,"🎖️":1,"🩹":1,"🤕":1,"🟥":1},NSQ=new Set(["🩹","🤕","🟥","📨","📝","😠","🌱","🧩","👋","🎖️"]);
@@ -2355,6 +2440,105 @@ function startRetrain(S,id,to){const p=S.pl[id];if(!p||p.c!==S.club)return false
 /* v31: gelernte Position wird Hauptposition, die alte bleibt ohne Abzug */
 function learnMain(p,to){const old=p.dp;if(p.ad==null)p.ad=old;p.dp=to;p.p=DG[to];p.lp=[old,...(p.lp||[]).filter(x=>x!==to&&x!==old)];p._ak=null}
 function stopRetrain(S,id){const p=S.pl[id];if(p&&p.rt){delete p.rt;TXV++}}
+/* ===================== v37: PRIVATLEBEN DES TRAINERS ===================== */
+/* Werte: fam = Familie (Zufriedenheit), aut = Autorität in der Kabine, en = Energie, img = Image in der Öffentlichkeit (0–100)
+   Wirkung: Ansprachen (privMul), wöchentliche Teammoral, Fanstimmung, Vorstand, Pressefragen */
+const PRIV_CAT={home:["🏠","Wohnen"],car:["🚗","Mobilität"],lux:["💎","Luxus"],give:["🤝","Engagement"],inv:["📈","Investments"],self:["🧘","Persönlich"]};
+const PRIV_ITEMS={
+ flat:{cat:"home",n:"Eigentumswohnung in der Stadt",ic:"🏢",p:450,up:1,now:{fam:4,en:2},tx:"Kurze Wege, eigene vier Wände."},
+ house:{cat:"home",n:"Haus mit Garten",ic:"🏡",p:780,up:1.5,now:{fam:9},wk:{fam:.3},tx:"Platz für die Familie – und für Grillabende mit der Mannschaft.",grill:1},
+ near:{cat:"home",n:"Haus nahe dem Trainingsgelände",ic:"🏘️",p:1150,up:2,now:{fam:5,en:5,aut:2},wk:{en:.5},tx:"Immer als Erster da – die Spieler merken das."},
+ penthouse:{cat:"home",n:"Penthouse in der City",ic:"🌆",p:2800,up:4,now:{img:3,fam:3},lux:1,tx:"Blick über die ganze Stadt."},
+ villa:{cat:"home",n:"Villa am See",ic:"🏰",p:3600,up:6,now:{fam:10,img:-2},wk:{fam:.4},lux:1,grill:1,villa:1,tx:"Traumhaft – Teamabende in der Villa werden legendär."},
+ ebike:{cat:"car",n:"E-Bike",ic:"🚲",p:4,up:0,now:{en:3,img:3},tx:"Mit dem Rad zum Training – die Fans lieben es."},
+ ecar:{cat:"car",n:"Elektroauto",ic:"🔋",p:55,up:.2,now:{img:3},tx:"Leise und modern."},
+ suv:{cat:"car",n:"Familien-SUV",ic:"🚙",p:85,up:.3,now:{fam:4},tx:"Genug Platz für alle."},
+ classic:{cat:"car",n:"Oldtimer",ic:"🚘",p:180,up:.5,now:{img:2,en:3},lux:1,tx:"Ein Stück Geschichte – und ein schönes Hobby."},
+ sport:{cat:"car",n:"Sportwagen",ic:"🏎️",p:260,up:.8,now:{img:-2},lux:1,stars:3,tx:"Die Stars in der Kabine sind beeindruckt, die Bodenständigen weniger."},
+ driver:{cat:"car",n:"Chauffeur-Service",ic:"🧑‍✈️",p:0,up:2,wk:{en:.7},tx:"Im Auto schon Videos analysieren statt im Stau stehen."},
+ watch:{cat:"lux",n:"Luxusuhr",ic:"⌚",p:90,up:0,now:{aut:1,img:-1},lux:1,stars:1,tx:"Ein Statement am Handgelenk."},
+ art:{cat:"lux",n:"Kunstsammlung",ic:"🖼️",p:400,up:.5,now:{img:3,en:2},tx:"Ausgleich zum Fußball – das Feuilleton berichtet."},
+ beach:{cat:"lux",n:"Ferienhaus am Meer",ic:"🏖️",p:900,up:1.5,now:{fam:8,en:4},wk:{fam:.2,en:.2},tx:"Rückzugsort für die Familie."},
+ yacht:{cat:"lux",n:"Yacht-Anteil",ic:"🛥️",p:1500,up:5,now:{fam:5,en:4,img:-4},lux:1,stars:2,tx:"Sommerurlaub auf dem Wasser – die Boulevardpresse ist begeistert."},
+ fanproj:{cat:"give",n:"Spende an das Fanprojekt",ic:"🎗️",p:50,once:1,now:{img:6},fans:4,board:1,tx:"Die Kurve bedankt sich mit einem Banner."},
+ found:{cat:"give",n:"Eigene Stiftung gründen",ic:"🌱",p:300,up:3,now:{img:8},wk:{img:.4},fans:3,board:2,tx:"Bildungsprojekte für Kinder – nachhaltig und glaubwürdig."},
+ camp:{cat:"give",n:"Fußballcamp für Kinder",ic:"⚽",p:80,once:1,now:{img:4,aut:1},fans:2,youth:5,tx:"Die Jugendspieler des Vereins helfen als Betreuer – und sind stolz."},
+ trip:{cat:"give",n:"Teambuilding-Reise bezahlen",ic:"✈️",p:120,once:1,now:{aut:4},team:6,tx:"Drei Tage Alpen – die Mannschaft wächst zusammen."},
+ pitch:{cat:"give",n:"Bolzplatz in der Stadt sanieren",ic:"🥅",p:150,once:1,now:{img:6},fans:3,board:1,tx:"Ein Platz für alle – die Stadt ist begeistert."},
+ resto:{cat:"inv",n:"Restaurant-Beteiligung",ic:"🍝",p:350,inc:3,now:{img:1},team:2,tx:"Die Mannschaft isst dort gern – mit Rabatt."},
+ rent:{cat:"inv",n:"Mietshaus",ic:"🏬",p:1400,inc:7.5,tx:"Solide Mieteinnahmen."},
+ gym:{cat:"inv",n:"Fitnessstudio-Kette",ic:"🏋️",p:600,inc:4,now:{en:2},tx:"Gesund und rentabel."},
+ start:{cat:"inv",n:"Sport-Start-up",ic:"🚀",p:200,inc:0,risk:1,tx:"Hohes Risiko: Zum Saisonende kann sich der Wert vervielfachen – oder verpuffen."},
+ ptrain:{cat:"self",n:"Personal Trainer",ic:"🏃",p:0,up:2,wk:{en:.9},tx:"Fit bleiben trotz Stress."},
+ coach:{cat:"self",n:"Mentalcoach",ic:"🧠",p:0,up:3,wk:{aut:.35,en:.3},tx:"Ruhiger unter Druck – das spürt die Kabine."},
+ help:{cat:"self",n:"Haushaltshilfe",ic:"🧺",p:0,up:1.5,wk:{fam:.6},tx:"Mehr Zeit für die Familie."},
+ langc:{cat:"self",n:"Sprachkurs (Englisch/Spanisch)",ic:"🗣️",p:10,once:1,now:{aut:4},tx:"Du erreichst jetzt auch die internationalen Spieler direkt."},
+ mtrain:{cat:"self",n:"Medientraining",ic:"🎙️",p:25,once:1,now:{img:5},tx:"Souveräner bei Pressekonferenzen."}};
+const PRIV_ACT={
+ grill:{n:"Grillabend für die Mannschaft",ic:"🍖",c:8,cd:6,req:"grill",fx:{fam:2,aut:1},team:3,tx:"Ein entspannter Abend im Garten – die Kabine wächst zusammen."},
+ villa:{n:"Teamabend in der Villa",ic:"🥂",c:25,cd:10,req:"villa",fx:{aut:3,img:-1},team:5,tx:"Ein unvergesslicher Abend – davon reden die Spieler noch lange."},
+ bowl:{n:"Bowlingabend (auf deine Kosten)",ic:"🎳",c:12,cd:5,fx:{aut:1},team:2,tx:"Lockere Stimmung, kleine Wetten, viel Gelächter."},
+ fam:{n:"Kurzurlaub mit der Familie",ic:"🧳",c:18,cd:8,fx:{fam:10,en:10},tx:"Endlich mal abschalten."},
+ well:{n:"Wellness-Wochenende",ic:"🧖",c:6,cd:4,fx:{en:9},tx:"Akku wieder voll."},
+ intv:{n:"Exklusiv-Interview geben",ic:"📺",c:-12,cd:5,fx:{img:4,en:-3,fam:-1},tx:"Das Interview kommt gut an – und bringt ein Honorar."},
+ youth:{n:"Besuch beim Jugendtraining",ic:"🧒",c:0,cd:3,fx:{img:2,aut:1},youth:4,tx:"Die Nachwuchsspieler sind elektrisiert."},
+ dinner:{n:"Abendessen mit dem Vorstand",ic:"🍷",c:3,cd:6,fx:{en:-1},board:3,tx:"Ein gutes Gespräch – der Vorstand fühlt sich eingebunden."}};
+const privSal=S=>Math.round(250*Math.pow(1.11,clamp(repOf(S,S.club)-55,-10,40))/52*10)/10;
+function privInit(S){if(!S.priv)S.priv={cash:400,it:[],fam:62,aut:52,en:70,img:52,log:[],cd:{},asked:[]};return S.priv}
+function privAdd(S,fx,why){const P=privInit(S),out=[];for(const k of["fam","aut","en","img"])if(fx[k]){P[k]=Math.round(clamp(P[k]+fx[k],0,100)*10)/10;out.push(`${PRIV_LBL[k]} ${fx[k]>0?"+":""}${String(fx[k]).replace(".",",")}`)}if(why&&out.length)privLog(S,why,out.join(" · "));return out}
+const PRIV_LBL={fam:"Familie",aut:"Autorität",en:"Energie",img:"Image"};
+function privLog(S,t,d){const P=privInit(S);P.log.unshift([S.season,S.week,t,d]);if(P.log.length>30)P.log.length=30}
+function privMul(S,d){const P=S.priv;if(!P)return 1;let m=.8+P.aut/250+(P.en>70?.05:P.en<35?-.1:0)+(P.fam<35?-.08:P.fam>75?.04:0);m=clamp(m,.7,1.3);return d>=0?m:2-m}
+function privTeam(S,d,why,w){let n=0;for(const p of squad(S,S.club)){let x=d*(w?w[p.ps]:1);if(x){moAdd(S,p,Math.round(x*10)/10,x<0?why:null);n++}}return n}
+function privBuy(S,id){const P=privInit(S),I=PRIV_ITEMS[id];if(!I)return{ok:false,tx:"Unbekannt."};if(!I.once&&P.it.includes(id))return{ok:false,tx:"Besitzt du schon."};
+ if(I.p>P.cash)return{ok:false,tx:`Dafür fehlen dir ${fmtM(I.p-P.cash)} auf dem Privatkonto.`};
+ let sold=null;if(I.cat==="home"){const old=P.it.find(x=>PRIV_ITEMS[x]&&PRIV_ITEMS[x].cat==="home");if(old){const v=Math.round(PRIV_ITEMS[old].p*.85);P.cash+=v;P.it=P.it.filter(x=>x!==old);sold=[old,v]}}
+ P.cash=Math.round((P.cash-I.p)*10)/10;if(!I.once)P.it.push(id);const ch=privAdd(S,I.now||{},null);
+ if(I.fans)fanAdd(S,I.fans,`Trainer: ${I.n}`);if(I.board)S.board.conf=clamp(S.board.conf+I.board,0,100);if(I.team)privTeam(S,I.team,null);
+ if(I.youth)for(const p of squad(S,S.club))if(p.yt||p.a<=21)moAdd(S,p,I.youth,null);
+ if(I.stars)for(const p of squad(S,S.club))moAdd(S,p,[I.stars,-I.stars*.4,0,I.stars*.5][p.ps]||0,null);
+ if(id==="start")P.su=(P.su||[]).concat([{s:S.season,v:I.p}]);
+ const tx=`${I.ic} ${I.n}${I.p?` für ${fmtM(I.p)}`:""}${sold?` – ${PRIV_ITEMS[sold[0]].n} für ${fmtM(sold[1])} verkauft`:""}`;privLog(S,tx,[...ch,I.team?`Team-Moral +${I.team}`:"",I.fans?`Fans +${I.fans}`:""].filter(Boolean).join(" · "));
+ return{ok:true,tx:`${tx}. ${I.tx}`}}
+function privSell(S,id){const P=privInit(S),I=PRIV_ITEMS[id];if(!I||!P.it.includes(id))return{ok:false,tx:"Nicht in deinem Besitz."};const v=I.p?Math.round(I.p*(I.cat==="car"?.6:I.cat==="inv"?.95:.85)):0;P.cash+=v;P.it=P.it.filter(x=>x!==id);
+ if(id==="start")P.su=[];const neg={};for(const k in (I.now||{}))if(I.now[k]>0&&k!=="img")neg[k]=-Math.round(I.now[k]*.5);privAdd(S,neg,null);privLog(S,`${I.ic} ${I.n} ${v?`verkauft (${fmtM(v)})`:"gekündigt"}`,"");return{ok:true,tx:`${I.n} ${v?`verkauft für ${fmtM(v)}`:"gekündigt"}.`}}
+function privAct(S,k){const P=privInit(S),A=PRIV_ACT[k];if(!A)return{ok:false,tx:"Unbekannt."};const cd=P.cd[k];if(cd!=null&&S.season*100+S.week<cd)return{ok:false,tx:"Das geht erst in ein paar Wochen wieder."};
+ if(A.req&&!P.it.some(x=>PRIV_ITEMS[x]&&PRIV_ITEMS[x][A.req]))return{ok:false,tx:A.req==="villa"?"Dafür brauchst du die Villa am See.":"Dafür brauchst du ein Haus mit Garten (oder die Villa)."};
+ if(A.c>0&&A.c>P.cash)return{ok:false,tx:"Nicht genug Geld auf dem Privatkonto."};P.cash=Math.round((P.cash-A.c)*10)/10;P.cd[k]=S.season*100+S.week+A.cd;
+ const ch=privAdd(S,A.fx||{},null);if(A.team)privTeam(S,A.team,null);if(A.board)S.board.conf=clamp(S.board.conf+A.board,0,100);if(A.youth)for(const p of squad(S,S.club))if(p.yt||p.a<=21)moAdd(S,p,A.youth,null);
+ privLog(S,`${A.ic} ${A.n}`,[...ch,A.team?`Team-Moral +${A.team}`:"",A.board?`Vorstand +${A.board}`:"",A.c<0?`+${fmtM(-A.c)}`:""].filter(Boolean).join(" · "));return{ok:true,tx:A.tx}}
+/* Familienereignisse – erscheinen wie Angelegenheiten im Büro */
+const FAMX={
+ anniv:()=>({t:"Hochzeitstag",tx:pick(["Morgen ist Hochzeitstag – ausgerechnet am Abend vor dem Spiel. Der Tisch im Lieblingsrestaurant wäre noch frei.","Dein Hochzeitstag steht an. Deine Partnerin/dein Partner hat sich den Abend frei gehalten – du hattest Videoanalyse geplant."]),o:[{l:"🌹 Romantisches Dinner",pv:{fam:8,en:3,aut:-1},pc:-1,tx:"Ein wunderschöner Abend. Zuhause ist alles im Lot."},{l:"💐 Blumen + kurzer Anruf",pv:{fam:2},tx:"Nett gemeint – aber ein Abend zu zweit wäre schöner gewesen."},{l:"📼 Videoanalyse geht vor",pv:{fam:-9,aut:1},tx:"Die Stimmung zuhause ist frostig."}],ig:{pv:{fam:-6}}}),
+ school:()=>({t:"Aufführung in der Schule",tx:pick(["Dein Kind spielt bei der Schulaufführung die Hauptrolle – leider genau zur Trainingszeit.","Beim Sportfest deines Kindes werden Eltern gebraucht. Es ist am Vormittag des Abschlusstrainings."]),o:[{l:"👏 Ich bin dabei",pv:{fam:10},team:[-.5],tx:"Dein Kind strahlt. Der Co-Trainer leitet das Training."},{l:"⏱️ Halbe Einheit, dann hin",pv:{fam:5,en:-2},tx:"Ein Kompromiss – du schaffst das Ende der Aufführung."},{l:"⚽ Training geht vor",pv:{fam:-8},tx:"Dein Kind ist traurig."}],ig:{pv:{fam:-5}}}),
+ vacation:()=>({t:"Urlaubswunsch der Familie",tx:pick(["Die Familie wünscht sich in der nächsten Pause ein paar Tage Urlaub. Du hast eigentlich Scouting-Reisen geplant.","Die Kinder haben Ferien und möchten unbedingt ans Meer."]),o:[{l:"🏝️ Kurzurlaub (15 T€)",pv:{fam:9,en:8},pc:-15,tx:"Sonne, Strand, Familie – du kommst erholt zurück."},{l:"🚗 Wochenendausflug",pv:{fam:4,en:3},pc:-3,tx:"Kurz, aber schön."},{l:"✈️ Scouting geht vor",pv:{fam:-7,en:-2},tx:"Enttäuschung zuhause."}],ig:{pv:{fam:-4}}}),
+ parents:()=>({t:"Besuch der Eltern",tx:pick(["Deine Eltern kommen zu Besuch und würden gerne das nächste Heimspiel sehen.","Deine Eltern feiern ein rundes Jubiläum und wünschen sich, dass du zum Fest kommst."]),o:[{l:"🎟️ Logenplätze organisieren",pv:{fam:6},pc:-4,tx:"Deine Eltern sind mächtig stolz."},{l:"🏟️ Normale Tickets",pv:{fam:3},tx:"Sie genießen das Spiel auf der Tribüne."},{l:"📞 Keine Zeit gerade",pv:{fam:-5},tx:"Sie sind enttäuscht, verstehen es aber."}],ig:{pv:{fam:-3}}}),
+ kidparty:()=>({t:"Kindergeburtstag",tx:"Dein Kind wünscht sich zum Geburtstag nur eins: dass ein paar Spieler vorbeikommen.",o:[{l:"⭐ Drei Spieler mitbringen",pv:{fam:10,img:3},team:[1.5],tx:"Der beste Kindergeburtstag aller Zeiten – und die Spieler hatten sichtlich Spaß."},{l:"🎁 Signiertes Trikot",pv:{fam:5},tx:"Das Trikot hängt jetzt über dem Bett."},{l:"🙅 Das geht zu weit",pv:{fam:-4},tx:"Großes Schmollen."}],ig:{pv:{fam:-3}}}),
+ job:()=>({t:"Jobangebot für deine Partnerin/deinen Partner",tx:"Deine Partnerin/dein Partner hat ein tolles Jobangebot – mit viel Reiserei. Ihr müsst das gemeinsam entscheiden.",o:[{l:"💪 Volle Unterstützung",pv:{fam:6,en:-4},tx:"Ihr organisiert euch neu – anstrengend, aber ihr seid ein Team."},{l:"🗓️ Lass uns nach der Saison reden",pv:{fam:-2},tx:"Die Entscheidung wird vertagt."},{l:"🏠 Bitte lieber nicht",pv:{fam:-9},tx:"Das hat Spuren hinterlassen."}],ig:{pv:{fam:-4}}}),
+ paparazzi:()=>({t:"Paparazzi vor dem Haus",tx:pick(["Seit Tagen stehen Fotografen vor deinem Haus. Die Kinder trauen sich kaum raus.","Ein Boulevardblatt hat Fotos deiner Familie beim Einkaufen veröffentlicht."]),o:[{l:"⚖️ Anwalt einschalten (10 T€)",pv:{fam:5,img:-1},pc:-10,tx:"Ruhe kehrt ein."},{l:"📸 Ein offizielles Familienfoto geben",pv:{img:3,fam:-2},tx:"Die Presse ist zufrieden und zieht ab."},{l:"🙈 Aussitzen",pv:{fam:-4,en:-2},tx:"Es zieht sich."}],ig:{pv:{fam:-3}}}),
+ gala:()=>({t:"Einladung zur Benefizgala",tx:"Du bist als Ehrengast zu einer Benefizgala eingeladen – am Abend nach einem Auswärtsspiel.",o:[{l:"🎩 Hingehen",pv:{img:5,en:-4},tx:"Ein glanzvoller Auftritt."},{l:"💶 Spende statt Teilnahme (20 T€)",pv:{img:3},pc:-20,tx:"Eine noble Geste."},{l:"🛋️ Absagen",pv:{en:2,img:-1},tx:"Ein ruhiger Abend zuhause."}],ig:{}}),
+ sleep:()=>({t:"Schlechter Schlaf",tx:pick(["Vor wichtigen Spielen schläfst du kaum noch. Deine Familie macht sich Sorgen.","Du merkst, dass dir die Energie ausgeht – das Handy klingelt auch nachts."]),o:[{l:"📵 Handy ab 21 Uhr aus",pv:{en:7,fam:3,img:-1},tx:"Besserer Schlaf, ruhigere Abende."},{l:"🏃 Joggen am Morgen",pv:{en:5},tx:"Der Kopf wird freier."},{l:"☕ Durchziehen",pv:{en:-6,aut:1},tx:"Es geht – noch."}],ig:{pv:{en:-3}}}),
+ friend:()=>({t:"Ein alter Freund bittet um Hilfe",tx:"Ein Freund aus Jugendtagen möchte ein Café eröffnen und fragt, ob du dich mit 30 T€ beteiligst.",o:[{l:"🤝 Beteiligen (30 T€)",pv:{fam:1,img:1},pc:-30,start:1,tx:"Dein Freund ist überglücklich. Mal sehen, ob das Café läuft."},{l:"💡 Nur mit Rat helfen",tx:"Er bedankt sich für die Tipps."},{l:"🙅 Absagen",pv:{fam:-1},tx:"Er ist enttäuscht."}],ig:{}}),
+ kidclub:()=>({t:"Dein Kind will Fußball spielen",tx:"Dein Kind möchte unbedingt im Verein spielen – am liebsten in der Jugend deines Klubs.",o:[{l:"⚽ In unserer Jugend anmelden",pv:{fam:6,img:2},fans:1,tx:"Die Fans finden es sympathisch – dein Kind ist im siebten Himmel."},{l:"🏘️ Lieber im Dorfverein",pv:{fam:4},tx:"Ohne Druck und Kameras."},{l:"🎹 Lieber erst Musik",pv:{fam:-3},tx:"Nicht ganz die Antwort, die erhofft war."}],ig:{}}),
+ dog:()=>({t:"Familienzuwachs?",tx:"Die Familie wünscht sich einen Hund. Wer geht morgens Gassi, wenn du um 7 Uhr am Trainingsgelände bist?",o:[{l:"🐕 Ja, ein Hund kommt",pv:{fam:8,en:-2},pc:-2,tx:"Freudentränen. Und morgendliche Spaziergänge."},{l:"📅 Nach der Saison",pv:{fam:-2},tx:"Vertröstet."},{l:"🙅 Nein",pv:{fam:-5},tx:"Lange Gesichter."}],ig:{pv:{fam:-2}}}),
+ homestory:()=>({t:"Anfrage für eine Homestory",tx:"Ein Lifestyle-Magazin bietet 25 T€ für eine Homestory mit Familienfotos.",o:[{l:"📷 Zusagen (+25 T€)",pv:{img:4,fam:-4},pc:25,tx:"Schöne Bilder – aber die Familie fühlte sich ausgestellt."},{l:"🗞️ Nur ein Interview, keine Familie",pv:{img:2},pc:10,tx:"Ein guter Kompromiss."},{l:"🚪 Privat bleibt privat",pv:{fam:3},tx:"Die Familie ist dir dankbar."}],ig:{}}),
+ speech:()=>({t:"Festrede beim Vereinsjubiläum",tx:"Der Verein feiert Jubiläum. Der Präsident wünscht sich eine Rede von dir beim Festabend.",o:[{l:"🎤 Mit Herzblut zusagen",pv:{img:3,aut:2,en:-2},board:2,tx:"Standing Ovations – der Vorstand ist begeistert."},{l:"📝 Kurz und knapp",pv:{img:1},board:1,tx:"Solide."},{l:"🙅 Lieber nicht",board:-1,tx:"Der Präsident ist enttäuscht."}],ig:{board:-1}})};
+function privWeek(S){if(S.fired)return;const P=privInit(S),sal=privSal(S);let up=4,inc=0;for(const id of P.it){const I=PRIV_ITEMS[id];if(!I)continue;up+=I.up||0;inc+=I.inc||0;if(I.wk)for(const k in I.wk)P[k]=clamp(P[k]+I.wk[k],0,100)}
+ P.cash=Math.round((P.cash+sal+inc-up)*10)/10;P.ls={sal,inc,up};
+ if(P.cash<0){const sell=P.it.filter(x=>PRIV_ITEMS[x]&&PRIV_ITEMS[x].p>0).sort((a,b)=>PRIV_ITEMS[b].p-PRIV_ITEMS[a].p)[0];if(sell){const r=privSell(S,sell);news(S,"🏦","Privatkonto im Minus",`Dein Privatkonto war überzogen – ${r.tx}`)}}
+ const wk=(S.wkm||[]).slice(-1)[0];let res=0;if(wk){const m=wk.h===S.club,a=m?wk.hg:wk.ag,b=m?wk.ag:wk.hg;res=a>b?1:a<b?-1:0}
+ P.en=clamp(P.en-.8+(res>0?.4:0)+(P.en<40?.3:0),0,100);P.fam=clamp(P.fam-.5+(P.fam<50?.3:0),0,100);P.aut=clamp(P.aut+(res>0?.4:res<0?-.6:0)+(P.aut<45?.2:0),0,100);P.img=clamp(P.img+(res>0?.3:res<0?-.3:0)+(50-P.img)*.02,0,100);
+ for(const k of["fam","aut","en","img"])P[k]=Math.round(P[k]*10)/10;
+ if(P.fam<35&&R()<.6){privTeam(S,-.8,"Trainer wirkt abgelenkt");if(R()<.3)news(S,"🏡","Trainer wirkt abgelenkt","In der Kabine fällt auf, dass du mit den Gedanken oft woanders bist. Kümmere dich um deine Familie – das spüren auch die Spieler.")}
+ else if(P.fam>75&&P.en>60)privTeam(S,.4,null);
+ if(P.en<30&&R()<.5)privTeam(S,-.6,"müder Trainer");
+ if(Math.abs(P.img-50)>8)fanAdd(S,Math.round((P.img-50)/60*10)/10,"Image des Trainers");
+ if(P.img>75)S.board.conf=clamp(S.board.conf+.3,0,100);else if(P.img<25)S.board.conf=clamp(S.board.conf-.3,0,100);
+ if(!S.news.some(n=>n.kind==="iss"&&n.pv&&!n.done)&&R()<.28){const h=P.fh||[],ks=Object.keys(FAMX).filter(k=>!h.includes(k)),k=ks.length?ks[Math.floor(R()*ks.length)]:null;
+  if(k){const e=FAMX[k]();P.fh=[k].concat(h).slice(0,9);news(S,"🏡",`Privat: ${e.t}`,e.tx,{pr:2,sq:1,kind:"iss",pv:1,iss:{o:e.o.map(x=>Object.assign({},x)),ig:e.ig||{}},dec:e.o.map((x,i)=>[x.l,"iss",String(i)])})}}}
+const rx=(a,b)=>a+R()*(b-a);
+function privSeason(S){const P=S.priv;if(!P||!P.su||!P.su.length)return;let tot=0,lines=[];for(const x of P.su){const r=R(),f=r<.3?rx(2.5,5):r<.6?rx(.8,1.3):r<.85?rx(.2,.6):0;const v=Math.round(x.v*f);tot+=v;lines.push(f>=2?`Boom! Wert ×${f.toFixed(1)}`:f>=.8?"läuft stabil":f>0?"schwächelt":"pleite")}
+ P.cash+=tot;P.su=[];P.it=P.it.filter(x=>x!=="start");privLog(S,"🚀 Start-up-Bilanz zum Saisonende",`${lines.join(", ")} – Auszahlung ${fmtM(tot)}`);news(S,"🚀","Start-up-Bilanz",`Deine Start-up-Beteiligungen wurden zum Saisonende bewertet: ${lines.join(", ")}. Auszahlung aufs Privatkonto: ${fmtM(tot)}.`)}
 function retrainWeek(S){for(const p of squad(S,S.club)){if(!p.rt)continue;p.rt.w+=p.inj>0?.4:1;if(p.rt.w>=p.rt.n){const to=p.rt.to,old=p.dp;delete p.rt;learnMain(p,to);TXV++;news(S,"🎓","Umschulung abgeschlossen",`${p.n} ist jetzt ${DPL[to]} (${DP[to]}) – das ist ab sofort seine Hauptposition. Als ${DP[old]} spielt er weiterhin ohne Abzüge.`,{pid:p.id})}}
  for(const p of S.pl)if(p.rt&&p.c!==S.club)delete p.rt}
 /* ---------- Kapitän (v19) ---------- */
@@ -2370,7 +2554,7 @@ function capWeek(S){const id=capOf(S,S.club);if(id==null)return;const c=S.pl[id]
  if(c.mo<35&&(!S.capW||S.week-S.capW>=4)){S.capW=S.week;news(S,"🎖️","Kapitän unzufrieden",`Kapitän ${c.n} ist unzufrieden (Moral ${Math.round(c.mo)}). Die Stimmung überträgt sich auf die Mannschaft – ein Gespräch oder ein neuer Kapitän könnten helfen.`,{pid:id})}}
 function endWeek(S){
  const before=S.news.length?S.news[0].id:null,bal0=S.cr[S.club].bal,pos0=posOf(S,S.club);retrainWeek(S);capWeek(S);
- playOthers(S);cupAdvance(S,S.week);clAdvance(S,S.week);promiseWeek(S);
+ playOthers(S);cupAdvance(S,S.week);clAdvance(S,S.week);promiseWeek(S);privWeek(S);
  const l=CL[S.club][2],rd=roundOf(l,S.week);
  financeWeek(S);moraleWeek(S);devWeek(S);recoverWeek(S);
  cpuTransferWeek(S);offersWeek(S);
@@ -2530,7 +2714,7 @@ function seasonEnd(S){
  news(S,pos===1?"🏆":ok?"✅":"📉","Saisonende",pos===1?`MEISTER! ${CL[S.club][0]} gewinnt die ${LG[l][1]} ${S.season}/${String(S.season+1).slice(2)}!`:`Saison beendet auf Platz ${pos}. Ziel war ${goalText(S,g)} – ${ok?"erreicht! 👍":"verfehlt."}`);
  if(out.my.up)S.board.conf=clamp(S.board.conf+15,0,100);
  if(S.board.conf<=0||out.my.rel){S.fired=true;news(S,"🚪","Entlassen",`Nach der Saison trennt sich ${CL[S.club][0]} von dir.`)}
- if(!S.fired)careerOffers(S,out);
+ privSeason(S);if(!S.fired)careerOffers(S,out);
  // contracts
  const leaving=[];for(const p of S.pl){if(p.c>=0&&p.ce<=S.season+1){if(p.c===S.club)leaving.push(p.n);doTransfer(S,p,-1,0,0,0)}}
  if(leaving.length)news(S,"👋","Verträge ausgelaufen",`Ablösefrei gegangen: ${leaving.join(", ")}.`);
@@ -2590,7 +2774,7 @@ function deser(t){
  applyLgm(o);regCF(o);if(o.pl.some(p=>p.c>=0&&p.no==null))numFixAll(o);if(!o.v31lp){for(const p of o.pl)if(p.lp&&p.lp.length&&p.dp!=null){const to=p.lp[p.lp.length-1];p.lp=p.lp.slice(0,-1);learnMain(p,to)}o.v31lp=1}
  return o;
 }
-return{isDD,numFix,numFixAll,setNo,lpSave,lpLoad,lpRename,lpDel,moAdd,moraleWeek,cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
+return{privInit,privBuy,privSell,privAct,privSal,privMul,PRIV_ITEMS,PRIV_ACT,PRIV_CAT,PRIV_LBL,isDD,numFix,numFixAll,setNo,lpSave,lpLoad,lpRename,lpDel,moAdd,moraleWeek,cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
  mv,ovr,stars,formVal,formB,effR,avail,slotPen,wageDemand,wageBill,mkMatch,step,finish,quickPlay,doSub,canSub,benchFor,talk,teamTalk,tkSlot,TKN,TLIM,TPOOL,talksLeft,talkPhase,TEMO,TLV,lines,liveEff,perfNow,gradeNow,endWeek,
  askFee,willing,demand,finAct,finTips,decide,resolveNews,pressConf,pressAnswer,FO,OPSN,uPrice,priceEl,canBuy,bid,acceptCounter,offerContract,listPlayer,releasePlayer,sellToCpu,haggle,bestSetup,assignXI,swapPos,fixLineup,lineupIssues,setFormation,jobOffers,takeJob,fmtM,mvRound,news,
  finProj,FCAT,FIN_IN,FIN_OUT,CLPZ,ELPZ,EU,euC,CUPPZ,ELS,actL,lgN,tierOf,cupL,UPL,DNL,lg0,relN,applyLgm,FACFEE,AGENT,TVR,MON,advanceDay,playDay,fxDay,cupAlive,clAlive,ASN,CLS,CUPW,CUPN,CUPNAME,CLGW,CLKO,GRP,weekFx,userFixtures,clGroup,tieWin,fxWin,migrate,aggOf,tied,
@@ -2702,7 +2886,7 @@ function fab(){
  else h=`<div class="fabw"><button class="fab" data-a="simGo">Weiter ▶ <small>bis zum nächsten Ereignis</small></button><button class="fab2" data-a="go" title="Nur einen Tag weiter">+1<small>Tag</small></button></div>`;
  const nf=FM.nextFixture(S);
  const nb=nf?`<div class="nxb" data-a="nav" data-v="buero"><span class="xs mu b">NÄCHSTES</span><span class="nxl">${CIC[nf.k]} <b>${esc(CNM(nf))}</b> · ${esc(fxShort(nf))} · ${nf.home?"vs.":"bei"} <b>${esc(CL[nf.opp][1])}</b></span>${cb(nf.opp,"s")}<span class="nxd ${nf.inDays===0?"now":""}">${nf.inDays===0?"HEUTE":`${dshort(nf.w,nf.d)} · ${nf.inDays} T.`}</span></div>`:`<div class="nxb">🏁 Keine Spiele mehr in dieser Saison</div>`;
- return nb+h;
+ return h;
 }
 function render(){if(!S)return;if(S.cap==null||!P(S.cap)||P(S.cap).c!==S.club)FM.capOf(S,S.club);const st=document.scrollingElement.scrollTop,ot=$("#tl");if(ot)TLX=ot.scrollLeft;$("#app").innerHTML=hdr()+`<main id="main">${({buero:rBuero,kader:rKader,trans:rTrans,liga:rLiga,verein:rVerein}[view])()}</main>`+fab()+nav();if(render.keep)document.scrollingElement.scrollTop=st;render.keep=false;const ep=$("#elfPitch");if(ep)fitSlots(ep,FM.slotXY(S.fmt),1);const hd=$(".hd");if(hd)document.documentElement.style.setProperty("--hdh",hd.offsetHeight+"px");tlFit(true);tlScroll();musUpdate()}
 function go(v){view=v;window.scrollTo(0,0);render()}
@@ -2890,12 +3074,13 @@ function rlSheet(k){const sd=FM.sdet(S.fmt),sp=sd[k],id=S.lu[k],p=id>=0?P(id):nu
 function attrCard(p){const at=FM.attrs(p),gk=p.dp===0,keys=gk?[["tec","Reflexe"],["phy","Strafraum"],["pas","Spieleröffnung"],["tem","Antritt"]]:FM.AK.map((k,i)=>[k,FM.AKL[i]]);
  const best=p.dp>0?FM.rolesFor(p.dp).map(r=>[r,FM.roleStars(p,r)]).sort((a,b)=>b[1]-a[1]).slice(0,3):[];
  return`<div class="card" style="margin-bottom:10px"><div class="xs mu b" style="letter-spacing:.06em;margin-bottom:6px">FÄHIGKEITEN</div><div class="atg">${keys.map(([k,l])=>{const v=at[k];return`<div class="at"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${v>=80?"#5ef0a8":v>=68?"#a3e635":v>=55?"#fbbf24":"#fb7185"}"></i></div><b>${v}</b></div>`}).join("")}</div>${best.length?`<div class="xs mu" style="margin-top:8px">Beste Rollen: ${best.map(([r,s])=>`${FM.ROLES[r].n} ${"★".repeat(s)}`).join(" · ")}</div>`:""}</div>`}
-function lvTacHtml(){const T=LV.me,ti=Object.assign({},FM.TI0,T.ti||{});
- return`<div class="grab"></div><h3>Taktik</h3><button class="btn full fmtb" style="margin-bottom:10px" data-a="lvFmtPick">${fmtMini(T.fmt)}<span><small>Formation · gilt für dieses Spiel</small><b>${FM.fmtName(T.fmt)}</b></span><i>ändern ▾</i></button><div class="tt5">${FM.TAC.map((t,i)=>`<button data-a="lvSetTac" data-v="${i}" class="${T.tac===i?"on":""}"><i>${TICO[i]}</i>${t.n}</button>`).join("")}</div>
+function lvTacHtml(mode){const ht=mode==="ht",T=LV.me,ti=Object.assign({},FM.TI0,T.ti||{});
+ return`${ht?"":`<div class="grab"></div><h3>Taktik</h3>`}<button class="btn full fmtb" style="margin-bottom:10px" data-a="lvFmtPick">${fmtMini(T.fmt)}<span><small>Formation · gilt für dieses Spiel</small><b>${FM.fmtName(T.fmt)}</b></span><i>ändern ▾</i></button><div class="tt5">${FM.TAC.map((t,i)=>`<button data-a="lvSetTac" data-v="${i}" class="${T.tac===i?"on":""}"><i>${TICO[i]}</i>${t.n}</button>`).join("")}</div>
  <div class="xs mu" style="margin:8px 0 6px">Änderungen gelten nur für dieses Spiel.</div>${["sty","prs","lin","tmp"].map(k=>tiSeg(k,ti,"lvTi")).join("")}
  <div class="tirow tog"><div><b>Zeitspiel</b></div><button class="sw ${ti.zs?"on":""}" data-a="lvTiT" data-k="zs"><i></i></button></div>
  ${hintCard(FM.tacHints(S,LV.oppC!=null?LV.oppC:(LV.M.h.c===S.club?LV.M.a.c:LV.M.h.c),LV.M).filter(x=>x.i!=="🔍").slice(0,3))}
- <button class="btn pri full" style="margin-top:10px" data-a="lvTacOk">Weiter ▶</button>`}
+ ${ht?"":`<button class="btn pri full" style="margin-top:10px" data-a="lvTacOk">Weiter ▶</button>`}`}
+function tacSheet(){if(LV.htOpen){LV.htTab="tac";htRender()}else lvSheet(lvTacHtml())}
 
 /* v30: Spielerstatistik */
 let STS={k:"mi",c:"A"};
@@ -2939,7 +3124,7 @@ function openSlot(kind,k){
  const sl=FM.slots(S.fmt),sd=FM.sdet(S.fmt),st=kind==="lu"?sl[k]:-1,sp=kind==="lu"?sd[k]:null,cur=kind==="lu"?S.lu[k]:S.bn[k];
  const ps=FM.squad(S,S.club).sort((a,b)=>(FM.avail(b)-FM.avail(a))||(st>=0?(FM.effR(b)-FM.penOf(b,st,sp))-(FM.effR(a)-FM.penOf(a,st,sp)):b.r-a.r));
  const role=p=>{const i=S.lu.indexOf(p.id);if(i>=0)return`<span class="tag mi">Startelf ${FM.DP[sd[i]]}</span>`;if(S.bn.includes(p.id))return`<span class="tag bl">Bank</span>`;return""};
- openSheet(()=>`<div class="grab"></div><h3>${kind==="lu"?`Position ${FM.DPL[sp]} (${FM.DP[sp]})`:`Bankplatz ${k+1}`}</h3>${cur!=null&&cur>=0?`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-a="pl" data-v="${cur}">ℹ️ ${esc(P(cur).n)}</button>${kind==="bn"?`<button class="btn sm red" data-a="bnRm" data-v="${k}">Von der Bank</button>`:""}</div>`:""}
+ openSheet(()=>`<div class="grab"></div><h3>${kind==="lu"?`Position ${FM.DPL[sp]} (${FM.DP[sp]})`:`Bankplatz ${k+1}`}</h3>${cur!=null&&cur>=0?`<div class="pmapw"><div class="pitch pmap"><div class="box t"></div><div class="box"></div><div class="ztl zinfo">${zoneTiles(P(cur))}</div></div><div class="xs mu">Rating von <b style="color:var(--tx)">${esc(ln(P(cur).n))}</b> auf allen Positionen</div></div>`:""}${cur!=null&&cur>=0?`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-a="pl" data-v="${cur}">ℹ️ ${esc(P(cur).n)}</button>${kind==="bn"?`<button class="btn sm red" data-a="bnRm" data-v="${k}">Von der Bank</button>`:""}</div>`:""}
   ${ps.map(p=>`<div class="pl ${FM.avail(p)?"":"dis"} ${p.id===cur?"sel":""}" data-a="pickSl" data-k="${kind}" data-i="${k}" data-v="${p.id}">${av(p)}<div class="nm"><b>${esc(p.n)}</b><small>${dpC(p)} ${role(p)} ${stTag(p)} ${posTag(p,sp)}</small>${vit(p)}</div><div class="rt">${sp!=null&&FM.posPen(p,sp)>0?ovrBad(p.r,FM.posPen(p,sp)):ovrC(p.r)}${rdC(p)}</div></div>`).join("")}`);
 }
 function pickSlot(kind,k,id){
@@ -3050,8 +3235,32 @@ function rEU(k){
  return h;
 }
 /* ---------- Verein ---------- */
+/* v37: Privatleben des Trainers */
+const pvM=x=>Math.abs(x)<1000?`${String(Math.round(x*10)/10).replace(".",",")} T€`:FM.fmtM(x);
+const pvFx=I=>{const L=FM.PRIV_LBL,c=[];for(const k in(I.now||{}))c.push(`${L[k]} ${I.now[k]>0?"+":""}${I.now[k]}`);for(const k in(I.wk||{}))c.push(`${L[k]} +${String(I.wk[k]).replace(".",",")}/Wo.`);for(const k in(I.fx||{}))c.push(`${L[k]} ${I.fx[k]>0?"+":""}${I.fx[k]}`);
+ if(I.team)c.push(`Team-Moral +${I.team}`);if(I.fans)c.push(`Fans +${I.fans}`);if(I.board)c.push(`Vorstand +${I.board}`);if(I.youth)c.push(`Talente +${I.youth}`);if(I.stars)c.push(`Stars +${I.stars} / Bodenständige −`);if(I.inc)c.push(`+${String(I.inc).replace(".",",")} T€/Wo.`);if(I.up)c.push(`−${String(I.up).replace(".",",")} T€/Wo.`);if(I.risk)c.push("hohes Risiko");
+ return c.map(x=>`<span class="pvx ${/−|-\d|Bodenst|Risiko/.test(x)?"neg":""}">${x}</span>`).join("")};
+function pvBar(k,v){const P=S.priv,m=FM.privMul(S,1),txt={fam:v<35?"⚠️ Du wirkst abgelenkt – die Team-Moral leidet":v>75?"😊 Ausgeglichen – kleiner Moral-Bonus fürs Team":"Alles im Lot",aut:`Deine Ansprachen wirken ${m>=1?"+":"−"}${Math.abs(Math.round((m-1)*100))} %`,en:v<35?"😴 Müde – Ansprachen wirken schwächer":v>70?"⚡ Voller Energie":"Okay – plane Pausen ein",img:v>60?"📣 Beliebt – die Fans stehen hinter dir":v<40?"📉 Angekratzt – Fans und Vorstand sind skeptisch":"Neutral"}[k];
+ return`<div class="pvb"><div class="row sp"><b>${{fam:"❤️ Familie",aut:"🎖️ Autorität",en:"⚡ Energie",img:"📣 Image"}[k]}</b><b class="${v<35?"neg":v>70?"pos":""}">${Math.round(v)}</b></div><div class="fb2"><i style="width:${v}%;background:${v<35?"#fb4d6d":v>70?"#7dffcb":"#fbbf24"}"></i></div><div class="xs mu">${txt}</div></div>`}
+function rPriv(){const P=FM.privInit(S),ls=P.ls||{sal:FM.privSal(S),inc:0,up:4},I=FM.PRIV_ITEMS,A=FM.PRIV_ACT,g=S.season*100+S.week,own=P.it.filter(x=>I[x]);
+ let h=`<div class="card pvh"><div class="row sp" style="align-items:flex-end"><div><div class="xs mu b">PRIVATKONTO</div><div class="pvc ${P.cash<0?"neg":""}">${FM.fmtM(P.cash)}</div></div><div class="xs mu" style="text-align:right">Gehalt <b class="pos">+${pvM(ls.sal)}</b>/Wo.<br>${ls.inc?`Einnahmen <b class="pos">+${pvM(ls.inc)}</b> · `:""}Kosten <b class="neg">−${pvM(ls.up)}</b></div></div><div class="xs mu" style="margin-top:6px">Dein Trainergehalt hängt von der Größe deines Vereins ab. Was du privat entscheidest, spürt auch die Mannschaft.</div></div>`;
+ h+=`<div class="card"><div class="h2">Wie es dir geht</div><div class="pvbs">${["fam","aut","en","img"].map(k=>pvBar(k,P[k])).join("")}</div></div>`;
+ h+=`<div class="card"><div class="h2">🎯 Aktionen</div><div class="pvacts">${Object.entries(A).map(([k,a])=>{const cd=P.cd[k]!=null&&g<P.cd[k],req=a.req&&!P.it.some(x=>I[x]&&I[x][a.req]),dis=cd||req||(a.c>0&&a.c>P.cash);return`<button class="pva ${dis?"off":""}" data-a="pvAct" data-v="${k}"><i>${a.ic}</i><b>${a.n}</b><small>${req?(a.req==="villa"?"🔒 braucht Villa":"🔒 braucht Haus mit Garten"):cd?`⏳ wieder in ${P.cd[k]-g} Wo.`:a.c>0?pvM(a.c):a.c<0?`+${pvM(-a.c)}`:"kostenlos"}</small><span>${pvFx(Object.assign({},a,{fx:a.fx}))}</span></button>`}).join("")}</div></div>`;
+ if(own.length)h+=`<div class="card"><div class="h2">🔑 Dein Besitz</div>${own.map(id=>{const x=I[id];return`<div class="pvo"><i>${x.ic}</i><div class="grow"><b>${x.n}</b><div class="xs mu">${x.up?`−${String(x.up).replace(".",",")} T€/Wo.`:""}${x.inc?` +${String(x.inc).replace(".",",")} T€/Wo.`:""}${x.risk?" · Bewertung zum Saisonende":""}</div></div><button class="btn sm" data-a="pvSell" data-v="${id}">${x.p?"Verkaufen":"Kündigen"}</button></div>`}).join("")}</div>`;
+ h+=Object.entries(FM.PRIV_CAT).map(([c,[ic,nm]])=>`<div class="card"><div class="h2">${ic} ${nm}</div>${Object.entries(I).filter(([,x])=>x.cat===c).map(([id,x])=>{const has=!x.once&&P.it.includes(id),miss=x.p>P.cash;return`<div class="pvi ${has?"has":""}"><i>${x.ic}</i><div class="grow"><b>${x.n}</b><div class="xs mu">${x.tx}</div><div class="pvxs">${pvFx(x)}</div></div><div class="pvp"><b>${x.p?pvM(x.p):"laufend"}</b>${has?'<span class="tag mi">✓ besitzt du</span>':`<button class="btn sm ${miss?"":"pri"}" data-a="pvBuy" data-v="${id}">${x.p?(x.once?"Ausgeben":"Kaufen"):"Buchen"}</button>`}</div></div>`}).join("")}</div>`).join("");
+ if(P.log.length)h+=`<div class="card"><div class="h2">📜 Verlauf</div>${P.log.slice(0,10).map(l=>`<div class="pvl"><span class="xs mu">${l[0]}/${String(l[1]+1).padStart(2,"0")}</span><div class="grow"><b>${esc(l[2])}</b>${l[3]?`<div class="xs mu">${esc(l[3])}</div>`:""}</div></div>`).join("")}</div>`;
+ return h}
+let PVC=null;
+function pvHtml(){const I=FM.PRIV_ITEMS[PVC.id],P=S.priv;if(!I)return"";if(PVC.sell){const v=I.p?Math.round(I.p*(I.cat==="car"?.6:I.cat==="inv"?.95:.85)):0;return`<div class="grab"></div><h3>${I.ic} ${I.n} ${v?"verkaufen":"kündigen"}?</h3><div class="sm mu" style="margin-bottom:12px">${v?`Du bekommst ${FM.fmtM(v)} zurück.`:"Die laufenden Kosten entfallen."} Ein Teil der positiven Wirkung geht verloren.</div><button class="btn pri full" data-a="pvSellOk">${v?"Verkaufen":"Kündigen"}</button><button class="btn full" style="margin-top:8px" data-a="pvNo">Abbrechen</button>`}
+ const miss=I.p>P.cash,home=I.cat==="home"?P.it.find(x=>FM.PRIV_ITEMS[x]&&FM.PRIV_ITEMS[x].cat==="home"):null;
+ return`<div class="grab"></div><h3>${I.ic} ${I.n}</h3><div class="sm" style="margin-bottom:8px">${I.tx}</div><div class="pvxs" style="margin-bottom:10px">${pvFx(I)}</div>${home?`<div class="msg">Dein ${FM.PRIV_ITEMS[home].n} wird für ${FM.fmtM(Math.round(FM.PRIV_ITEMS[home].p*.85))} verkauft – du ziehst um.</div>`:""}<div class="row sp" style="margin:8px 0 12px"><span class="sm mu">Preis</span><b>${I.p?pvM(I.p):`${String(I.up).replace(".",",")} T€ pro Woche`}</b></div>${miss?`<div class="msg bad">Auf deinem Privatkonto fehlen ${FM.fmtM(I.p-P.cash)}.</div>`:`<button class="btn pri full" data-a="pvBuyOk">${I.p?"Jetzt kaufen":"Buchen"}</button>`}<button class="btn full" style="margin-top:8px" data-a="pvNo">Abbrechen</button>`}
+const PVACT={pvBuy:v=>{PVC={id:v};openSheet(pvHtml)},pvSell:v=>{PVC={id:v,sell:1};openSheet(pvHtml)},pvNo:()=>{PVC=null;closeSheet()},
+ pvBuyOk:()=>{const r=FM.privBuy(S,PVC.id);closeSheet();PVC=null;toast(r.tx);if(r.ok){save();render.keep=true;render()}},
+ pvSellOk:()=>{const r=FM.privSell(S,PVC.id);closeSheet();PVC=null;toast(r.tx);if(r.ok){save();render.keep=true;render()}},
+ pvAct:v=>{const r=FM.privAct(S,v);toast(r.tx);if(r.ok){save();render.keep=true;render()}}};
 function rVerein(){
- const tabs=`<div class="tabs"><button data-a="sub" data-k="verein" data-v="fin" class="${SUB.verein==="fin"?"on":""}">💶 Finanzen</button><button data-a="sub" data-k="verein" data-v="stad" class="${SUB.verein==="stad"?"on":""}">🏟️ Stadion</button><button data-a="sub" data-k="verein" data-v="club" class="${SUB.verein==="club"?"on":""}">🛡️ Verein</button></div>`;
+ const tabs=`<div class="tabs"><button data-a="sub" data-k="verein" data-v="fin" class="${SUB.verein==="fin"?"on":""}">💶 Finanzen</button><button data-a="sub" data-k="verein" data-v="stad" class="${SUB.verein==="stad"?"on":""}">🏟️ Stadion</button><button data-a="sub" data-k="verein" data-v="club" class="${SUB.verein==="club"?"on":""}">🛡️ Verein</button><button data-a="sub" data-k="verein" data-v="priv" class="${SUB.verein==="priv"?"on":""}">🏡 Privat</button></div>`;
+ if(SUB.verein==="priv")return tabs+rPriv();
  if(SUB.verein==="fin")return tabs+rFin();
  if(SUB.verein==="stad")return tabs+rStadion();
  const c=S.club,cr=S.cr[c],f=S.fin,W=FM.wageBill(S,c);let h=tabs+`<div class="card hl"><div class="row">${cb(c,"xl")}<div class="grow"><h3 style="margin:0 0 4px;font-size:20px">${esc(CL[c][0])}</h3><div class="mu sm">${FLAG[CL[c][2]]} ${LG[CL[c][2]][1]} · Stadion ${numP(FM.stCap(S,c))} Plätze</div><div class="sm" style="margin-top:4px">Trainer & Manager: <b>${esc(S.mgr)}</b></div></div></div></div>`;
@@ -4354,15 +4563,18 @@ function resume(){lvClose();if(LV.M.done)return;if(LV.M.need){LV.paused=true;ope
 
 /* ---------- v28: Positions-Kacheln beim Ziehen + freie Ablage ---------- */
 const ZTL={0:"Torwart",1:"Links hinten",2:"Innenverteidigung",3:"Rechts hinten",4:"Defensives MF",5:"Zentrales MF",6:"Offensives MF",7:"Linkes MF",8:"Rechtes MF",9:"Linksaußen",10:"Sturm",11:"Rechtsaußen"};
-function zoneOverlay(pitch,p){const o=document.createElement("div");o.className="ztl";o.innerHTML=FM.ZT.map(z=>{const dp=z[0],pn=p?FM.posPen(p,dp):0,cl=dp===0?"dis":pn>=FM.FOREIGN?"bad":pn>0?"mild":"nat";
-  return`<div class="zt ${cl}" data-z="${dp}" style="left:${z[1]+.7}%;top:${z[2]+.5}%;width:${z[3]-z[1]-1.4}%;height:${z[4]-z[2]-1}%"><b>${FM.DP[dp]}</b>${dp===0?"":`<small>${p?Math.min(99,Math.round(p.r-pn)):""}</small>`}<i>${ZTL[dp]}</i></div>`}).join("");pitch.appendChild(o);return o}
+function zoneTiles(p){return FM.ZT.map(z=>{const dp=z[0],pn=p?FM.posPen(p,dp):0,cl=dp===0?"dis":pn>=FM.FOREIGN?"bad":pn>0?"mild":"nat";
+  return`<div class="zt ${cl}" data-z="${dp}" style="left:${z[1]+.7}%;top:${z[2]+.5}%;width:${z[3]-z[1]-1.4}%;height:${z[4]-z[2]-1}%"><b>${FM.DP[dp]}</b>${dp===0?"":`<small>${p?Math.min(99,Math.round(p.r-pn)):""}</small>`}<i>${ZTL[dp]}</i></div>`}).join("")}
+function zoneOverlay(pitch,p){const o=document.createElement("div");o.className="ztl";o.innerHTML=zoneTiles(p);pitch.appendChild(o);return o}
 function zoneSrc(el){if(!el)return null;const src=el.dataset.dg||"",[k,v]=src.split(":");
  if(k==="lu"&&!el.closest("#live,#lvSheet")){if(+v===0)return null;const id=S.lu[+v];return id>=0?{p:P(id)}:null}
  if(k==="lp"&&LV&&!LV.M.done){const e=LV.me.on.find(z=>z.id===+v);if(!e||e.sp===0)return null;return{p:P(e.id)}}
+ if((k==="bn"||k==="rs")&&!el.closest("#live,#lvSheet")){const id=k==="bn"?S.bn[+v]:+v;return id>=0&&P(id)?{p:P(id),info:1,pt:$("#elfPitch")}:null}
+ if(k==="lb"&&LV&&!LV.M.done)return{p:P(+v),info:1,pt:$("#luPitch")};
  return null}
 function elfZoneDrop(src,x,y){const k=+src.split(":")[1],id=S.lu[k],p=id>=0?P(id):null;const r=FM.cfMove(S,k,x,y);if(!r){toast("Dort kann er nicht hin – das Tor gehört dem Torwart.");return}
  save();render.keep=true;render();const pn=p?FM.posPen(p,r.dp):0;toast(`📐 ${p?ln(p.n):"Spieler"} spielt jetzt ${FM.DP[r.dp]} · Formation: ${r.name}${pn>=FM.FOREIGN?" · ⚠️ fremde Position":pn>0?" · leichter Abzug":""}`)}
-function lvZoneDrop(src,x,y){if(!LV||LV.M.done)return;const id=+src.split(":")[1],T=LV.me,M=LV.M,e=T.on.find(z=>z.id===id),old=e?e.sp:null,r=FM.liveMove(S,M,T,id,x,y);if(!r){toast("Dort kann er nicht hin.");return}
+function lvZoneDrop(src,x,y){if(!LV||LV.M.done)return;pendSnap();const id=+src.split(":")[1],T=LV.me,M=LV.M,e=T.on.find(z=>z.id===id),old=e?e.sp:null,r=FM.liveMove(S,M,T,id,x,y);if(!r){toast("Dort kann er nicht hin.");return}
  if(old!==r.dp)LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`📐 ${N(id)} rückt auf ${FM.DP[r.dp]} · ${r.name}`,c:"u"});const pn=FM.posPen(P(id),r.dp);
  toast(`📐 ${ln(P(id).n)}: ${FM.DP[r.dp]}${pn>=FM.FOREIGN?" · ⚠️ fremde Position":""} · ${r.name}`);rLiveDyn();if(LV.luOpen){LV.lus={};luRender()}}
 /* ---------- Drag & Drop (Finger + Maus) ---------- */
@@ -4378,13 +4590,13 @@ function dgStart(){if(!DG||DG.on)return;DG.on=true;const el=DG.el;el.classList.a
   if(a){const w=Math.round(a.getBoundingClientRect().width)||44,ga=g.querySelector(".av");ga.style.width=ga.style.height=w+"px";g.querySelector("b").style.fontSize=Math.max(9,Math.min(12,w*.21))+"px"}
   document.body.appendChild(g);DG.gox=g.offsetWidth/2;DG.goy=g.offsetHeight-2}
  DG.g=g;
- const hb=document.createElement("div");hb.className="dghint";hb.textContent=dgHint(DG.src);document.body.appendChild(hb);DG.hb=hb;{const zs=zoneSrc(el),pt=el.closest(".pitch");if(zs&&pt){DG.pitch=pt;DG.zo=zoneOverlay(pt,zs.p);hb.textContent=DG.live?"Freie Fläche = Position frei wählen · Mitspieler = tauschen · Bank = auswechseln":"Freie Fläche = Position frei wählen · Mitspieler = tauschen · Bank = rausnehmen"}}
+ const hb=document.createElement("div");hb.className="dghint";hb.textContent=dgHint(DG.src);document.body.appendChild(hb);DG.hb=hb;{const zs=zoneSrc(el),pt=el.closest(".pitch")||(zs&&zs.pt);if(zs&&pt){DG.pitch=pt;DG.zinfo=!!zs.info;const old=pt.querySelector(".ztl.zinfo");if(old)old.remove();DG.zo=zoneOverlay(pt,zs.p);hb.textContent=zs.info?"Zahlen = sein Rating auf der Position · auf einen Spieler ziehen = einwechseln / tauschen":DG.live?"Freie Fläche = Position frei wählen · Mitspieler = tauschen · Bank = auswechseln":"Freie Fläche = Position frei wählen · Mitspieler = tauschen · Bank = rausnehmen"}}
  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}dgMove();requestAnimationFrame(dgAuto)}
 function dgHint(src){const k=src.split(":")[0];return k==="lp"?"Auf Mitspieler = Positionen tauschen · auf Bankspieler = auswechseln":k==="lb"?"Auf einen Spieler auf dem Platz ziehen = einwechseln":k==="rs"?"Auf eine Position oder die Bank ziehen":"Auf Position = tauschen · auf Bank / „Nicht im Kader“ = rausnehmen"}
 function dgMove(){if(!DG||!DG.on)return;DG.g.style.transform=`translate(${DG.x-(DG.gox||30)}px,${DG.y-(DG.goy||78)}px)${DG.gs?` scale(${DG.gs})`:""}`;
  const t=document.elementFromPoint(DG.x,DG.y),d=t&&t.closest("[data-dp]");const ok=d&&d.dataset.dp!==DG.src&&(!DG.live||d.closest("#live,#lvSheet"))&&(DG.live||!d.closest("#live,#lvSheet"))?d:null;
  if(ok!==DG.over){if(DG.over)DG.over.classList.remove("dgover");DG.over=ok;if(ok){ok.classList.add("dgover");try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}}
- if(DG.zo){let z=null;if(!ok){const r=DG.pitch.getBoundingClientRect();if(DG.x>=r.left&&DG.x<=r.right&&DG.y>=r.top&&DG.y<=r.bottom){const x=(DG.x-r.left)/r.width*100,y=(DG.y-r.top)/r.height*100,zz=FM.zoneAt(x,y);if(zz&&zz[0]!==0)z={x,y,dp:zz[0]}}}
+ if(DG.zo&&!DG.zinfo){let z=null;if(!ok){const r=DG.pitch.getBoundingClientRect();if(DG.x>=r.left&&DG.x<=r.right&&DG.y>=r.top&&DG.y<=r.bottom){const x=(DG.x-r.left)/r.width*100,y=(DG.y-r.top)/r.height*100,zz=FM.zoneAt(x,y);if(zz&&zz[0]!==0)z={x,y,dp:zz[0]}}}
   const pk=DG.zone?DG.zone.dp:-1,nk=z?z.dp:-1;DG.zone=z;if(pk!==nk){DG.zo.querySelectorAll(".zt.on").forEach(t=>t.classList.remove("on"));if(z){const t=DG.zo.querySelector(`.zt[data-z="${z.dp}"]`);t&&t.classList.add("on");try{navigator.vibrate&&navigator.vibrate(4)}catch(e){}}}}}
 function dgAuto(){if(!DG||!DG.on)return;const lsc=DG.live&&DG.el.closest("#lvSheet")?document.querySelector("#lvSheet .sheet"):null;if(lsc){const r=lsc.getBoundingClientRect();let dy=0;if(DG.y<r.top+90)dy=-Math.ceil((r.top+90-DG.y)/7);else if(DG.y>r.bottom-110)dy=Math.ceil((DG.y-(r.bottom-110))/7);if(dy){lsc.scrollTop+=dy;dgMove()}}if(!DG.live){const H=innerHeight;let dy=0;if(DG.y<120)dy=-Math.ceil((120-DG.y)/7);else if(DG.y>H-180)dy=Math.ceil((DG.y-(H-180))/7);if(dy){window.scrollBy(0,dy);dgMove()}}requestAnimationFrame(dgAuto)}
 function dgEnd(drop){if(!DG)return;clearTimeout(DG.tm);const d=DG;DG=null;if(!d.on)return;DGsup=Date.now()+450;
@@ -4420,9 +4632,9 @@ function dgApply(src,dst){
  const pk=dk==="rs"?(sk==="rs"?null:src):dst;if(pk){const el=document.querySelector(`[data-dp="${pk}"]`);if(el){el.classList.add("dgdone");setTimeout(()=>el.classList.remove("dgdone"),700)}}
 }
 /* ---------- v21: Aufstellung im Live-Spiel (Bank-Tab) mit Wechseln und Vorschlägen ---------- */
-function lvDoSub(out,inId){const T=LV.me,M=LV.M;if(!FM.canSub(T)){toast("Keine Wechsel mehr übrig.");return false}if(!FM.doSub(S,M,T,out,inId)){toast("Wechsel nicht möglich.");return false}
+function lvDoSub(out,inId){const T=LV.me,M=LV.M;if(!FM.canSub(T)){toast("Keine Wechsel mehr übrig.");return false}pendSnap();if(!FM.doSub(S,M,T,out,inId)){toast("Wechsel nicht möglich.");return false}
  const ne=T.on[T.on.length-1];ne.k=out.k;LV.seen=M.ev.length;toast(`🔁 ${P(inId).n} kommt für ${P(out.id).n}${FM.foreign(P(inId),ne.sp)?` · ⚠️ fremde Position ${FM.DP[ne.sp]}`:""}`);LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`🔁 Dein Wechsel: ${N(inId)} kommt für ${N(out.id)}.`,c:"u"});rLiveDyn();return true}
-function lvDoSwap(a,b){const T=LV.me,M=LV.M;if(!FM.swapPos(M,T,a,b))return false;LV.seen=M.ev.length;LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`↔️ Positionstausch: ${N(a.id)} (${FM.DP[a.sp]}) und ${N(b.id)} (${FM.DP[b.sp]})`,c:"u"});const w=[a,b].filter(e=>FM.foreign(P(e.id),e.sp)).map(e=>`${ln(P(e.id).n)} als ${FM.DP[e.sp]}`);toast(`↔️ ${ln(P(a.id).n)} ↔ ${ln(P(b.id).n)}${w.length?` · ⚠️ fremde Position: ${w.join(", ")}`:""}`);rLiveDyn();return true}
+function lvDoSwap(a,b){const T=LV.me,M=LV.M;pendSnap();if(!FM.swapPos(M,T,a,b))return false;LV.seen=M.ev.length;LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`↔️ Positionstausch: ${N(a.id)} (${FM.DP[a.sp]}) und ${N(b.id)} (${FM.DP[b.sp]})`,c:"u"});const w=[a,b].filter(e=>FM.foreign(P(e.id),e.sp)).map(e=>`${ln(P(e.id).n)} als ${FM.DP[e.sp]}`);toast(`↔️ ${ln(P(a.id).n)} ↔ ${ln(P(b.id).n)}${w.length?` · ⚠️ fremde Position: ${w.join(", ")}`:""}`);rLiveDyn();return true}
 /* Co-Trainer: was könnte ich jetzt ändern? */
 function lvSugg(){const M=LV.M,T=LV.me,can=FM.canSub(T),min=M.min,diff=LV.side?M.a.g-M.h.g:M.h.g-M.a.g,used=new Set(),out=[];
  const ft=e=>Math.max(0,FM.ftNow(e)),gr=e=>FM.gradeNow(M,T,e),nm=id=>esc(ln(P(id).n));
@@ -4446,24 +4658,29 @@ function lvSugg(){const M=LV.M,T=LV.me,can=FM.canSub(T),min=M.min,diff=LV.side?M
  if(mm<om&&T.tac>1)out.push({i:"🧱",t:`Du bist nur noch zu ${mm}. Kompakter stehen?`,a:{k:"tac",v:T.tac-1},pr:2.1});
  for(const h of FM.tacHints(S,O.c,M).filter(x=>["📉","↔️","🏃","⚡"].includes(x.i)).slice(0,2))out.push({i:h.i,t:esc(h.t),pr:1});
  return out.sort((a,b)=>b.pr-a.pr).slice(0,4)}
-function lvLuHtml(){const M=LV.M,T=LV.me,can=FM.canSub(T),sel=LV.lus||{},xy=FM.slotXY(T.fmt),used=lvUsed(T),oe=sel.o!=null?T.on.find(e=>e.id===sel.o):null;LV.sug=lvSugg();
- const lbl2={sub:"Wechseln",swap:"Tauschen",tac:"Umstellen"};
- let h=`<div class="grab"></div><div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">👥 Aufstellung</h3><span class="tag ${can?"":"re"}">🔁 ${T.subs}/5 Wechsel</span></div><button class="btn full fmtb" style="margin-bottom:10px" data-a="lvFmtPick">${fmtMini(T.fmt)}<span><small>Formation · gilt für dieses Spiel</small><b>${FM.fmtName(T.fmt)}</b></span><i>ändern ▾</i></button>`;
- h+=`<div class="card sugc"><div class="h2">💡 Vorschläge vom Co-Trainer</div>${LV.sug.length?LV.sug.map((x,i)=>`<div class="sug"><span class="si">${x.i}</span><div class="grow">${x.t}</div>${x.a?`<button class="btn sm ${x.a.k==="sub"?"pri":""}" data-a="luDo" data-v="${i}">${lbl2[x.a.k]}</button>`:""}</div>`).join(""):`<div class="sm mu">✅ Gerade keine dringenden Änderungen – dein Team läuft.</div>`}</div>`;
- h+=`<div class="luhint ${sel.o!=null||sel.n!=null?"on":""}">${oe?`Raus: <b>${esc(ln(P(oe.id).n))}</b> – jetzt einen Bankspieler antippen (oder einen Feldspieler für einen Positionstausch)`:sel.n!=null?`Rein: <b>${esc(ln(P(sel.n).n))}</b> – jetzt den Spieler auf dem Feld antippen, der runter soll`:`Feldspieler antippen, dann Bankspieler = Wechsel · zwei Feldspieler = Positionstausch · oder ziehen: auf freie Fläche = Position frei wählen`}</div>`;
- h+=`<div class="pitch lu" id="luPitch"><div class="box t"></div><div class="box"></div>${used.map((e,k)=>{if(!e||!T.on.includes(e))return"";const p=P(e.id),[x,y]=xy[k],g=FM.gradeNow(M,T,e),f=Math.max(0,FM.ftNow(e)),pn=FM.posPen(p,e.sp);
+/* v37: Aufstellung im Spiel – ohne Co-Trainer-Hinweise, Ratings des gewählten Spielers auf allen Positionen, Änderungen erst nach Bestätigung */
+function lvLuHtml(mode){const ht=mode==="ht",M=LV.M,T=LV.me,can=FM.canSub(T),sel=LV.lus||{},xy=FM.slotXY(T.fmt),used=lvUsed(T),oe=sel.o!=null?T.on.find(e=>e.id===sel.o):null,sp=sel.n!=null?P(sel.n):oe?P(oe.id):null;LV.sug=lvSugg();
+ let h=ht?"":`<div class="grab"></div><div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">👥 Aufstellung</h3><span class="tag ${can?"":"re"}">🔁 ${T.subs}/5 Wechsel</span></div>${pendBar()}`;
+ h+=`<button class="btn full fmtb" style="margin-bottom:10px" data-a="lvFmtPick">${fmtMini(T.fmt)}<span><small>Formation · gilt für dieses Spiel${ht?` · 🔁 ${T.subs}/5 Wechsel`:""}</small><b>${FM.fmtName(T.fmt)}</b></span><i>ändern ▾</i></button>`;
+ if(oe||sel.n!=null)h+=`<div class="luhint on">${oe?`Raus: <b>${esc(ln(P(oe.id).n))}</b> – jetzt einen Bankspieler antippen (oder einen Feldspieler für einen Positionstausch)`:`Rein: <b>${esc(ln(P(sel.n).n))}</b> – jetzt den Spieler auf dem Feld antippen, der runter soll`}</div>`;
+ h+=`<div class="pitch lu" id="luPitch"><div class="box t"></div><div class="box"></div>${sp?`<div class="ztl zinfo">${zoneTiles(sp)}</div>`:""}${used.map((e,k)=>{if(!e||!T.on.includes(e))return"";const p=P(e.id),[x,y]=xy[k],g=FM.gradeNow(M,T,e),f=Math.max(0,FM.ftNow(e)),pn=FM.posPen(p,e.sp);
   return`<button class="slot ${sel.o===e.id?"sel":""} ${sel.n!=null?"tgt":""}" style="left:${x}%;top:${y}%" data-a="luP" data-v="${e.id}" data-dg="lp:${e.id}" data-dp="lp:${e.id}" data-dgi="1" data-dgn="${esc(ln(p.n))}"><span class="gr ${gcls(g)}">${gtxt(g)}</span>${av(p)}${jno(p)}${T.cap===e.id?'<i class="capb cpa">C</i>':""}${pn>0?ovrBad(p.r,pn):ovrC(p.r)}${e.yc?'<i class="ycb" title="Gelb"></i>':""}<span class="nm">${esc(ln(p.n))}</span><span class="fb"><i style="width:${f}%;background:${f>=70?"#7dffcb":f>=55?"#fbbf24":"#fb4d6d"}"></i></span><span class="pz">${FM.DP[e.sp]} · ${Math.round(f)}%</span></button>`}).join("")}</div>`;
+ if(sp)h+=`<div class="xs mu c" style="margin-top:4px">Zahlen auf dem Feld = Rating von <b style="color:var(--tx)">${esc(ln(sp.n))}</b> auf der jeweiligen Position</div>`;
  h+=`<div class="h2" style="margin-top:14px">🪑 Bank <span class="tag">${T.bn.length}</span>${oe?`<span class="xs mu" style="margin-left:auto;font-weight:700">Rating als ${FM.DP[oe.sp]}</span>`:""}</div><div class="bench">${T.bn.map(id=>{const p=P(id),pn=oe?FM.posPen(p,oe.sp):0;
-  return`<button class="bs ${sel.n===id?"sel":""} ${can?"":"off"}" data-a="luB" data-v="${id}" ${can?`data-dg="lb:${id}" data-dp="lb:${id}"`:""} data-dgi="1" data-dgn="${esc(ln(p.n))}">${av(p,"s")}${pn>0?ovrBad(p.r,pn):ovrC(p.r)}<span class="nm">${esc(ln(p.n))}</span>${dpC(p)}<span class="bv">${moIc(p)}<b style="color:${ftCol(p.ft)}">${Math.round(p.ft)}</b></span></button>`}).join("")||`<div class="sm mu">Keine Bankspieler mehr.</div>`}</div>`;
+  return`<button class="bs ${sel.n===id?"sel":""} ${can?"":"off"}" data-a="luB" data-v="${id}" data-dg="lb:${id}" ${can?`data-dp="lb:${id}"`:""} data-dgi="1" data-dgn="${esc(ln(p.n))}">${av(p,"s")}${pn>0?ovrBad(p.r,pn):ovrC(p.r)}<span class="nm">${esc(ln(p.n))}</span>${dpC(p)}<span class="bv">${moIc(p)}<b style="color:${ftCol(p.ft)}">${Math.round(p.ft)}</b></span></button>`}).join("")||`<div class="sm mu">Keine Bankspieler mehr.</div>`}</div>`;
  const off=T.all.filter(e=>!T.on.includes(e)&&(e.so!=null||e.rc));if(off.length)h+=`<div class="xs mu" style="margin-top:8px">Nicht mehr dabei: ${off.map(e=>`${esc(ln(P(e.id).n))}${e.rc?" 🟥":e.inj?" 🩹":" 🔁"}`).join(" · ")}</div>`;
- h+=`<button class="btn pri full" style="margin-top:12px;height:48px" data-a="lvLuOk">${LV.htOpen?"Zurück zur Halbzeit":"Weiter ▶"}</button>`;
+ if(!ht)h+=`<button class="btn pri full" style="margin-top:12px;height:48px" data-a="lvLuOk">Weiter ▶</button>`;
  return h}
+function pendBar(){return LV&&LV.pend?`<div class="pendb"><b>Änderungen übernehmen?</b><div class="row" style="gap:8px"><button class="btn sm pri" data-a="pendYes">✓ Ja</button><button class="btn sm" data-a="pendNo">✕ Nein</button></div></div>`:""}
+function pendSnap(){if(!LV||LV.pend||LV.M.done)return;const T=LV.me,M=LV.M,cf=S.cfs&&S.cfs[FM.CFL];LV.pend={T:structuredClone(T),ev:M.ev.length,hist:LV.hist.length,seen:LV.seen,need:M.need?{side:M.need.side,eid:M.need.e&&M.need.e.id}:null,cf:cf?structuredClone(cf):null,inj:LV.injWait}}
+function pendUndo(){const Q=LV&&LV.pend;if(!Q)return;const T=LV.me,M=LV.M;for(const k of Object.keys(T))if(!(k in Q.T))delete T[k];Object.assign(T,Q.T);M.ev.length=Q.ev;LV.hist.splice(0,Math.max(0,LV.hist.length-Q.hist));LV.seen=Math.min(Q.seen,M.ev.length);
+ M.need=Q.need?{side:Q.need.side,e:T.on.find(x=>x.id===Q.need.eid)||null}:null;if(M.need&&!M.need.e)M.need=null;if(S.cfs){if(Q.cf)S.cfs[FM.CFL]=Q.cf;else delete S.cfs[FM.CFL];FM.regCF(S)}LV.injWait=Q.inj;LV.pend=null;LV.lus={};LV.gc={};rLiveDyn()}
 function lvFmtHtml(){const T=LV.me,ps=T.on.map(e=>P(e.id)),oops=f=>{try{return FM.assignXI(ps,f).oop.length}catch(e){return 0}},cf=S.cfs&&S.cfs[FM.CFK]?[FM.CFK]:[];
  return`<div class="grab"></div><h3>📋 Formation ändern</h3><div class="xs mu" style="margin:-4px 0 10px">Gilt für dieses Spiel. Deine Spieler werden so verteilt, dass möglichst wenige auf fremden Positionen stehen. Die Zahl zeigt, wie viele es trotzdem wären.</div>
  ${cf.length?`<div class="h2" style="margin-top:6px">Eigene</div><div class="fgrid">${cf.map(f=>{const o=oops(f);return`<button class="fcard ${T.fmt===f?"on":""}" data-a="lvFmt" data-v="${f}">${fmtMini(f)}<b>${FM.fmtName(f)}</b>${o?`<span class="tag re">${o} fremd</span>`:'<span class="tag mi">passt</span>'}</button>`}).join("")}</div>`:""}
  ${["D","B","O"].map(c=>`<div class="h2" style="margin-top:6px">${FM.FKAT[c]}</div><div class="fgrid">${FM.FMTS.filter(f=>FM.FD[f][0]===c).map(f=>{const o=oops(f);return`<button class="fcard ${T.fmt===f?"on":""}" data-a="lvFmt" data-v="${f}">${fmtMini(f)}<b>${f}</b>${o?`<span class="tag re">${o} fremd</span>`:'<span class="tag mi">passt</span>'}</button>`}).join("")}</div>`).join("")}
  <button class="btn full" style="margin-top:6px" data-a="lvFmtBack">← Zurück zur Aufstellung</button>`}
-function luRender(){if(!LV)return;const html=lvLuHtml(),sh=$("#lvSheet .sheet");if(LV.luOpen&&sh&&!$("#lvSheet").hidden)sh.innerHTML=html;else{lvSheet(html);LV.luOpen=true}requestAnimationFrame(()=>{const pt=$("#luPitch");if(pt&&LV)fitSlots(pt,FM.slotXY(LV.me.fmt),.86)})}
+function luRender(){if(!LV)return;if(LV.htOpen){htRender();return}const html=lvLuHtml(),sh=$("#lvSheet .sheet");if(LV.luOpen&&sh&&!$("#lvSheet").hidden)sh.innerHTML=html;else{lvSheet(html);LV.luOpen=true}requestAnimationFrame(()=>{const pt=$("#luPitch");if(pt&&LV)fitSlots(pt,FM.slotXY(LV.me.fmt),.86)})}
 function openLu(){if(!LV||LV.M.done)return;if(!LV.htOpen){LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t)}LV.lus={};LV.luOpen=false;rLiveDyn();luRender()}
 function lvDrop(src,dst){if(!LV||LV.M.done)return;const T=LV.me,M=LV.M,[sk,sv]=src.split(":"),[dk,dv]=dst.split(":"),fe=id=>T.on.find(e=>e.id===+id);
  if(sk==="lp"&&dk==="lp"){const a=fe(sv),b=fe(dv);if(!a||!b)return;if(FM.swapPos(M,T,a,b)){LV.seen=M.ev.length;LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`↔️ Positionstausch: ${N(a.id)} (${FM.DP[a.sp]}) und ${N(b.id)} (${FM.DP[b.sp]})`,c:"u"});const w=[a,b].filter(e=>FM.foreign(P(e.id),e.sp)).map(e=>`${ln(P(e.id).n)} als ${FM.DP[e.sp]}`);toast(`↔️ ${ln(P(a.id).n)} ↔ ${ln(P(b.id).n)}${w.length?` · ⚠️ fremde Position: ${w.join(", ")}`:""}`);rLiveDyn()}if(LV.luOpen){LV.lus={};luRender()}return}
@@ -4493,7 +4710,7 @@ lvRpSkip:()=>endReplay(),
   else if(a.k==="swap"){const e=T.on.find(y=>y.id===a.x),f=T.on.find(y=>y.id===a.y);if(e&&f)lvDoSwap(e,f)}
   else if(a.k==="tac"){T.tac=a.v;toast(`${TICO[a.v]} Mentalität: ${FM.TAC[a.v].n}`);LV.hist.unshift({m:lbl({mi:LV.M.min,mx:LV.M.sto?LV.M.x:0}),h:`${TICO[a.v]} Neue Mentalität: ${FM.TAC[a.v].n}`,c:"u"});rLiveDyn()}
   luRender()},
- lvLuOk:()=>{lvClose();if(LV.htOpen){openBrk();return}if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
+ lvLuOk:()=>{LV.pend=null;lvClose();if(LV.htOpen){openBrk();return}if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
  lvOp:v=>{const O=opT(),e=O.all.find(x=>x.id===+v);if(!e)return;const p=P(e.id),g=FM.gradeNow(LV.M,O,e);LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);rLiveDyn();lvSheet(`<div class="grab"></div><div class="ph">${av(p,"l")}<div class="grow"><h3 style="margin:0 0 4px">${esc(p.n)}${O.cap===e.id?' <i class="capb">C</i>':""}</h3><div class="sub">${cb(O.c,"s")} ${esc(CL[O.c][0])} · ${spC(e)} · ${p.a} J.</div></div>${ovrC(p.r)}</div><div class="rxs" style="grid-template-columns:1fr 1fr 1fr;animation:none"><div><small>Note bisher</small><b>${gtxt(g)}</b></div><div><small>Tore / Vorl.</small><b>${RV("g",e.id)} / ${RV("a",e.id)}</b></div><div><small>Fitness</small><b>${Math.round(Math.max(0,FM.ftNow(e)))} %</b></div></div><button class="btn pri full" style="margin-top:12px;height:46px" data-a="lvOpOk">Weiter ▶</button>`)},
  lvOpOk:()=>{lvClose();if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
  bnTog:v=>{UIB[v]=!UIB[v];try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}if(v==="lv"&&LV)rLiveDyn();else{render.keep=true;render()}},
@@ -4515,14 +4732,17 @@ lvRpSkip:()=>endReplay(),
  lvPlay10:()=>{const nd=LV.M.need;if(nd){const T=LV.me;T.on=T.on.filter(x=>x!==nd.e);nd.e.on=0;LV.M.need=null}LV.injWait=false;lvClose();LV.paused=false;rLiveDyn();loop()},
  lvSubs:()=>{if(LV.M.done)return;LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);rLiveDyn();const T=LV.me;lvSheet(`<div class="grab"></div><h3>Auswechseln (${T.subs}/5)</h3><div class="sm mu" style="margin-bottom:8px">Wen nimmst du runter?</div>${T.on.slice().sort((a,b)=>FM.gradeNow(LV.M,T,b)-FM.gradeNow(LV.M,T,a)).map(e=>{const p=P(e.id),g=FM.gradeNow(LV.M,T,e),ft=Math.round(Math.max(0,FM.ftNow(e)));return`<div class="pl" data-a="lvSubOut" data-v="${e.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)}${gaTxt(e)} ${e.yc?"🟨":""}</b><small>${spC(e)} ${FM.PERS[p.ps]}</small>${vit(p,ft)}</div><span class="ovr ${gcls(g)}">${gtxt(g)}</span></div>`}).join("")}`)},
  lvTac:()=>{if(LV.M.done)return;LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);lvSheet(lvTacHtml())},
- lvSetTac:v=>{LV.me.tac=+v;lvSheet(lvTacHtml());rLiveDyn()},
- lvTi:(v,el)=>{const T=LV.me;T.ti=Object.assign({},FM.TI0,T.ti||{},{[el.dataset.k]:+v});lvSheet(lvTacHtml());rLiveDyn()},
- lvTiT:(v,el)=>{const T=LV.me,k=el.dataset.k;T.ti=Object.assign({},FM.TI0,T.ti||{});T.ti[k]=T.ti[k]?0:1;lvSheet(lvTacHtml())},
+ lvSetTac:v=>{LV.me.tac=+v;tacSheet();rLiveDyn()},
+ lvTi:(v,el)=>{const T=LV.me;T.ti=Object.assign({},FM.TI0,T.ti||{},{[el.dataset.k]:+v});tacSheet();rLiveDyn()},
+ lvTiT:(v,el)=>{const T=LV.me,k=el.dataset.k;T.ti=Object.assign({},FM.TI0,T.ti||{});T.ti[k]=T.ti[k]?0:1;tacSheet()},
  lvTacOk:()=>{toast(`Taktik: ${FM.TAC[LV.me.tac].n}`);lvClose();if(LV.htOpen){openBrk();return}if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
  lvStats:()=>{const M=LV.M,ps=M.pos[0]+M.pos[1]?Math.round(M.pos[0]/(M.pos[0]+M.pos[1])*100):50;LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);lvSheet(`<div class="grab"></div><h3>Statistik</h3><div class="stat3"><div class="l">${LV.sc[0]}</div><div class="k">Tore</div><div class="r">${LV.sc[1]}</div><div class="l">${f1(M.h.xg)}</div><div class="k">xG</div><div class="r">${f1(M.a.xg)}</div><div class="l">${M.h.sh}</div><div class="k">Schüsse</div><div class="r">${M.a.sh}</div><div class="l">${M.h.bc||0}</div><div class="k">Großchancen</div><div class="r">${M.a.bc||0}</div><div class="l">${M.h.sot}</div><div class="k">aufs Tor</div><div class="r">${M.a.sot}</div><div class="l">${ps}%</div><div class="k">Ballbesitz</div><div class="r">${100-ps}%</div><div class="l">${M.h.cards}</div><div class="k">Gelbe Karten</div><div class="r">${M.a.cards}</div><div class="l">${LV.xs.co[0]}</div><div class="k">Ecken</div><div class="r">${LV.xs.co[1]}</div><div class="l">${LV.xs.fo[0]}</div><div class="k">Fouls</div><div class="r">${LV.xs.fo[1]}</div><div class="l">${LV.xs.of[0]}</div><div class="k">Abseits</div><div class="r">${LV.xs.of[1]}</div></div><button class="btn full" data-a="lvResume">Weiter</button>`)},
  lvResume:()=>{if(LV.htOpen)return;LV.wasRun=false;resume()},
+ htTab:v=>{LV.htTab=v;LV.lus={};htRender()},
+ pendYes:()=>{if(!LV)return;LV.pend=null;if(LV.htOpen){LV.htTab="tac";htRender();toast("✓ Änderungen übernommen")}else LACT.lvLuOk()},
+ pendNo:()=>{if(!LV)return;pendUndo();toast("Änderungen verworfen");if(LV.htOpen)htRender();else luRender()},
  lvTT:v=>{const r=FM.teamTalk(S,LV.M,LV.me,v);LV.tt=r;LV.seen=LV.M.ev.length;LV.hist.unshift({m:"HZ",h:`🗣️ Kabinenansprache „${FM.TT[v].n}“: ${esc(r.tx)}`,c:"u"});for(const x of r.rs)LV.bub[x.id]={t:x.d>=.12?"🔥":x.d<=-.08?"😟":"😐",u:Date.now()+6000};openHT()},
- lvHTgo:()=>{LV.htOpen=false;LV.lock=false;resume()},
+ lvHTgo:()=>{LV.pend=null;LV.htOpen=false;LV.lock=false;LV.htTab="lu";resume()},
  lvHTpl:v=>{const e=LV.me.on.find(x=>x.id===+v);if(e)openLvPl(e)},
  lvEnd:()=>{crowdStop();lvClose();clearInterval(LV.psoT);clearTimeout(LV.st);clearTimeout(LV.t);$("#live").hidden=true;$("#live").innerHTML="";document.body.style.overflow="";LV=null;afterUserGame()},
 };
@@ -4546,15 +4766,22 @@ function openSubIn(out){const T=LV.me;if(!FM.canSub(T)){toast("Keine Wechsel meh
  lvSheet(`<div class="grab"></div><h3>Für ${esc(P(out.id).n)} kommt …</h3>${bs.map(p=>`<div class="pl" data-a="lvSubIn" data-o="${out.id}" data-v="${p.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)}</b><small>${dpC(p)} ${p.p!==out.st?'<span class="tag re">fremde Pos.</span>':""} ${formWord(p)}</small>${vit(p)}</div>${ovrC(p.r)}</div>`).join("")||`<div class="empty-st">Keine Bankspieler mehr.</div>`}`)}
 function openInj(){const nd=LV.M.need,p=P(nd.e.id);LV.injWait=true;
  lvSheet(`<div class="grab"></div><h3>🩹 ${esc(p.n)} ist verletzt!</h3><div class="sm mu" style="margin-bottom:10px">Er fällt etwa ${nd.e.inj} Woche${nd.e.inj>1?"n":""} aus und muss runter.</div>${FM.canSub(LV.me)?FM.benchFor(S,LV.me,nd.e.st).map((b,i)=>`<div class="pl" ${i?"":'data-xdef="1"'} data-a="lvSubIn" data-o="${nd.e.id}" data-v="${b.id}">${av(b,"s")}<div class="nm"><b>${esc(b.n)}</b><small>${dpC(b)} ${b.p!==nd.e.st?'<span class="tag re">fremde Pos.</span>':""}</small>${vit(b)}</div>${ovrC(b.r)}</div>`).join(""):`<div class="msg bad">Kein Wechsel mehr möglich.</div>`}<button class="btn red full" style="margin-top:10px" data-a="lvPlay10">Mit 10 Mann weiterspielen</button>`);$("#lvSheet .scrim").dataset.a="noop"}
-function openHT(){LV.htOpen=true;LV.lock=true;const M=LV.M,T=LV.me,my=LV.side?M.a.g:M.h.g,ot=LV.side?M.h.g:M.a.g;
- lvSheet(`<div class="grab"></div><h3>⏸️ Halbzeit · ${M.h.g}:${M.a.g}</h3><div class="stat3"><div class="l">${f1(M.h.xg)}</div><div class="k">xG</div><div class="r">${f1(M.a.xg)}</div><div class="l">${M.h.sh}</div><div class="k">Schüsse</div><div class="r">${M.a.sh}</div><div class="l">${M.h.sot}</div><div class="k">aufs Tor</div><div class="r">${M.a.sot}</div><div class="l">${Math.round(M.pos[0]/(M.pos[0]+M.pos[1])*100)}%</div><div class="k">Ballbesitz</div><div class="r">${Math.round(M.pos[1]/(M.pos[0]+M.pos[1])*100)}%</div></div>
- <div class="h2" style="margin-top:12px">Kabinenansprache ${LV.tt?'<span class="tag mi">erledigt</span>':""}</div>
+/* v37: Halbzeit mit drei Reitern – Aufstellung · Taktik · Ansprache */
+function openHT(){LV.htOpen=true;LV.lock=true;if(!LV.htTab)LV.htTab="lu";LV.lus={};htRender(true)}
+function htRender(fresh){if(!LV)return;const M=LV.M,tab=LV.htTab||"lu",bp=Math.round(M.pos[0]/(M.pos[0]+M.pos[1])*100);
+ const html=`<div class="grab"></div><h3>⏸️ Halbzeit · ${M.h.g}:${M.a.g}</h3><div class="xs mu" style="margin:-6px 0 10px">xG ${f1(M.h.xg)}–${f1(M.a.xg)} · Schüsse ${M.h.sh}–${M.a.sh} · Ballbesitz ${bp}–${100-bp} %</div>
+ <div class="seg httabs">${[["lu","👥 Aufstellung"],["tac","⚖️ Taktik"],["tt","🗣️ Ansprache"]].map(([k,t])=>`<button data-a="htTab" data-v="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div>${pendBar()}
+ ${tab==="lu"?lvLuHtml("ht"):tab==="tac"?lvTacHtml("ht"):htTalkHtml()}
+ <button class="btn gold full" style="margin-top:12px;height:50px" data-a="lvHTgo" data-xdef="1">2. Halbzeit anpfeifen ▶</button>`;
+ const sh=$("#lvSheet .sheet");if(!fresh&&sh&&!$("#lvSheet").hidden)sh.innerHTML=html;else lvSheet(html);const sc=$("#lvSheet .scrim");if(sc)sc.dataset.a="noop";
+ if(tab==="lu")requestAnimationFrame(()=>{const pt=$("#luPitch");if(pt&&LV)fitSlots(pt,FM.slotXY(LV.me.fmt),.86)})}
+function htTalkHtml(){const M=LV.M,T=LV.me,my=LV.side?M.a.g:M.h.g,ot=LV.side?M.h.g:M.a.g;
+ return`<div class="h2" style="margin-top:12px">Kabinenansprache ${LV.tt?'<span class="tag mi">erledigt</span>':""}</div>
  ${LV.tt?`<div class="msg ok">${esc(LV.tt.tx)}</div>${ttSum(LV.tt)}${(LV.tt.vo||[]).map(voiceH).join("")}`:`<div class="sm mu" style="margin-bottom:8px">${my>ot?"Ihr führt.":my<ot?"Ihr liegt hinten.":"Es steht unentschieden."} Wie sprichst du zur Mannschaft?</div><div class="tt">${Object.entries(FM.TT).map(([k,t])=>`<button data-a="lvTT" data-v="${k}"><i>${t.ic}</i>${t.n}</button>`).join("")}</div>`}
  <div class="h2" style="margin-top:14px">Einzelgespräche & Wechsel <span class="tag ${FM.talksLeft(M,T)?"":"mi"}">💬 ${(T.tkp||[])[1]||0}/${FM.TLIM[1]}</span></div><div class="xs mu" style="margin:-4px 0 4px">${FM.talksLeft(M,T)?`Du kannst noch <b style="color:var(--tx)">${FM.talksLeft(M,T)}</b> Spieler unter vier Augen motivieren, loben oder kritisieren – wähle gezielt.`:"Alle 3 Einzelgespräche geführt. Antippen für Wechsel."}</div>${T.on.map(e=>htRow(e,1)).join("")}
- <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" data-a="lvSubs2">🔁 Wechsel ${T.subs}/5</button><button class="btn grow" data-a="lvTac2">${TICO[T.tac]} Taktik</button></div>
- <button class="btn gold full" style="margin-top:10px;height:50px" data-a="lvHTgo" data-xdef="1">2. Halbzeit anpfeifen ▶</button>`);$("#lvSheet .scrim").dataset.a="noop"}
+`}
 LACT.lvSubs2=()=>openLu();LACT.lvFmtPick=()=>{if(!LV||LV.M.done)return;if(!LV.htOpen&&!LV.paused){LV.wasRun=true;LV.paused=true;clearTimeout(LV.t)}LV.luOpen=false;lvSheet(lvFmtHtml())};LACT.lvFmtBack=()=>{LV.luOpen=false;luRender()};
-LACT.lvFmt=v=>{if(!LV||LV.M.done)return;const T=LV.me,M=LV.M,r=FM.liveFormation(S,M,T,v);if(!r){toast("Das geht gerade nicht.");return}LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`📋 Umstellung auf ${FM.fmtName(v)}`,c:"u"});toast(`📋 ${FM.fmtName(v)}${r.oop.length?` · ⚠️ fremde Position: ${r.oop.map(e=>`${ln(P(e.id).n)} (${FM.DP[e.sp]})`).join(", ")}`:" · alle auf passenden Positionen"}`);LV.gc={};rLiveDyn();LV.lus={};LV.luOpen=false;luRender()};LACT.lvSubs2x=()=>{const T=LV.me;lvSheet(`<div class="grab"></div><h3>Wen auswechseln?</h3>${T.on.map(e=>{const p=P(e.id),g=FM.gradeNow(LV.M,T,e);return`<div class="pl" data-a="lvSubOut" data-v="${e.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)}</b><small>${spC(e)}</small>${vit(p,ftLive(e))}</div><span class="ovr ${gcls(g)}">${gtxt(g)}</span></div>`}).join("")}<button class="btn full" style="margin-top:8px" data-a="lvBackHT">Zurück</button>`)};
+LACT.lvFmt=v=>{if(!LV||LV.M.done)return;pendSnap();const T=LV.me,M=LV.M,r=FM.liveFormation(S,M,T,v);if(!r){toast("Das geht gerade nicht.");return}LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`📋 Umstellung auf ${FM.fmtName(v)}`,c:"u"});toast(`📋 ${FM.fmtName(v)}${r.oop.length?` · ⚠️ fremde Position: ${r.oop.map(e=>`${ln(P(e.id).n)} (${FM.DP[e.sp]})`).join(", ")}`:" · alle auf passenden Positionen"}`);LV.gc={};rLiveDyn();LV.lus={};LV.luOpen=false;luRender()};LACT.lvSubs2x=()=>{const T=LV.me;lvSheet(`<div class="grab"></div><h3>Wen auswechseln?</h3>${T.on.map(e=>{const p=P(e.id),g=FM.gradeNow(LV.M,T,e);return`<div class="pl" data-a="lvSubOut" data-v="${e.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)}</b><small>${spC(e)}</small>${vit(p,ftLive(e))}</div><span class="ovr ${gcls(g)}">${gtxt(g)}</span></div>`}).join("")}<button class="btn full" style="margin-top:8px" data-a="lvBackHT">Zurück</button>`)};
 LACT.lvTac2=()=>{LACT.lvTac()};LACT.lvBackHT=()=>openBrk();
 const sgn=v=>{const r=Math.round(v);return`${r>0?"+":r<0?"−":"±"}${Math.abs(r)}`};
 const dmC=(v,lb)=>{const r=Math.round(v);return`<span class="dmc ${r>0?"pos":r<0?"neg":""}">${lb?lb+" ":""}${sgn(v)}</span>`};
@@ -4605,7 +4832,7 @@ const TACT={
  tStart:()=>{S=FM.newGame(TS.c,TS.name||"Trainer");SLOT=newSlotId();PREV=null;view="buero";LV=null;SIM=null;$("#title").hidden=true;save(true);render();window.scrollTo(0,0);setTimeout(()=>openSheet(()=>`<div class="grab"></div><h3>Willkommen, ${esc(S.mgr)}!</h3><div class="c" style="margin:8px 0 12px">${cb(S.club,"xl")}</div><div class="msg ok">Der Vorstand von ${esc(CL[S.club][0])} erwartet <b>${esc(FM.goalText(S,S.board.goal))}</b>.</div><div class="sm" style="line-height:1.5">• <b>Kader</b>: Stelle deine Elf und Bank selbst auf.<br>• <b>Transfers</b>: Suche Spieler über alle 16 Ligen, biete Ablöse, verhandle Verträge.<br>• <b>Live-Spiel</b>: Motiviere oder kritisiere Spieler – je nach Charakter wirkt das anders. In der Halbzeit hältst du die Kabinenansprache.<br>• <b>Talentsterne</b> zeigen das Potenzial, die <b>Formkurve</b> die letzten Noten.</div><button class="btn pri full" style="margin-top:14px" data-a="scrimClose">Los geht's</button>`),300)},
 };
 
-Object.assign(ACT,FACT,PACT,SACT);
+Object.assign(ACT,FACT,PACT,SACT,PVACT);
 function start(){
  migrateLegacy();showTitle();
  initDb();dgInit();
