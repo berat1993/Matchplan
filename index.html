@@ -919,7 +919,18 @@ body.dragging [data-dp="rs:"]{outline:2px dashed #ffffff30;outline-offset:2px}
 .lnt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:50px}
 .lnd{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #1d2947}.lnd:last-of-type{border-bottom:0}.lnd small{display:block;color:var(--mu);font-size:12px;margin-top:2px;line-height:1.4}.lnd small b{color:var(--tx)}.lnd.dis{opacity:.6}
 .lnc{border-color:#2b4f7a;background:linear-gradient(180deg,#14223d,#111a30)}
-.kv.four{grid-template-columns:repeat(4,1fr)}.kv.four b{font-size:16px}
+.kv.four{grid-template-columns:repeat(4,1fr)}
+/* v41 Erfolge */
+.achpop{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-160%);z-index:9999;background:linear-gradient(135deg,#3d2f07,#1a1304);border:1.5px solid #ffd84d;border-radius:16px;padding:10px 18px 10px 12px;display:flex;gap:11px;align-items:center;box-shadow:0 12px 32px #000b,0 0 26px #ffd84d40;transition:transform .5s cubic-bezier(.2,1.25,.3,1);min-width:230px;max-width:92vw;cursor:pointer}.achpop.in{transform:translate(-50%,0)}.achpop .ai{font-size:30px;filter:drop-shadow(0 0 8px #ffd84d88)}.achpop small{display:block;color:#ffd84d;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.achpop b{font-size:15.5px}
+.achn{font-size:24px;color:#ffd84d}
+.achg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ach{background:var(--s2);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0;opacity:.72;border:1px solid transparent}.ach.on{opacity:1;background:linear-gradient(160deg,#2a2208,#151b2c 70%);border-color:#ffd84d55}.ach .ai{font-size:24px;filter:grayscale(1);opacity:.55}.ach.on .ai{filter:none;opacity:1}.ach b{font-size:13.5px}.ach small{color:var(--mu);font-size:11.5px;line-height:1.35;flex:1}.ach .ad{font-size:11px;color:var(--mu);font-weight:700}.ach .ad.ok{color:#ffd84d}.ach .ap{height:5px;border-radius:3px;background:#0b1020;overflow:hidden;margin-top:4px}.ach .ap i{display:block;height:100%;background:#ffd84d;border-radius:3px}
+/* v41 Jugendtag */
+.stars i.p{color:#fbbf2470}.stars i.hp{background:linear-gradient(90deg,var(--go) 50%,#fbbf2470 50%);-webkit-background-clip:text;background-clip:text;color:transparent}.stars i.ph{background:linear-gradient(90deg,#fbbf2470 50%,#3a4766 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ytq{display:flex;gap:10px;align-items:flex-start;background:var(--s2);border-radius:14px;padding:11px 12px;font-size:14px;line-height:1.45}.ytq .ji{font-size:26px;line-height:1}.ytq small{display:block;color:var(--mu);font-size:11.5px;margin-top:3px}
+.ytc{background:var(--s1,#111a30);border:1.5px solid #1f2b4a;border-radius:16px;padding:12px;margin-top:10px;transition:border-color .2s,background .2s}.ytc.on{border-color:#1fd38a;background:linear-gradient(180deg,#10261f,#0f1a2d)}.ytc.gone{opacity:.5}.ytc.wk{border-color:#ffd84d;box-shadow:0 0 0 1px #ffd84d33,0 6px 22px #ffd84d14}.ytc.wk.on{border-color:#1fd38a}
+.ytc b{font-size:15px}.ytr{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--mu);margin-top:6px}.ytr b{color:var(--tx);font-size:14px}.ytr .stars{font-size:15px;margin-left:3px;vertical-align:-1px}.ytx{margin-top:6px;color:#c9d3ea;font-style:italic}
+.ytf{position:sticky;bottom:-1px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px -4px 0;padding:12px 4px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0b1020e6,#0b1020 35%);font-size:14px}.ytf .btn{flex:0 0 auto}
+.ytj{border-color:#1fd38a66}.kv.four b{font-size:16px}
 .wdlb{display:flex;height:8px;border-radius:5px;overflow:hidden;gap:2px;margin:12px 0 6px}.wdlb i{display:block}.wdlb .w,.wdlm .w{background:#1fd38a}.wdlb .d,.wdlm .d{background:#5b6b8f}.wdlb .l,.wdlm .l{background:#ff5d7a}
 .chr{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #18223d}.chr:last-child{border-bottom:0}.chr .ic{font-size:18px}
 .chs-r{padding:8px 0;border-bottom:1px solid #18223d;font-size:13px}.chs-r:last-child{border-bottom:0}.chs-r .xs{margin-top:3px;line-height:1.45}.chs-r.cur{background:#14223d;border-radius:10px;padding:8px 10px;margin-bottom:4px;border-bottom:0}
@@ -1130,7 +1141,35 @@ const actL=()=>LG.map((_,l)=>l).filter(l=>lgN(l)>1);
 let NAMES=null;
 function nameSet(S){if(!NAMES){NAMES=new Set(PD.map(d=>d[0]));for(const p of S.pl)NAMES.add(p.n)}return NAMES}
 function mkPlayer(S,o){TXV++;const p=Object.assign({id:S.pl.length,n:"",c:-1,p:2,a:20,r:60,pt:60,mva:1,w:100,ce:0,fm:[],ft:100,mo:65,inj:0,sus:0,ps:0,yc:0,st:newSt(),tl:0,yt:0,pi:-1,wm:-1,lg:null},o);if(p.dp==null)p.dp=dpFor(p.p);p.p=DG[p.dp];p.ps=pers(p.n);S.pl.push(p);return p}
-function mkYouth(S,c,boost,free){
+/* ---------- v41: Jugendtag ---------- */
+const YTDW=30,YTF=[["Starke Reflexe auf der Linie","Mutig beim Herauslaufen","Ruhig am Ball, spielt gern mit","Groß und sicher bei Flanken"],["Zweikampfstark mit gutem Timing","Kopfballstark und robust","Ruhig am Ball, mutig im Aufbau","Schnell in der Rückwärtsbewegung","Liest das Spiel wie ein Alter"],["Feiner Fuß, gute Übersicht","Unermüdlicher Läufer","Kreativ zwischen den Linien","Gefährlich bei Standards","Beidfüßig und pressingstark"],["Eiskalt vor dem Tor","Frech im Eins-gegen-eins","Kopfballstark mit gutem Abschluss","Starker Dribbler auf dem Flügel","Arbeitet viel gegen den Ball"]];
+function ytdGen(S){const c=S.club,rep=repOf(S,c),k=rep>=80?6:5,L=[];
+ const fns=new Set();for(let i=0;i<k;i++){let o,t=0;do{o=ytProto(S,c,i===0,false);t++}while(fns.has(o.n.split(" ")[0])&&t<8);fns.add(o.n.split(" ")[0]);o.a=Math.max(15,o.a-1);L.push(o)}
+ if(R()<(rep>=82?.14:.1)){const o=L[L.length-1];o.a=15+(R()<.5?1:0);o.r=clamp(Math.round(rep-12+gauss()*2),55,74);o.pt=91+Math.floor(R()*6);o.wk=1;o.mva=1.15}
+ for(const o of L){const s=stars(o.pt),u=R();let lo,hi;if(o.wk){lo=4.5;hi=5}else if(u<.25){lo=hi=s}else if(u<.75){if(R()<.5){lo=s-.5;hi=s}else{lo=s;hi=s+.5}}else{lo=s-.5;hi=s+1}
+  o.est=[clamp(lo,.5,5),clamp(hi,.5,5)];const z=R();if(!o.wk&&z<.08)o.pt=Math.min(96,o.pt+5+Math.floor(R()*4));else if(!o.wk&&z<.16)o.pt=Math.max(o.r+3,o.pt-5-Math.floor(R()*3));
+  o.ps=pers(o.n);o.dp=dpFor(o.p);o.tx=pick(YTF[o.p]);if(o.wk)o.w=Math.round((200+R()*150)/10)*10;o.sel=0}
+ L.sort((a,b)=>b.est[1]+b.est[0]-a.est[1]-a.est[0]||b.r-a.r);
+ S.ytd={s:S.season,c,k:L,slots:3,done:0};
+ news(S,"🌱","Jugendtag",`Dein Jugendtrainer stellt dir ${k} Talente aus der eigenen Jugend vor. Bis zu 3 bekommen einen Profivertrag – entscheide bis zum Saisonende.`,{pr:2,act:[["🌱 Talente ansehen","ytd",1]]});
+ const w=L.find(o=>o.wk);if(w)news(S,"📰","Wunderkind in der Jugend",`${pick(["Sportblick","Kicker-Kurier","Rasenfunk"])}: „In der Jugend von ${CL[c][0]} wächst ein Juwel heran – ${w.n} (${w.a}) wird schon von halb Europa beobachtet.“`)}
+function ytdSel(S,i){const Y=S.ytd;if(!Y||Y.done||Y.c!==S.club)return{ok:false,tx:"Der Jugendtag ist schon entschieden."};const o=Y.k[+i];if(!o)return{ok:false};
+ if(!o.sel&&Y.k.filter(x=>x.sel).length>=Y.slots)return{ok:false,tx:`Höchstens ${Y.slots} Profiverträge – wähl erst einen anderen ab.`};o.sel=o.sel?0:1;return{ok:true}}
+function ytdOk(S,auto){const Y=S.ytd;if(!Y||Y.done)return{ok:false,tx:"Schon entschieden."};
+ if(auto)Y.k.forEach((o,i)=>o.sel=i<2?1:0);Y.done=auto?2:1;const pk=Y.k.filter(o=>o.sel),c=Y.c;
+ const w=Y.k.find(o=>o.wk);
+ if(w&&!w.sel){const cs=[];for(let x=0;x<CL.length;x++)if(x!==c&&CL[x][2]>=0&&CL[x][2]<=4)cs.push([x,repOf(S,x)]);cs.sort((a,b)=>b[1]-a[1]);const rv=cs[Math.floor(R()*Math.min(6,cs.length))][0];
+  mkPlayer(S,{n:w.n,c:rv,p:w.p,dp:w.dp,a:w.a+1,r:w.r,pt:w.pt,mva:w.mva,w:w.w,ce:S.season+4,yt:1,mo:72});w.to=rv;
+  news(S,"😬","Wunderkind weg",`${w.n} hat keinen Profivertrag bekommen und unterschreibt bei ${CL[rv][0]}. Dort sind sie begeistert.`)}
+ if(w&&w.sel&&c===S.club){fanAdd(S,3,"Wunderkind bleibt");S.board.conf=clamp(S.board.conf+3,0,100);achU(S,"wk")}
+ if(!auto)news(S,"🌱","Jugendtag entschieden",pk.length?`Profiverträge für ${pk.map(o=>o.n).join(", ")} – sie stoßen zur neuen Saison zum Kader.`:"Diesmal bekommt niemand aus der Jugend einen Profivertrag.");
+ return{ok:true,tx:pk.length?`${pk.length} Profivertr${pk.length>1?"äge":"ag"} vergeben – Start zur neuen Saison.`:"Niemand übernommen."}}
+function ytdJoin(S,yN){const Y=S.ytd;let auto=false;if(!Y.done){ytdOk(S,true);auto=true}S.ytd=null;
+ const out=[];for(const o of Y.k.filter(o=>o.sel)){const p=mkPlayer(S,{n:o.n,c:Y.c,p:o.p,dp:o.dp,a:o.a+1,r:o.r,pt:o.pt,mva:o.mva,w:o.w,ce:S.season+(o.wk?3:2)+Math.floor(R()*2),yt:1,mo:o.wk?80:74});
+  const s=stars(p.pt),ex=s>o.est[1]?" – mehr Potenzial als gedacht! 🎉":s<o.est[0]?" – etwas weniger Potenzial als erhofft":"";out.push(p);yN.push(`${p.n} (${POS[p.p]}, ${p.a} J., ${ovr(p)} ⭐${String(s).replace(".",",")}${ex})`)}
+ return{out,auto}}
+function mkYouth(S,c,boost,free){return mkPlayer(S,ytProto(S,c,boost,free))}
+function ytProto(S,c,boost,free){
  const lg=c>=0?CL[c][2]:Math.floor(R()*LGNAT.length),nat=R()<(free?.45:.78)?LGNAT[lg]:"INT",ns=nameSet(S);let n,k=0;
  do{n=pick(NP[nat][0])+" "+pick(NP[nat][1]);k++}while(ns.has(n)&&k<50);ns.add(n);
  const a=free?17+Math.floor(R()*3):16+Math.floor(R()*3),rep=c>=0?repOf(S,c):70;
@@ -1138,8 +1177,7 @@ function mkYouth(S,c,boost,free){
  const r=clamp(Math.round(rep-17+gauss()*4-(18-a)*1.5),42,72);
  let gain=9+R()*14+(boost?4:0);const x=R();if(x>.975)gain+=8+R()*8;else if(x>.88)gain+=3+R()*4;
  const pt=clamp(Math.round(r+gain),r+3,96);
- const p=mkPlayer(S,{n,c,p:pos,a,r,pt,mva:.85+R()*.3,w:Math.round((40+R()*80)/10)*10,ce:c>=0?S.season+2+Math.floor(R()*2):0,yt:1,mo:72});
- return p;
+ return{n,c,p:pos,a,r,pt,mva:.85+R()*.3,w:Math.round((40+R()*80)/10)*10,ce:c>=0?S.season+2+Math.floor(R()*2):0,yt:1,mo:72};
 }
 function pdPlayer(S,d,i,off){const p=mkPlayer(S,{n:d[0],c:d[1],p:d[2],dp:d[9],a:d[3],r:d[4],pt:d[5],w:d[7],ce:d[8]+off,pi:i,mo:60+Math.round(R()*15)});p.mva=clamp(d[6]/mvBase(p.r,p.a,p.p,lgOf(p.c),p.pt),.4,2.5);p.w=Math.max(40,Math.round(wageBase(p.r,lgOf(p.c))*(.8+.4*hs(p.n+"w"))*(p.a<=20?.55:1)/10)*10);return p}
 /* ältere Spielstände: neue Ligen werden zum Saisonwechsel aktiviert */
@@ -2028,7 +2066,7 @@ function afterUserMatch(S,M){
  S.last={dby:M.dby?M.dby.n:null,fx:(M.fx||[]).filter(x=>S.pl[x[0]].c===S.club),h:M.h.c,a:M.a.c,hg:M.h.g,ag:M.a.g,rd:M.rd,l:M.l,motm:M.motm,k:M.d.k,lab:M.d.lab,ex:M.d.f[4]||0,ps:M.pso||null,agg:M.agg?aggOf(M):null,kw:M.kw==null?-1:M.kw,
   me:me.all.map(e=>({id:e.id,g:e.gr,go:e.g,a:e.a,mi:e.min,st:e.st,yc:e.yc,rc:e.rc,inj:e.inj,sub:e.sub,sh:e.shn,kp:e.kp,sv:e.sv,bl:e.bl,xg:Math.round((e.xg||0)*100)/100})),ev:M.ev.filter(x=>["goal","pmiss","yr","rc","inj","nogoal"].includes(x.t)||(x.t==="save"&&x.big)||(x.t==="miss"&&(x.big||x.wood))).map(x=>({t:x.t,s:x.s,mi:x.mi,mx:x.mx,id:x.id,as:x.as,k:x.k,ck:x.ck,big:x.big,wood:x.wood,gk:x.gk,sc:x.sc})),
   st:{sh:[M.h.sh,M.a.sh],sot:[M.h.sot,M.a.sot],pos:Math.round(M.pos[0]/Math.max(1,M.pos[0]+M.pos[1])*100)},gate:M.gate,occ:M.occ,att:M.att,w:S.week,s:S.season};
- repStats(S,M);fanMatch(S,M,me,op,w,d,rd);chrMatch(S,M,me,op);if(S.jobo){S.jobo=null;news(S,"📨","Jobangebote verfallen","Die Saison läuft – die Angebote der anderen Vereine sind vom Tisch.")}S.ls=me.g<op.g?(S.ls||0)+1:0;
+ repStats(S,M);fanMatch(S,M,me,op,w,d,rd);chrMatch(S,M,me,op);achMatch(S,M,me,op);if(S.jobo){S.jobo=null;news(S,"📨","Jobangebote verfallen","Die Saison läuft – die Angebote der anderen Vereine sind vom Tisch.")}S.ls=me.g<op.g?(S.ls||0)+1:0;
  /* v30: Pressekonferenz nur nach jedem 2. oder 3. Spiel – nach besonderen Spielen immer */
  {const imp=!!M.dby||(M.ko&&M.kw!=null&&M.d.k!=="L")||Math.abs(me.g-op.g)>=5||(w&&rd>9)||(!w&&!d&&rd<-9);S.pcc=(S.pcc||0)+1;if(imp||S.pcc>=(S.pcg||2)){S.pcc=0;S.pcg=hs(`${S.season}|${S.week}|${S.day||0}|pc`)<.5?2:3}else S.last.pc=3}
  (S.mm=S.mm||[]).push({k:M.d.k,h:M.h.c,a:M.a.c,hg:M.h.g,ag:M.a.g,xg:[Math.round(M.h.xg*100)/100,Math.round(M.a.xg*100)/100],dby:M.dby?1:0,w:S.week,d:S.day||0,att:M.att||0,ex:M.d.f[4]||0,ps:M.pso||null,kw:M.kw==null?-1:M.kw,me:me.all.map(e=>[e.id,e.gr,e.g,e.a,e.min])});
@@ -2055,6 +2093,69 @@ function chrSeason(S){const G=Object.values(S.sgs||{}),o={};
  const ta=G.slice().sort((a,b)=>b.a-a.a||b.g-a.g)[0];if(ta&&ta.a>0)o.ta=[ta.n,ta.a];
  const bp=G.filter(x=>x.gn>=10).sort((a,b)=>a.gs/a.gn-b.gs/b.gn)[0];if(bp)o.bp=[bp.n,Math.round(bp.gs/bp.gn*100)/100];
  if(S.ssr)o.wdl=S.ssr.slice();S.sgs={};S.ssr=[0,0,0,0,0];return o}
+/* ---------- v41: Erfolge ---------- */
+const achC=S=>S.achc||(S.achc={});
+function achT(S){let n=0,w=0;for(const k in S.cst||{}){n+=S.cst[k].n;w+=S.cst[k].w}return{n,w}}
+function achTr(S){const T=S.trophies||[],by={};for(const t of T){const k=t.s+"|"+t.c;(by[k]=by[k]||new Set()).add(t.k)}return{T,by:Object.values(by)}}
+const ACH=[
+ {id:"win1",ic:"🎉",n:"Der Anfang",d:"Gewinne dein erstes Pflichtspiel.",c:"Spiele",m:1,v:S=>achT(S).w},
+ {id:"g100",ic:"💯",n:"Hundert",d:"Bestreite 100 Pflichtspiele als Trainer.",c:"Spiele",m:100,v:S=>achT(S).n},
+ {id:"w100",ic:"🏅",n:"Siegertyp",d:"Gewinne 100 Pflichtspiele.",c:"Spiele",m:100,v:S=>achT(S).w},
+ {id:"str10",ic:"🔥",n:"Lauf",d:"Gewinne 10 Spiele in Folge.",c:"Spiele",m:10,v:S=>S.rec&&S.rec.mw?S.rec.mw.n:0},
+ {id:"unb20",ic:"🛡️",n:"Bollwerk",d:"Bleib 20 Spiele in Folge ungeschlagen.",c:"Spiele",m:20,v:S=>S.rec&&S.rec.mu?S.rec.mu.n:0},
+ {id:"cs5",ic:"🧤",n:"Mauer",d:"Spiel 5-mal in Folge zu null.",c:"Spiele",m:5,v:S=>achC(S).csm||0},
+ {id:"g6",ic:"🎯",n:"Schützenfest",d:"Schieß in einem Spiel 6 Tore.",c:"Spiele",m:6,v:S=>achC(S).mg||0},
+ {id:"back",ic:"🔄",n:"Comeback",d:"Gewinne ein Spiel nach 0:2-Rückstand.",c:"Spiele"},
+ {id:"pso",ic:"🎲",n:"Nervenstark",d:"Gewinne ein Elfmeterschießen.",c:"Spiele"},
+ {id:"dby5",ic:"⚔️",n:"Derbykönig",d:"Gewinne 5 Derbys.",c:"Spiele",m:5,v:S=>achC(S).dw||0},
+ {id:"giant",ic:"🦁",n:"Riesentöter",d:"Besiege einen klar stärkeren Gegner.",c:"Spiele"},
+ {id:"goal",ic:"✅",n:"Wort gehalten",d:"Erreiche das Saisonziel des Vorstands.",c:"Saison"},
+ {id:"goal3",ic:"📈",n:"Übererfüllt",d:"Übertriff das Saisonziel um mindestens 3 Plätze.",c:"Saison"},
+ {id:"unbs",ic:"🛡️",n:"Unbesiegbar",d:"Bleib eine komplette Ligasaison ungeschlagen.",c:"Saison"},
+ {id:"pts80",ic:"💪",n:"Punktesammler",d:"Hol 80 Punkte in einer Ligasaison.",c:"Saison",m:80,v:S=>achC(S).mp||0},
+ {id:"gf80",ic:"⚽",n:"Torfabrik",d:"Erziel 80 Ligatore in einer Saison.",c:"Saison",m:80,v:S=>achC(S).mf||0},
+ {id:"ga25",ic:"🧱",n:"Abwehrbollwerk",d:"Kassiere weniger als 25 Gegentore in einer Ligasaison.",c:"Saison"},
+ {id:"up",ic:"🚀",n:"Aufstieg",d:"Steig mit deinem Verein auf.",c:"Saison"},
+ {id:"tL",ic:"🥇",n:"Meister",d:"Gewinne eine Meisterschaft.",c:"Titel",m:1,v:S=>achTr(S).T.filter(t=>t.k==="L").length},
+ {id:"tP",ic:"🏆",n:"Pokalsieger",d:"Gewinne einen nationalen Pokal.",c:"Titel",m:1,v:S=>achTr(S).T.filter(t=>t.k==="P").length},
+ {id:"tE",ic:"🔶",n:"Europa-Held",d:"Gewinne die Europa League.",c:"Titel",m:1,v:S=>achTr(S).T.filter(t=>t.k==="E").length},
+ {id:"tC",ic:"⭐",n:"Königsklasse",d:"Gewinne die Champions League.",c:"Titel",m:1,v:S=>achTr(S).T.filter(t=>t.k==="C").length},
+ {id:"dbl",ic:"👑",n:"Double",d:"Gewinne Meisterschaft und Pokal in einer Saison.",c:"Titel",m:1,v:S=>achTr(S).by.filter(x=>x.has("L")&&x.has("P")).length},
+ {id:"tri",ic:"💎",n:"Triple",d:"Gewinne Meisterschaft, Pokal und Champions League in einer Saison.",c:"Titel",m:1,v:S=>achTr(S).by.filter(x=>x.has("L")&&x.has("P")&&x.has("C")).length},
+ {id:"def",ic:"🔁",n:"Titelverteidiger",d:"Werde zweimal in Folge Meister.",c:"Titel",m:1,v:S=>{const L=(S.trophies||[]).filter(t=>t.k==="L");return L.some(a=>L.some(b=>b.s===a.s+1&&b.c===a.c))?1:0}},
+ {id:"t10",ic:"🗄️",n:"Trophäensammler",d:"Gewinne 10 Titel.",c:"Titel",m:10,v:S=>(S.trophies||[]).length},
+ {id:"tal80",ic:"🌱",n:"Talentschmied",d:"Ein Spieler aus deiner Jugend erreicht Stärke 80.",c:"Kader & Finanzen",m:80,v:S=>{let m=0;for(const p of squad(S,S.club))if(p.yt&&p.r>m)m=p.r;return Math.max(achC(S).ty||0,Math.floor(m+.5))}},
+ {id:"wk",ic:"💎",n:"Juwel gehalten",d:"Gib einem Wunderkind beim Jugendtag einen Profivertrag.",c:"Kader & Finanzen"},
+ {id:"lnup",ic:"🎓",n:"Leihschule",d:"Ein verliehener Spieler kehrt mindestens 3 Punkte stärker zurück.",c:"Kader & Finanzen"},
+ {id:"sale50",ic:"💰",n:"Rekordverkauf",d:"Verkaufe einen Spieler für 50 Mio. € oder mehr.",c:"Kader & Finanzen",m:50000,v:S=>achC(S).ms||0,f:"m"},
+ {id:"bargain",ic:"🤑",n:"Schnäppchenjäger",d:"Verkaufe einen Spieler für das Dreifache seines Kaufpreises (ab 1 Mio. €).",c:"Kader & Finanzen"},
+ {id:"san",ic:"🏦",n:"Sanierer",d:"Bring dein Konto aus dem Minus auf über 20 Mio. €.",c:"Kader & Finanzen"},
+ {id:"pr50",ic:"📊",n:"Geldmaschine",d:"Erwirtschafte in einer Saison 50 Mio. € Überschuss.",c:"Kader & Finanzen"},
+ {id:"lg3",ic:"🧭",n:"Weltenbummler",d:"Trainiere Vereine in drei verschiedenen Ligen.",c:"Karriere",m:3,v:S=>{const L=new Set(S.hist.map(x=>CL[x.c][2]));L.add(CL[S.club][2]);return L.size}},
+ {id:"leg5",ic:"🏛️",n:"Vereinslegende",d:"Trainiere fünf Saisons denselben Verein.",c:"Karriere",m:5,v:S=>{const m={};for(const x of S.hist)m[x.c]=(m[x.c]||0)+1;return Math.max(0,...Object.values(m))}},
+ {id:"fan90",ic:"🤝",n:"Fanliebling",d:"Bring die Fanstimmung auf 90.",c:"Karriere",m:90,v:S=>Math.max(achC(S).fm||0,Math.floor(fanS(S).m))},
+ {id:"fam90",ic:"🏡",n:"Familienmensch",d:"Bring den Familienwert im Privatleben auf 90.",c:"Karriere",m:90,v:S=>Math.max(achC(S).pf||0,S.priv?Math.floor(S.priv.fam):0)}];
+const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
+function achU(S,id,silent){const u=S.ach||(S.ach={});if(u[id]||!ACHM[id])return false;u[id]=[S.season,S.week];const a=ACHM[id];if(silent)return true;(S.achq||(S.achq=[])).push(id);
+ news(S,"🏅",`Erfolg: ${a.n}`,`${a.ic} ${a.d} – freigeschaltet! (${Object.keys(u).length}/${ACH.length})`,{pr:1});return true}
+function achEval(S){if(S.club==null)return;const C=achC(S),sil=!S.ach;if(sil)S.ach={};
+ for(const a of ACH){if(!a.v||S.ach[a.id])continue;const v=a.v(S);if(v>=a.m)achU(S,a.id,sil)}
+ if(S.cr[S.club].bal<0)C.neg=1;else if(C.neg&&S.cr[S.club].bal>=20000)achU(S,"san");
+ C.fm=Math.max(C.fm||0,Math.floor(fanS(S).m));if(S.priv)C.pf=Math.max(C.pf||0,Math.floor(S.priv.fam))}
+function achMatch(S,M,me,op){const C=achC(S),w=me.g>op.g,ms=M.h===me?0:1;
+ if(op.g===0){C.cs=(C.cs||0)+1;C.csm=Math.max(C.csm||0,C.cs)}else C.cs=0;
+ C.mg=Math.max(C.mg||0,me.g);if(M.dby&&w)C.dw=(C.dw||0)+1;
+ if(w){let a=0,b=0,lo=0;for(const e of M.ev)if(e.t==="goal"){if(e.s===ms)a++;else b++;lo=Math.min(lo,a-b)}if(lo<=-2)achU(S,"back");if(repOf(S,op.c)-repOf(S,me.c)>=8)achU(S,"giant")}
+ if(M.pso){const my=M.pso[ms],ot=M.pso[1-ms];if(my>ot)achU(S,"pso")}
+ achEval(S)}
+function achSeason(S,my){const C=achC(S),t=S.tb[S.club];
+ C.mp=Math.max(C.mp||0,t.pk);C.mf=Math.max(C.mf||0,t.tf);
+ if(my.ok)achU(S,"goal");if(my.goal-my.pos>=3)achU(S,"goal3");if(t.sp>=20&&t.n===0)achU(S,"unbs");if(t.sp>=20&&t.tg<25)achU(S,"ga25");if(my.up)achU(S,"up");
+ if(S.fin){const pr=FIN_IN.reduce((s,k)=>s+(S.fin[k]||0),0)-FIN_OUT.reduce((s,k)=>s+(S.fin[k]||0),0);if(pr>=50000)achU(S,"pr50")}
+ achEval(S)}
+function achTx(S,p,from,to,fee){if(S.club==null)return;const C=achC(S);
+ if(to===S.club&&from!==to)p.bp=fee||0;
+ if(from===S.club&&to!==from&&fee>0){C.ms=Math.max(C.ms||0,fee);if(p.bp>=1000&&fee>=p.bp*3)achU(S,"bargain");if(fee>=50000)achU(S,"sale50")}}
 function quickPlay(S,M){while(!M.done){step(S,M,true)}return finish(S,M)}
 
 
@@ -2627,7 +2728,7 @@ function endWeek(S){
  playOthers(S);cupAdvance(S,S.week);clAdvance(S,S.week);promiseWeek(S);privWeek(S);
  const l=CL[S.club][2],rd=roundOf(l,S.week);
  financeWeek(S);moraleWeek(S);devWeek(S);recoverWeek(S);
- cpuTransferWeek(S);offersWeek(S);lnWeek(S);
+ cpuTransferWeek(S);offersWeek(S);lnWeek(S);achEval(S);if(!S.fired&&S.week>=YTDW&&S.week<WEEKS-1&&!(S.ytd&&S.ytd.s===S.season))ytdGen(S);
  if(S.week===30)cpuRenewals(S);
  stadWeek(S);fanWeek(S);scoutWeek(S);boardWeek(S);
  const rep={s:S.season,w:S.week,rd,l,res:rd>=0?S.fx[l][rd].map(f=>f.slice()):[],pos0,pos1:posOf(S,S.club),bal:S.cr[S.club].bal-bal0,news:[],my:(S.wkm||[]).slice()};S.wkm=[];
@@ -2704,7 +2805,7 @@ function offerContract(S,p,w,y,renew){
  return{r:"rej",tx:`${p.n} lacht nur über das Angebot. Sein Berater deutet etwa ${fmtM(Math.ceil(need/10)*10)} pro Jahr an.${left}`};
 }
 function doTransfer(S,p,to,fee,w,ce){
- const from=p.c;if(S.club!=null&&(from===S.club||to===S.club))fanTransfer(S,p,from,to);if(S.club!=null&&to===S.club&&from!==to){const sq=squad(S,S.club),top=sq.slice().sort((a,b)=>b.r-a.r).slice(0,11);for(const q of top)if(q.p===p.p&&q.r<p.r-1)moAdd(S,q,-3*[1.1,1.35,.6,1][q.ps],`Konkurrenz durch ${p.n}`)}TXV++;
+ const from=p.c;achTx(S,p,from,to,fee);if(S.club!=null&&(from===S.club||to===S.club))fanTransfer(S,p,from,to);if(S.club!=null&&to===S.club&&from!==to){const sq=squad(S,S.club),top=sq.slice().sort((a,b)=>b.r-a.r).slice(0,11);for(const q of top)if(q.p===p.p&&q.r<p.r-1)moAdd(S,q,-3*[1.1,1.35,.6,1][q.ps],`Konkurrenz durch ${p.n}`)}TXV++;
  if(fee>0){if(from>=0)book(S,from,"tin",fee,from===S.club?`Verkauf ${p.n}`:null);if(to>=0){book(S,to,"tout",fee,to===S.club?`Ablöse ${p.n}`:null);book(S,to,"agent",fee*AGENT,to===S.club?`Beraterhonorar ${p.n} (8 %)`:null)}}
  else if(to>=0)book(S,to,"agent",w*.25,to===S.club?`Handgeld ${p.n}`:null);
  if(from===S.club){S.lu=S.lu.map(id=>id===p.id?-1:id);S.bn=S.bn.filter(id=>id!==p.id)}
@@ -2791,7 +2892,7 @@ function lnSeasonEnd(S){const back=[],gone=[];
  for(const p of lnAct(S)){const L=p.ln;
   if(L.obl){const t=L.t,f=L.f;lnBuy(S,p,L.obl);if(t===S.club)news(S,"✍️","Kaufpflicht greift",`${p.n} gehört jetzt fest zu ${CL[S.club][0]} – Ablöse ${fmtM(L.obl)} an ${CL[f][0]}.`,{pid:p.id});continue}
   if(L.opt&&L.t!==S.club){const s=lnStat(p);if(s.gn>=8&&s.avg!=null&&s.avg<=3.2&&S.cr[L.t].bal>L.opt*1.1&&R()<.7){const f=L.f,t=L.t;lnBuy(S,p,L.opt);if(f===S.club)news(S,"💰","Kaufoption gezogen",`${CL[t][0]} zieht die Kaufoption: ${p.n} wechselt fest für ${fmtM(L.opt)}.`,{pid:p.id});continue}}
-  const f=L.f,t=L.t,s=lnStat(p),row=lnRow(p);lnEnd(S,p);if(f===S.club)back.push(row);if(t===S.club)gone.push(`${p.n} → ${CL[f][0]}`)}
+  const f=L.f,t=L.t,s=lnStat(p),row=lnRow(p);lnEnd(S,p);if(f===S.club){back.push(row);if(Math.round(p.r)-Math.round(L.r0)>=3)achU(S,"lnup")}if(t===S.club)gone.push(`${p.n} → ${CL[f][0]}`)}
  if(back.length)news(S,"🔁","Leihspieler kehren zurück",`Die Leihen sind vorbei – Bilanz deiner ${back.length} Rückkehrer:`,{from:"as",lr:back,pr:1});
  if(gone.length)news(S,"🔁","Leihen beendet",`Zurück zu ihren Vereinen: ${gone.join(", ")}.`)}
 function lnCands(S){const ur=repOf(S,S.club),pre=[];for(const p of S.pl){if(p.c<0||p.c===S.club||p.ln||p.a>23||p.pt-p.r<4||p.r<ur-8||p.r>ur+3||CL[p.c][2]<0)continue;pre.push(p)}
@@ -2862,6 +2963,7 @@ function seasonEnd(S){
  if(!S.fired)fanSeason(S,out.my,[...(out.cups||[]),out.clw,out.elw].filter(x=>x===S.club).length);
  S.hist.push(Object.assign({s:S.season,c:S.club,pos,pts:S.tb[S.club].pk,goal:g,tf:S.tb[S.club].tf,tg:S.tb[S.club].tg},chrSeason(S)));
  if(pos===1)S.trophies.push({s:S.season,c:S.club,l,k:"L"});
+ achSeason(S,out.my);
  {const ql=S.clq.includes(S.club);if(ql)news(S,"⭐","Champions League",`Qualifiziert für die Champions League ${S.season+1}/${String(S.season+2).slice(2)}!`);else if(S.elq.includes(S.club))news(S,"🔶","Europa League",`Qualifiziert für die Europa League ${S.season+1}/${String(S.season+2).slice(2)}!`)}
  news(S,pos===1?"🏆":ok?"✅":"📉","Saisonende",pos===1?`MEISTER! ${CL[S.club][0]} gewinnt die ${LG[l][1]} ${S.season}/${String(S.season+1).slice(2)}!`:`Saison beendet auf Platz ${pos}. Ziel war ${goalText(S,g)} – ${ok?"erreicht! 👍":"verfehlt."}`);
  if(out.my.up)S.board.conf=clamp(S.board.conf+15,0,100);
@@ -2884,8 +2986,9 @@ TXV++;
  if(activateNew(S))out.newL=1;
  {const pr=promoRel(S);out.promo=pr;const ul=cupL(l);for(const m of pr){if(m.down.includes(S.club))news(S,"📉","Abstieg",`${CL[S.club][0]} steigt in die ${LG[m.ld][1]} ab. Der Vorstand erwartet den direkten Wiederaufstieg.`,{pr:1});if(m.up.includes(S.club))news(S,"🎉","AUFSTIEG!",`${CL[S.club][0]} steigt in die ${LG[m.lu][1]} auf! Die Stadt feiert.`,{pr:1});if(m.lu===ul)news(S,"🔁",`${LG[m.lu][1]} ⇄ ${LG[m.ld][1]}`,`Aufsteiger: ${m.up.map(c=>CL[c][0]).join(", ")} · Absteiger: ${m.down.map(c=>CL[c][0]).join(", ")}.`)}}
  // youth
- const yN=[];for(let c=0;c<CL.length;c++){if(CL[c][2]<0)continue;const k=c===S.club?3:1+(R()<.6?1:0)+(squad(S,c).length<24?1:0);for(let j=0;j<k;j++){const p=mkYouth(S,c,c===S.club&&j===0);if(c===S.club)yN.push(`${p.n} (${POS[p.p]}, ${p.a} J., ${ovr(p)} ⭐${stars(p.pt)})`)}}
- news(S,"🌱","Jugend-Talente",`Aus der eigenen Jugend rücken auf: ${yN.join(", ")}.`);
+ const yN=[];let yA=false,yH=false;if(S.ytd&&S.ytd.s===S.season&&S.ytd.c===S.club){yA=ytdJoin(S,yN).auto;yH=true}else S.ytd=null;
+ for(let c=0;c<CL.length;c++){if(CL[c][2]<0)continue;const k=c===S.club?(yH?0:3):1+(R()<.6?1:0)+(squad(S,c).length<24?1:0);for(let j=0;j<k;j++){const p=mkYouth(S,c,c===S.club&&j===0);if(c===S.club)yN.push(`${p.n} (${POS[p.p]}, ${p.a} J., ${ovr(p)} ⭐${stars(p.pt)})`)}}
+ news(S,"🌱","Jugend-Talente",yN.length?`${yA?"Dein Jugendtrainer hat für dich entschieden. ":""}Aus der eigenen Jugend rücken auf: ${yN.join(", ")}.`:"Aus der eigenen Jugend rückt diesmal niemand auf.");
  for(let j=0;j<25;j++)mkYouth(S,-1,false,true);
  {const n=squad(S,S.club).length;const add=[];for(let k=n;k<18;k++){const p=mkYouth(S,S.club,false);p.a=18+Math.floor(R()*3);add.push(p.n)}if(add.length)news(S,"🧩","Kader aufgefüllt",`Dein Kader war zu dünn – aus der zweiten Mannschaft rücken ${add.join(", ")} auf.`)}
  // fill squads
@@ -2916,7 +3019,7 @@ function takeJob(S,c){const from=S.club;(S.car=S.car||[]).push({s:S.season,from,
 function jobOffers(S){const r=repOf(S,S.club);const cs=CL.map((_,c)=>c).filter(c=>c!==S.club&&CL[c][2]>=0&&repOf(S,c)<r+1).sort((a,b)=>repOf(S,b)-repOf(S,a)).slice(0,12).sort(()=>R()-.5);return cs.slice(0,3)}
 
 /* ---------- save / load ---------- */
-const PK=["n","c","p","a","r","pt","mva","w","ce","fm","ft","mo","inj","sus","ps","yc","st","tl","yt","pi","lg","fs","r0","rv","rh","dp","lp","rt","mr","bw","no","sc","ad","ln","no0"];
+const PK=["n","c","p","a","r","pt","mva","w","ce","fm","ft","mo","inj","sus","ps","yc","st","tl","yt","pi","lg","fs","r0","rv","rh","dp","lp","rt","mr","bw","no","sc","ad","ln","no0","bp"];
 function ser(S){
  const o=Object.assign({},S);o.pl=S.pl.map(p=>PK.map(k=>{let v=p[k];if(k==="n"&&!p.yt)return 0;if(k==="r"||k==="mva"||k==="r0")return v==null?v:Math.round(v*100)/100;if(k==="st")return[v.ap,v.g,v.a,v.gs,v.gn,v.mi,v.yc,v.rc,v.cg||0,v.eg||0,v.ta||0,v.tm||0,v.tA||0];if(k==="ft"||k==="mo")return Math.round(v);return v}));
  return JSON.stringify(o);
@@ -2928,7 +3031,7 @@ function deser(t){
  applyLgm(o);regCF(o);if(o.pl.some(p=>p.c>=0&&p.no==null))numFixAll(o);if(!o.v31lp){for(const p of o.pl)if(p.lp&&p.lp.length&&p.dp!=null){const to=p.lp[p.lp.length-1];p.lp=p.lp.slice(0,-1);learnMain(p,to)}o.v31lp=1}
  return o;
 }
-return{chrKey,LOANMAX,ROLEN,lnOut,lnIn,lnRole,lnStat,lnOffers,lnOutDo,lnInDeals,lnInDo,lnOptDo,lnCanRecall,lnRecall,lnCands,tpOf,tpProj,privInit,privBuy,privSell,privAct,privSal,privMul,PRIV_ITEMS,PRIV_ACT,PRIV_CAT,PRIV_LBL,isDD,numFix,numFixAll,setNo,lpSave,lpLoad,lpRename,lpDel,moAdd,moraleWeek,cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
+return{ACH,ytdSel,ytdOk,YTDW,chrKey,LOANMAX,ROLEN,lnOut,lnIn,lnRole,lnStat,lnOffers,lnOutDo,lnInDeals,lnInDo,lnOptDo,lnCanRecall,lnRecall,lnCands,tpOf,tpProj,privInit,privBuy,privSell,privAct,privSal,privMul,PRIV_ITEMS,PRIV_ACT,PRIV_CAT,PRIV_LBL,isDD,numFix,numFixAll,setNo,lpSave,lpLoad,lpRename,lpDel,moAdd,moraleWeek,cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
  mv,ovr,stars,formVal,formB,effR,avail,slotPen,wageDemand,wageBill,mkMatch,step,finish,quickPlay,doSub,canSub,benchFor,talk,teamTalk,tkSlot,TKN,TLIM,TPOOL,talksLeft,talkPhase,TEMO,TLV,lines,liveEff,perfNow,gradeNow,endWeek,
  askFee,willing,demand,finAct,finTips,decide,resolveNews,pressConf,pressAnswer,FO,OPSN,uPrice,priceEl,canBuy,bid,acceptCounter,offerContract,listPlayer,releasePlayer,sellToCpu,haggle,bestSetup,assignXI,swapPos,fixLineup,lineupIssues,setFormation,jobOffers,takeJob,fmtM,mvRound,news,
  finProj,FCAT,FIN_IN,FIN_OUT,CLPZ,ELPZ,EU,euC,CUPPZ,ELS,actL,lgN,tierOf,cupL,UPL,DNL,lg0,relN,applyLgm,FACFEE,AGENT,TVR,MON,advanceDay,playDay,fxDay,cupAlive,clAlive,ASN,CLS,CUPW,CUPN,CUPNAME,CLGW,CLKO,GRP,weekFx,userFixtures,clGroup,tieWin,fxWin,migrate,aggOf,tied,
@@ -3042,7 +3145,7 @@ function fab(){
  const nb=nf?`<div class="nxb" data-a="nav" data-v="buero"><span class="xs mu b">NÄCHSTES</span><span class="nxl">${CIC[nf.k]} <b>${esc(CNM(nf))}</b> · ${esc(fxShort(nf))} · ${nf.home?"vs.":"bei"} <b>${esc(CL[nf.opp][1])}</b></span>${cb(nf.opp,"s")}<span class="nxd ${nf.inDays===0?"now":""}">${nf.inDays===0?"HEUTE":`${dshort(nf.w,nf.d)} · ${nf.inDays} T.`}</span></div>`:`<div class="nxb">🏁 Keine Spiele mehr in dieser Saison</div>`;
  return h;
 }
-function render(){if(!S)return;if(S.cap==null||!P(S.cap)||P(S.cap).c!==S.club)FM.capOf(S,S.club);const st=document.scrollingElement.scrollTop,ot=$("#tl");if(ot)TLX=ot.scrollLeft;$("#app").innerHTML=hdr()+`<main id="main">${({buero:rBuero,kader:rKader,trans:rTrans,liga:rLiga,verein:rVerein}[view])()}</main>`+fab()+nav();if(render.keep)document.scrollingElement.scrollTop=st;render.keep=false;const ep=$("#elfPitch");if(ep)fitSlots(ep,FM.slotXY(S.fmt),1);const hd=$(".hd");if(hd)document.documentElement.style.setProperty("--hdh",hd.offsetHeight+"px");tlFit(true);tlScroll();musUpdate();tabsVis()}
+function render(){if(!S)return;if(S.cap==null||!P(S.cap)||P(S.cap).c!==S.club)FM.capOf(S,S.club);const st=document.scrollingElement.scrollTop,ot=$("#tl");if(ot)TLX=ot.scrollLeft;$("#app").innerHTML=hdr()+`<main id="main">${({buero:rBuero,kader:rKader,trans:rTrans,liga:rLiga,verein:rVerein}[view])()}</main>`+fab()+nav();if(render.keep)document.scrollingElement.scrollTop=st;render.keep=false;const ep=$("#elfPitch");if(ep)fitSlots(ep,FM.slotXY(S.fmt),1);const hd=$(".hd");if(hd)document.documentElement.style.setProperty("--hdh",hd.offsetHeight+"px");tlFit(true);tlScroll();musUpdate();tabsVis();achPop()}
 function tabsVis(){for(const t of document.querySelectorAll("#main .tabs")){if(t.scrollWidth<=t.clientWidth+2)continue;const on=t.querySelector("button.on");if(!on)continue;const l=on.offsetLeft-t.offsetLeft,r=l+on.offsetWidth;if(r>t.scrollLeft+t.clientWidth-8)t.scrollLeft=r-t.clientWidth+16;else if(l<t.scrollLeft)t.scrollLeft=Math.max(0,l-16)}}
 function go(v){view=v;window.scrollTo(0,0);render()}
 
@@ -3156,7 +3259,7 @@ function ddCard(){if(!S.dd||!FM.isDD(S))return"";const bids=S.off.filter(o=>o.dd
  ${deals.length?`<div class="xs mu b" style="letter-spacing:.05em;margin:8px 0 2px">SCHNÄPPCHEN – VEREINE WOLLEN NOCH SCHNELL VERKAUFEN</div>${deals.map(p=>`<div class="pl" data-a="pl" data-v="${p.id}">${av(p)}<div class="nm"><b>${esc(p.n)}</b><small>${dpC(p)} ${p.a} J. · ${cb(p.c,"s")} ${esc(CL[p.c][1])} · <b class="pos">${money(p.tl)}</b> <s class="mu">${money(FM.mv(p))}</s></small></div><div class="rt">${ovrC(p.r)}</div></div>`).join("")}`:""}
  ${!bids.length&&!deals.length?`<div class="sm mu">Alle Deals sind gelaufen.</div>`:""}</div>`}
 function rBuero(){
- const ufm=FM.userFixture(S);let h=rTimeline()+rAlerts()+(S.jobo&&S.jobo.l&&S.jobo.l.length?`<button class="card jobc" data-a="jobsOpen"><span class="ji">📨</span><div class="grow"><b>${S.jobo.l.length===1?"Ein Jobangebot":`${S.jobo.l.length} Jobangebote`}</b><div class="xs mu">${S.jobo.l.map(c=>esc(CL[c][1])).join(" · ")} – gültig bis zum ersten Pflichtspiel</div></div><i>›</i></button>`:"")+ddCard()+(ufm?mdHero(ufm):"")+rTodo();const nf=FM.nextFixture(S),c=S.club;
+ const ufm=FM.userFixture(S);let h=rTimeline()+rAlerts()+(S.ytd&&S.ytd.c===S.club&&!S.ytd.done?`<button class="card jobc ytj" data-a="ytdOpen"><span class="ji">🌱</span><div class="grow"><b>Jugendtag: ${S.ytd.k.length} Talente warten</b><div class="xs mu">Bis zu 3 Profiverträge – Entscheidung bis Saisonende${S.ytd.k.some(o=>o.wk)?" · 💎 mit Wunderkind":""}</div></div><i>›</i></button>`:"")+(S.jobo&&S.jobo.l&&S.jobo.l.length?`<button class="card jobc" data-a="jobsOpen"><span class="ji">📨</span><div class="grow"><b>${S.jobo.l.length===1?"Ein Jobangebot":`${S.jobo.l.length} Jobangebote`}</b><div class="xs mu">${S.jobo.l.map(c=>esc(CL[c][1])).join(" · ")} – gültig bis zum ersten Pflichtspiel</div></div><i>›</i></button>`:"")+ddCard()+(ufm?mdHero(ufm):"")+rTodo();const nf=FM.nextFixture(S),c=S.club;
  if(nf&&!ufm){const o=nf.opp,me=c,H=nf.home?me:o,A=nf.home?o:me,t=S.tb;const pH=FM.posOf(S,H),pA=FM.posOf(S,A);
   h+=`<div class="card hl"><div class="h2">Nächstes Spiel <span class="tag ${nf.inDays<=1?"go":""}">${dshort(nf.w,nf.d)} · ${inD(nf.inDays)}</span></div><div class="sm b" style="margin:-4px 0 10px">${CIC[nf.k]} ${esc(nf.lab)}${nf.agg?` <span class="mu">(Hinspiel ${nf.agg[1]}:${nf.agg[0]})</span>`:""}${(()=>{const d=FM.derbyOf(H,A);return d?` <span class="tag dbt">🔥 ${esc(d.n)}</span>`:""})()}</div>
   <div class="mc"><div class="tm">${cb(H,"l")}<b>${esc(CL[H][0])}</b><small class="mu">${pH}. Platz</small>${foH(t[H].fo)}</div><div class="vs">${nf.home?"HEIM":"AUSWÄRTS"}<br><span class="sc">vs</span></div><div class="tm">${cb(A,"l")}<b>${esc(CL[A][0])}</b><small class="mu">${pA}. Platz</small>${foH(t[A].fo)}</div></div>
@@ -3424,6 +3527,29 @@ function tpRows(fo){const c=S.club,base=tpBase(),lo=Math.ceil(base*.5),hi=Math.f
  const ek=euK();return`<div class="tprs">${row("L","tp","Liga","⚽")}${row("P","tpP","Pokal","🏆")}${row(ek,"tpE",ek==="E"?"Europa League":"Champions League","⭐")}</div>`}
 document.addEventListener("input",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.tpk){const v=el.closest(".tpr")&&el.closest(".tpr").querySelector(".tpv");if(v)v.textContent=el.value+" €"}});
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.tpk){const r=FM.finAct(S,el.dataset.tpk,Math.round(+el.value/(+el.dataset.tpb)*10000)/10000);if(r.ok){save();render.keep=true;render()}}});
+/* ---------- v41: Jugendtag ---------- */
+let YTN=0;
+function starsR(lo,hi){let h="";for(let i=1;i<=5;i++){const c=lo>=i?"f":lo>=i-.5?(hi>=i?"hp":"h"):hi>=i?"p":hi>=i-.5?"ph":"";h+=`<i class="${c}">★</i>`}return`<span class="stars">${h}</span>`}
+function ytdHtml(){const Y=S.ytd;if(!Y||Y.c!==S.club)return`<div class="grab"></div><h3>🌱 Jugendtag</h3><div class="empty-st">Der nächste Jugendtag findet im Frühjahr statt.</div>`;
+ const n=Y.k.filter(o=>o.sel).length;
+ let h=`<div class="grab"></div><h3>🌱 Jugendtag ${season(Y.s)}</h3><div class="ytq"><span class="ji">🧑‍🏫</span><div class="grow">„${Y.done?"Danke, Trainer! Die Jungs sind heiß auf die neue Saison.":"Das sind meine besten Jungs aus der U19. Für bis zu drei hätte ich gern einen Profivertrag."}“<small>Dein Jugendtrainer</small></div></div>`;
+ if(!Y.done)h+=`<div class="xs mu" style="margin:10px 2px">Das Potenzial ist eine Schätzung: volle Sterne sind sicher, blasse möglich. Wer einen Vertrag bekommt, stößt zur neuen Saison zum Kader – die anderen gehen.</div>`;
+ h+=Y.k.map((o,i)=>`<div class="ytc ${o.sel?"on":""} ${Y.done&&!o.sel?"gone":""} ${o.wk?"wk":""}"><div class="row" style="gap:11px;align-items:flex-start"><span class="av l">${avSvg(o.n,Y.c)}</span><div class="grow"><b>${esc(o.n)}</b>${o.wk?` <span class="tag go">💎 Wunderkind</span>`:""}<div class="xs mu" style="margin-top:2px">${dpC(o)} ${o.a} J. · ${FM.PERS[o.ps]}</div><div class="ytr"><span>Stärke <b>${Math.round(o.r)}</b></span><span>Potenzial ${starsR(o.est[0],o.est[1])}</span></div><div class="xs ytx">„${esc(o.tx)}“</div></div></div><div class="row sp" style="margin-top:9px"><span class="xs mu">Gehalt ${money(o.w,1)}/Jahr</span>${Y.done?`<span class="xs b ${o.sel?"pos":"mu"}">${o.sel?"✓ Profivertrag":o.to!=null?`→ ${esc(CL[o.to][1])}`:"geht"}</span>`:`<button class="btn sm ${o.sel?"pri":""}" data-a="ytdSel" data-v="${i}">${o.sel?"✓ Ausgewählt":"✍️ Profivertrag"}</button>`}</div></div>`).join("");
+ if(!Y.done)h+=`<div class="ytf"><span><b>${n}</b>/${Y.slots} ausgewählt</span><button class="btn pri" data-a="ytdOk">${n?"Verträge vergeben":YTN?"Wirklich niemanden? Nochmal tippen":"Niemanden übernehmen"}</button></div>`;
+ return h}
+function openYtd(){YTN=0;openSheet(ytdHtml)}
+
+/* ---------- v41: Erfolge ---------- */
+let ACHP=false;
+function achPop(){if(ACHP||!S||!S.achq||!S.achq.length)return;const id=S.achq.shift(),a=FM.ACH.find(x=>x.id===id);if(!a)return achPop();ACHP=true;
+ const d=document.createElement("div");d.className="achpop";d.innerHTML=`<span class="ai">${a.ic}</span><div><small>Erfolg freigeschaltet</small><b>${esc(a.n)}</b></div>`;d.onclick=()=>{d.remove();SUB.verein="ach";go("verein")};document.body.appendChild(d);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("in")));setTimeout(()=>{d.classList.remove("in");setTimeout(()=>{d.remove();ACHP=false;achPop()},500)},2900)}
+function rAch(){const A=FM.ACH,u=S.ach||{},n=A.filter(a=>u[a.id]).length;
+ let h=`<div class="card hl"><div class="row sp"><div><div class="h2" style="margin:0">🏅 Erfolge</div><div class="xs mu" style="margin-top:4px">${n} von ${A.length} freigeschaltet</div></div><b class="achn">${Math.round(n/A.length*100)} %</b></div><div class="ach" style="background:none;padding:0;opacity:1"><div class="ap" style="height:8px;margin-top:10px"><i style="width:${n/A.length*100}%"></i></div></div></div>`;
+ for(const c of [...new Set(A.map(a=>a.c))]){const L=A.filter(a=>a.c===c);
+  h+=`<div class="card"><div class="h2">${c} <span class="tag">${L.filter(a=>u[a.id]).length}/${L.length}</span></div><div class="achg">${L.map(a=>{const ok=u[a.id],v=a.v&&!ok?a.v(S):null;
+   return`<div class="ach ${ok?"on":""}"><span class="ai">${a.ic}</span><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${ok?`<span class="ad ok">✓ ${season(ok[0])}</span>`:v!=null&&a.m>1?`<div class="ap"><i style="width:${Math.min(100,v/a.m*100)}%"></i></div><span class="ad">${a.f==="m"?`${v>0?money(Math.min(v,a.m),1):"0 €"} / ${money(a.m,1)}`:`${Math.min(Math.floor(v),a.m)}/${a.m}`}</span>`:`<span class="ad">🔒</span>`}</div>`}).join("")}</div></div>`}
+ return h}
 /* ---------- v40: Chronik ---------- */
 let CRS="ap",CRA=false;
 const trName=t=>FM.EU[t.k]?FM.EU[t.k].n:t.k==="P"?FM.CUPNAME[t.l]:"Meister "+LG[t.l][1];
@@ -3431,7 +3557,7 @@ const trIc=t=>t.k==="C"?"⭐":t.k==="E"?"🔶":t.k==="P"?"🏆":"🥇";
 const kNm=k=>k==="L"?"Liga":k==="P"?"Pokal":FM.EU[k]?FM.EU[k].sh:k;
 function rChron(){const c=S.club,T=S.cst||{},R=S.rec||{},A=S.ats||{},H=S.h2h||{},tr=S.trophies||[];
  let n=0,w=0,d=0,l=0;for(const k in T){const t=T[k];n+=t.n;w+=t.w;d+=t.d;l+=t.l}
- let h=`<div class="card hl"><div class="h2">📜 Deine Trainerkarriere</div><div class="kv four"><div><small>Saisons</small><b>${S.hist.length}</b></div><div><small>Titel</small><b>${tr.length}</b></div><div><small>Spiele</small><b>${n}</b></div><div><small>Siege</small><b>${n?Math.round(w/n*100)+" %":"–"}</b></div></div>${n?`<div class="wdlb"><i class="w" style="flex:${w||.001}"></i><i class="d" style="flex:${d||.001}"></i><i class="l" style="flex:${l||.001}"></i></div><div class="xs mu">${w} Siege · ${d} Remis · ${l} Niederlagen · alle Wettbewerbe</div>`:`<div class="xs mu" style="margin-top:8px">Ab jetzt wird jedes Spiel in der Chronik festgehalten.</div>`}</div>`;
+ let h=`<div class="card hl"><div class="h2">📜 Deine Trainerkarriere</div><div class="kv four"><div><small>Saisons</small><b>${S.hist.length}</b></div><div><small>Titel</small><b>${tr.length}</b></div><div><small>Spiele</small><b>${n}</b></div><div><small>Siege</small><b>${n?Math.round(w/n*100)+" %":"–"}</b></div></div>${n?`<div class="wdlb"><i class="w" style="flex:${w||.001}"></i><i class="d" style="flex:${d||.001}"></i><i class="l" style="flex:${l||.001}"></i></div><div class="xs mu">${w} Siege · ${d} Remis · ${l} Niederlagen · alle Wettbewerbe</div>`:`<div class="xs mu" style="margin-top:8px">Ab jetzt wird jedes Spiel in der Chronik festgehalten.</div>`}<button class="btn sm full" style="margin-top:10px" data-a="sub" data-k="verein" data-v="ach">🏅 ${FM.ACH.filter(a=>(S.ach||{})[a.id]).length}/${FM.ACH.length} Erfolge ansehen</button></div>`;
  h+=`<div class="card"><div class="h2">🏆 Titel <span class="tag">${tr.length}</span></div>${tr.length?tr.slice().reverse().map(t=>`<div class="chr"><span class="ic">${trIc(t)}</span><b class="grow">${trName(t)}</b><span class="xs mu">${season(t.s)} · ${esc(CL[t.c][1])}</span></div>`).join(""):`<div class="empty-st">Noch kein Titel – der erste ist der schönste.</div>`}</div>`;
  // Saisons
  const G=Object.values(S.sgs||{}),cts=G.slice().sort((a,b)=>b.g-a.g)[0],q=S.ssr;
@@ -3458,9 +3584,10 @@ function rChron(){const c=S.club,T=S.cst||{},R=S.rec||{},A=S.ats||{},H=S.h2h||{}
   return`<div class="chst ${k===c?"cur":""}">${cb(k,"m")}<div class="grow"><b>${esc(CL[k][0])}</b><small>${a<9999?a:S.season} – ${b?b+1:"heute"} · ${ns} Saison${ns!==1?"s":""}${best?` · bester Platz ${best}`:""}</small>${t?`<small>${t.n} Spiele · ${t.w}-${t.d}-${t.l} · ${t.gf}:${t.ga} Tore · ${Math.round(t.w/Math.max(1,t.n)*100)} % Siege</small>`:""}</div>${tt?`<span class="tag go">🏆 ${tt}</span>`:""}</div>`}).join("")}</div>`;
  return h}
 function rVerein(){
- const tabs=`<div class="tabs"><button data-a="sub" data-k="verein" data-v="fin" class="${SUB.verein==="fin"?"on":""}">💶 Finanzen</button><button data-a="sub" data-k="verein" data-v="stad" class="${SUB.verein==="stad"?"on":""}">🏟️ Stadion</button><button data-a="sub" data-k="verein" data-v="club" class="${SUB.verein==="club"?"on":""}">🛡️ Verein</button><button data-a="sub" data-k="verein" data-v="priv" class="${SUB.verein==="priv"?"on":""}">🏡 Privat</button><button data-a="sub" data-k="verein" data-v="chr" class="${SUB.verein==="chr"?"on":""}">📜 Chronik</button></div>`;
+ const tabs=`<div class="tabs"><button data-a="sub" data-k="verein" data-v="fin" class="${SUB.verein==="fin"?"on":""}">💶 Finanzen</button><button data-a="sub" data-k="verein" data-v="stad" class="${SUB.verein==="stad"?"on":""}">🏟️ Stadion</button><button data-a="sub" data-k="verein" data-v="club" class="${SUB.verein==="club"?"on":""}">🛡️ Verein</button><button data-a="sub" data-k="verein" data-v="priv" class="${SUB.verein==="priv"?"on":""}">🏡 Privat</button><button data-a="sub" data-k="verein" data-v="chr" class="${SUB.verein==="chr"?"on":""}">📜 Chronik</button><button data-a="sub" data-k="verein" data-v="ach" class="${SUB.verein==="ach"?"on":""}">🏅 Erfolge</button></div>`;
  if(SUB.verein==="priv")return tabs+rPriv();
  if(SUB.verein==="chr")return tabs+rChron();
+ if(SUB.verein==="ach")return tabs+rAch();
  if(SUB.verein==="fin")return tabs+rFin();
  if(SUB.verein==="stad")return tabs+rStadion();
  const c=S.club,cr=S.cr[c],f=S.fin,W=FM.wageBill(S,c);let h=tabs+`<div class="card hl"><div class="row">${cb(c,"xl")}<div class="grow"><h3 style="margin:0 0 4px;font-size:20px">${esc(CL[c][0])}</h3><div class="mu sm">${FLAG[CL[c][2]]} ${LG[CL[c][2]][1]} · Stadion ${numP(FM.stCap(S,c))} Plätze</div><div class="sm" style="margin-top:4px">Trainer & Manager: <b>${esc(S.mgr)}</b></div></div></div></div>`;
@@ -3803,6 +3930,9 @@ const ACT={
  lnRecall:v=>{const r=FM.lnRecall(S,+v);toast(r.tx);NG=null;save();render.keep=true;render();reSheet()},
  toLeih:()=>{SUB.trans="leih";go("trans")},
  toChr:()=>{SUB.verein="chr";render()},
+ ytdOpen:()=>openYtd(),
+ ytdSel:v=>{const r=FM.ytdSel(S,v);if(!r.ok&&r.tx)toast(r.tx);YTN=0;save();reSheet()},
+ ytdOk:()=>{const Y=S.ytd;if(!Y)return;if(!Y.k.some(o=>o.sel)&&!YTN){YTN=1;reSheet();return}const r=FM.ytdOk(S);toast(r.tx);YTN=0;save();render.keep=true;render();reSheet()},
  chS:v=>{CRS=v;render.keep=true;render()},
  chA:()=>{CRA=!CRA;render.keep=true;render()},
  tlOn:v=>{const p=P(+v);NG={id:p.id,step:"tl",price:FM.mvRound(FM.mv(p))};reSheet()},
@@ -3853,7 +3983,7 @@ function showNews(ns,sim){const uf=FM.userFixture(S),list=ns.filter(n=>n.pr>=1||
  openSheet(()=>`<div class="grab"></div><h3>${imp?"❗ Wichtig für dich":"📬 Neuigkeiten"}</h3><div class="sm mu" style="margin:-6px 0 10px">${WDL[S.day]}, ${FM.dateOf(S).toLocaleDateString("de-DE",{day:"numeric",month:"long"})}${rest>0?` · ${rest} weitere Meldung${rest>1?"en":""} im Posteingang`:""}</div>${uf?`<div class="banner open">${CIC[uf.k]} Heute: ${esc(CNM(uf))} · ${esc(fxShort(uf))} ${uf.home?"gegen":"bei"} ${esc(CL[uf.opp][0])}</div>`:""}<div class="card" style="padding:4px 12px">${list.map(nwItem).join("")}</div><div class="row" style="gap:8px">${uf?`<button class="btn pri grow" data-a="newsDone" data-v="lu">👥 Zur Aufstellung</button>`:`<button class="btn grow" data-a="newsDone">Schließen</button>`}${uf?`<button class="btn gold grow" data-a="newsDone" data-v="go">${CIC[uf.k]} Zum Spiel</button>`:`<button class="btn pri grow" data-a="newsDone" data-v="sim">Weiter ▶</button>`}</div>`);
  list.forEach(n=>n.rd=1);save()}
 ACT.newsDone=v=>{closeSheet();if(v==="lu"){SUB.kader="elf";go("kader");return}render();if(v==="sim")simStart();else if(v==="go")proceed()};
-ACT.mact=(v,el)=>{const nw=el.closest(".nw");if(nw)markRead(nw.dataset.v);const k=el.dataset.k;closeSheet();if(k==="pl")openPlayer(+v);else if(k==="club")scoutClub(+v);else if(k==="trans"){TF.pos=+v;TF.n=40;TF.sort="r";SUB.trans="suche";go("trans")}else if(k==="nav")go(v);else if(k==="stad"){SUB.verein="stad";go("verein")}else if(k==="watch"){const id=+v,p=P(id);if(p&&!S.watch.includes(id))S.watch.push(id);toast(`⭐ ${p?p.n:"Spieler"} steht auf deiner Beobachtungsliste.`);render.keep=true;render()}save()};
+ACT.mact=(v,el)=>{const nw=el.closest(".nw");if(nw)markRead(nw.dataset.v);const k=el.dataset.k;closeSheet();if(k==="ytd")openYtd();else if(k==="pl")openPlayer(+v);else if(k==="club")scoutClub(+v);else if(k==="trans"){TF.pos=+v;TF.n=40;TF.sort="r";SUB.trans="suche";go("trans")}else if(k==="nav")go(v);else if(k==="stad"){SUB.verein="stad";go("verein")}else if(k==="watch"){const id=+v,p=P(id);if(p&&!S.watch.includes(id))S.watch.push(id);toast(`⭐ ${p?p.n:"Spieler"} steht auf deiner Beobachtungsliste.`);render.keep=true;render()}save()};
 ACT.nwRead=v=>{if(markRead(v)){save();render.keep=true;if(!$("#sheetWrap").hidden)reSheet();else render()}};
 ACT.readAll=()=>{S.news.forEach(n=>{if(!hasDec(n)||n.done)n.rd=1});save();render.keep=true;render();if(sheetFn===inboxHtml)reSheet()};
 ACT.inf=v=>{INF=v;if(sheetFn===inboxHtml)reSheet();else{render.keep=true;render()}};
