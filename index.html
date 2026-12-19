@@ -912,6 +912,19 @@ body.dragging [data-dp="rs:"]{outline:2px dashed #ffffff30;outline-offset:2px}
 .pvx{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#7dffcb1f;color:#9dffd8}
 .pvx.neg{background:#fb4d6d1f;color:#ff9aac}
 .tabs button{white-space:nowrap;letter-spacing:-.01em}
+/* v38 */
+.htgo{margin-top:12px}
+.htgo.stk{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:6;margin:12px -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--s1) 32%)}
+.tprs{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.tpr{padding:8px 10px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12}
+.tpl{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tpr .stp{margin:0}
+details.fold{margin:0 0 12px;border-radius:14px;background:var(--s2,#18223d);border:1px solid #2a3a5e;overflow:hidden}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:800;font-size:14px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary i{font-style:normal;opacity:.6;transition:transform .2s}
+details.fold[open]>summary i{transform:rotate(180deg)}
+details.fold>.card,details.fold>div{margin:0 8px 8px}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -1160,7 +1173,9 @@ function sponM(fp){return(fp.sp+fp.ks+fp.pa)/12}
 function fo0(){return{tp:1,ops:0,mk:-99,spn:-1,spx:1,spb:0}}
 function FO(S){if(!S.fo)S.fo=fo0();return S.fo}
 const OPSF=[.9,1,1.12],OPSR=[.9,1,1.1],OPSI=[1.6,1,.65],OPSN=["Sparkurs","Normal","Investieren"];
-function uPrice(S,c){const fp=S.cr[c].fp;return(fp?fp.price:30)*(c===S.club?FO(S).tp:1)}
+/* v38: Ticketpreise je Wettbewerb (Liga / Pokal / Europa) */
+function tpOf(S,k){const fo=FO(S);return k==="P"?(fo.tpP!=null?fo.tpP:1):k&&k!=="L"?(fo.tpE!=null?fo.tpE:1):fo.tp}
+function uPrice(S,c,k){const fp=S.cr[c].fp;return(fp?fp.price:30)*(c===S.club?tpOf(S,k):1)}
 const priceEl=tp=>tp>1?-(tp-1)*.6:(1-tp)*.5;
 /* ---------- v25: Stadion & Fans ---------- */
 const VIPS=[0,.08,.15,.21],SHOPS=[0,.15,.27,.37],STW=.9;
@@ -1174,8 +1189,8 @@ const moodF=m=>.9+.2*m/100;
 function fanHome(S,c){return c===S.club&&S.fan&&S.fan.c===c?1+.035*(S.fan.m-50)/50:1}
 function fanMerch(S){const f=fanS(S);return(.78+.4*f.m/100)*(1+SHOPS[stLv(S,S.club,"shop")])}
 function fanDemand(S){const f=fanS(S);return CL[S.club][5]*f.d*moodF(f.m)}
-function occAt(S,base,tp){return clamp((base+.04+priceEl(tp))*fanDemand(S)/stCapEff(S,S.club),.3,1)}
-function uOcc(S,base){return occAt(S,base,FO(S).tp)}
+function occAt(S,base,tp,k){return clamp((base+.04+priceEl(tp)*(k==="P"?.8:k&&k!=="L"?.55:1))*fanDemand(S)/stCapEff(S,S.club),.3,1)}
+function uOcc(S,base,k){return occAt(S,base,tpOf(S,k),k)}
 function fanAdd(S,d,tx){const f=fanS(S);d=Math.round(d*10)/10;if(!d)return;f.m=Math.round(clamp(f.m+d,0,100)*10)/10;f.r.unshift([S.season,S.week,d,tx]);if(f.r.length>14)f.r.length=14}
 function stUpkeep(S){const c=S.club,fp=S.cr[c].fp;if(!fp)return 0;const cap=stCap(S,c);return Math.max(0,cap-CL[c][5])*3+.15*VIPS[stLv(S,c,"vip")]*cap*.92*fp.price*stHG(S)/12+.15*SHOPS[stLv(S,c,"shop")]*fp.merchW*WEEKS/12}
 function stadOpts(S){const c=S.club,cr=S.cr[c],fp=cr&&cr.fp,l=CL[c][2];if(!fp||l<0)return null;
@@ -1244,7 +1259,7 @@ const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","Sept
 function monthCheck(S){const d=dateOf(S);if(d.getDate()===1){monthReport(S,MON[(d.getMonth()+11)%12]);monthPay(S,MON[d.getMonth()]);rhSnap(S)}}
 function seasonTickets(S){for(let c=0;c<CL.length;c++){const fp=S.cr[c].fp;if(!fp)continue;const n=teamsOf(CL[c][2]).length,cap=c===S.club?stCapEff(S,c)*occAt(S,1,FO(S).tp):CL[c][5],k=Math.round(cap*1000*fp.sts),a=cap*fp.sts*uPrice(S,c)*(n-1)*.8;book(S,c,"st",a,c===S.club?`Dauerkarten-Verkauf (${k.toLocaleString("de-DE")} Stück)`:null)}}
 function finAct(S,k,v){const fo=FO(S),c=S.club,fp=S.cr[c].fp;
- if(k==="tp"){fo.tp=clamp(Math.round(v*100)/100,.8,1.4);return{ok:true,tx:`Ticketpreise jetzt ${Math.round(fo.tp*100)} % (${Math.round(uPrice(S,c))} € im Schnitt).`}}
+ if(k==="tp"||k==="tpP"||k==="tpE"){fo[k]=clamp(Math.round(v*100)/100,.5,2.5);const kk=k==="tp"?"L":k==="tpP"?"P":"C";return{ok:true,tx:`${k==="tp"?"Liga":k==="tpP"?"Pokal":"Europapokal"}: Ticketpreise jetzt ${Math.round(fo[k]*100)} % (${Math.round(uPrice(S,c,kk))} € im Schnitt).`}}
  if(k==="ops"){fo.ops=clamp(+v,-1,1);return{ok:true,tx:`Betrieb: ${OPSN[fo.ops+1]}.`}}
  if(k==="merch"){if(S.week<fo.mk+16)return{ok:false,tx:"Die letzte Kampagne läuft noch nach – frühestens in ein paar Wochen wieder."};const cost=Math.round(fp.merchW*1.5);book(S,c,"ops",cost,"Merchandising-Kampagne");fo.mk=S.week;return{ok:true,tx:`Kampagne gestartet (−${fmtM(cost)}): 8 Wochen lang +35 % Fanartikel-Umsatz.`}}
  if(k==="spon"){if(fo.spn===S.season)return{ok:false,tx:"Mit dem Sponsor wurde diese Saison schon verhandelt."};fo.spn=S.season;if(v==="fix"){fo.spx=1.06;return{ok:true,tx:"Neuer Deal: +6 % Sponsoring ab sofort bis Saisonende."}}fo.spb=1;return{ok:true,tx:`Erfolgsbonus vereinbart: ${fmtM(fp.sp*.2)} extra, wenn das Saisonziel erreicht wird.`}}
@@ -1252,7 +1267,7 @@ function finAct(S,k,v){const fo=FO(S),c=S.club,fp=S.cr[c].fp;
  return{ok:false,tx:"?"}}
 function finTips(S){const c=S.club,cr=S.cr[c],fp=cr.fp,fo=FO(S),pj=finProj(S),W=pj.W,sq=squad(S,c),out=[],lu=new Set(S.lu),bn=new Set(S.bn),sp=Math.max(1,S.tb[c].sp),fz=S.fz||{};
  const hg=pj.homeL+(pj.homeC||0)*.6,gateAt=tp=>{const o=occAt(S,pj.ob,tp);return stCapEff(S,c)*o*fp.price*tp*((1-fp.sts)+fp.sts*.25)};
- if(fo.tp<1.4&&occAt(S,pj.ob,fo.tp)>=.97){const g=(gateAt(fo.tp+.1)-gateAt(fo.tp))*hg;if(g>0)out.push({ic:"🎟️",t:"Ticketpreise erhöhen",tx:`Das Stadion ist praktisch immer ausverkauft. +10 % auf die Preise kosten kaum Zuschauer.`,g,acts:[["Preise +10 %","tp",Math.round((fo.tp+.1)*100)/100]]})}
+ if(fo.tp<2.5&&occAt(S,pj.ob,fo.tp)>=.97){const g=(gateAt(fo.tp+.1)-gateAt(fo.tp))*hg;if(g>0)out.push({ic:"🎟️",t:"Ticketpreise erhöhen",tx:`Das Stadion ist praktisch immer ausverkauft. +10 % auf die Preise kosten kaum Zuschauer.`,g,acts:[["Preise +10 %","tp",Math.round((fo.tp+.1)*100)/100]]})}
  const occNow=occAt(S,pj.ob,fo.tp);if(fz.occ&&occNow<fz.occ-.01&&fo.tp>.8){const g=(gateAt(fo.tp-.1)-gateAt(fo.tp))*hg;out.push({ic:"🏟️",t:"Auslastungsziel in Gefahr",tx:`Erwartete Auslastung ${Math.round(occNow*100)} % – das Ziel sind ${Math.round(fz.occ*100)} %. Günstigere Tickets füllen das Stadion${g<0?", kosten aber etwas Umsatz":""}.`,g,acts:[["Preise −10 %","tp",Math.round((fo.tp-.1)*100)/100]]})}
  const idle=sq.filter(p=>!lu.has(p.id)&&!p.tl&&p.w>=W*.025&&p.st.ap<sp*.4&&p.st.ap<sp*.4&&!(p.a<=21&&p.pt>=78)).sort((a,b)=>b.w-a.w).slice(0,3);
  for(const p of idle)out.push({ic:"💸",t:`${p.n}: viel Gehalt, wenig Einsatz`,tx:`${fmtM(p.w)} pro Jahr, aber erst ${p.st.ap} Einsätze. Ein Verkauf spart das Gehalt und bringt Ablöse (Marktwert ${fmtM(mv(p))}).`,g:p.w,acts:[["Auf Transferliste","tl",p.id],["Ansehen","pl",p.id]],pid:p.id});
@@ -1962,7 +1977,7 @@ function finish(S,M){
   }
  }
  // gate income for home club
- const tb=S.tb[H.c],fpH=S.cr[H.c].fp,hype=d.k!=="L"?1:tb.sp?clamp(tb.pk/tb.sp/2.3,0,1):.6,ob=clamp(.8+.2*hype+(R()-.5)*.04,.6,1),occ=M.neu?0:H.c===S.club?uOcc(S,ob):ob,att=stCapEff(S,H.c)*occ,pr=uPrice(S,H.c);let gate=0;
+ const tb=S.tb[H.c],fpH=S.cr[H.c].fp,hype=d.k!=="L"?1:tb.sp?clamp(tb.pk/tb.sp/2.3,0,1):.6,ob=clamp(.8+.2*hype+(R()-.5)*.04,.6,1),occ=M.neu?0:H.c===S.club?uOcc(S,ob,d.k):ob,att=stCapEff(S,H.c)*occ,pr=uPrice(S,H.c,d.k);let gate=0;if(H.c===S.club&&!M.neu&&d.k!=="L"){const t=tpOf(S,d.k);if(t>1.4)fanAdd(S,-Math.round((t-1.4)*25)/10,"Teure Tickets");else if(t<.9)fanAdd(S,.5,"Günstige Tickets")}
  if(!M.neu){const gross=att*pr*(d.k==="C"?1.6:d.k==="E"?1.15:d.k==="P"?.8:1);
   if(d.k==="L"){gate=att*pr*((1-fpH.sts)+fpH.sts*.25);book(S,H.c,"gate",gate,H.c===S.club?`Zuschauer vs. ${CL[A.c][1]} (${Math.round(att*1000).toLocaleString("de-DE")})`:null)}
   else if(d.k==="P"){gate=gross*.55;book(S,H.c,"gate",gate,H.c===S.club?`Zuschauer Pokal vs. ${CL[A.c][1]} (55 %)`:null);book(S,A.c,"gate",gross*.45,A.c===S.club?`Zuschauer-Anteil Pokal bei ${CL[H.c][1]} (45 %)`:null)}
@@ -2774,7 +2789,7 @@ function deser(t){
  applyLgm(o);regCF(o);if(o.pl.some(p=>p.c>=0&&p.no==null))numFixAll(o);if(!o.v31lp){for(const p of o.pl)if(p.lp&&p.lp.length&&p.dp!=null){const to=p.lp[p.lp.length-1];p.lp=p.lp.slice(0,-1);learnMain(p,to)}o.v31lp=1}
  return o;
 }
-return{privInit,privBuy,privSell,privAct,privSal,privMul,PRIV_ITEMS,PRIV_ACT,PRIV_CAT,PRIV_LBL,isDD,numFix,numFixAll,setNo,lpSave,lpLoad,lpRename,lpDel,moAdd,moraleWeek,cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
+return{tpOf,privInit,privBuy,privSell,privAct,privSal,privMul,PRIV_ITEMS,PRIV_ACT,PRIV_CAT,PRIV_LBL,isDD,numFix,numFixAll,setNo,lpSave,lpLoad,lpRename,lpDel,moAdd,moraleWeek,cfShapeXY,CFK,CFL,ZT,zoneAt,cfShape,isCF,fmtName,regCF,cfMove,liveMove,liveFormation,SCN,sctS,scoutAsk,scoutFocus,scoutWeek,monthReport,monSnap,stCap,stCapEff,stLv,stBuilding,stadOpts,stadBuild,stUpkeep,fanS,fanHome,fanMerch,fanDemand,occAt,moodF,VIPS,SHOPS,STW,derbyOf,rivalsOf,init,newGame,ser,deser,POS,POSL,PERS,PERSD,TAC,TT,FMT,FMTS,capOf,capAuto,capLead,setCaptain,ftNow,drainOf,attrs,AK,AKL,AKT,ROLES,RKEYS,RDEF,rolesFor,roleFit,roleStars,bestRole,TI0,TIO,IIK,IIL,IIO,TI_PRESET,tacHints,clubStyle,cpuTactic,FD,FKAT,sdet,DP,DPL,DG,ppen,posPen,penOf,foreign,natPos,FOREIGN,rtWeeks,canRetrain,startRetrain,stopRetrain,slots,slotXY,WEEKS,WIN,isWin,winInfo,dateOf,roundOf,nRounds,teamsOf,table,posOf,repOf,squad,goalText,userFixture,nextFixture,
  mv,ovr,stars,formVal,formB,effR,avail,slotPen,wageDemand,wageBill,mkMatch,step,finish,quickPlay,doSub,canSub,benchFor,talk,teamTalk,tkSlot,TKN,TLIM,TPOOL,talksLeft,talkPhase,TEMO,TLV,lines,liveEff,perfNow,gradeNow,endWeek,
  askFee,willing,demand,finAct,finTips,decide,resolveNews,pressConf,pressAnswer,FO,OPSN,uPrice,priceEl,canBuy,bid,acceptCounter,offerContract,listPlayer,releasePlayer,sellToCpu,haggle,bestSetup,assignXI,swapPos,fixLineup,lineupIssues,setFormation,jobOffers,takeJob,fmtM,mvRound,news,
  finProj,FCAT,FIN_IN,FIN_OUT,CLPZ,ELPZ,EU,euC,CUPPZ,ELS,actL,lgN,tierOf,cupL,UPL,DNL,lg0,relN,applyLgm,FACFEE,AGENT,TVR,MON,advanceDay,playDay,fxDay,cupAlive,clAlive,ASN,CLS,CUPW,CUPN,CUPNAME,CLGW,CLKO,GRP,weekFx,userFixtures,clGroup,tieWin,fxWin,migrate,aggOf,tied,
@@ -3106,7 +3121,7 @@ function rElf(){
  {const ti=tiCur();h+=`<button class="tacsum" data-a="sub" data-k="kader" data-v="tac"><span>${TICO[S.tac]} <b>${FM.TAC[S.tac].n}</b></span><span class="xs mu">${FM.TIO.sty[ti.sty]} · Pressing ${FM.TIO.prs[ti.prs].toLowerCase()} · Linie ${FM.TIO.lin[ti.lin].toLowerCase()}</span><i>Taktik ›</i></button>`}
  if(iss.length)h+=`<div class="banner warn">⚠️ ${iss.map(x=>x.id!=null?`${esc(P(x.id).n)} ${x.t}`:"freie Position").join(" · ")}</div>`;
  h+=`<div class="pitch" id="elfPitch"><div class="box t"></div><div class="box"></div>${sl.map((st,k)=>{const id=S.lu[k],p=id>=0?P(id):null,[x,y]=xy[k];if(!p||p.c!==S.club)return`<button class="slot empty warn" style="left:${x}%;top:${y}%" data-a="slot" data-v="${k}" data-dp="lu:${k}"><span class="av">＋</span><span class="pz">${FM.POS[st]}</span></button>`;
-  const bad=!FM.avail(p),pn=FM.posPen(p,sd[k]),off=pn>=FM.FOREIGN;return`<button class="slot ${bad?"warn":""} ${off?"oop":""}" style="left:${x}%;top:${y}%" data-a="slot" data-v="${k}" data-dg="lu:${k}" data-dp="lu:${k}" data-dgi="1" data-dgn="${esc(ln(p.n))}">${av(p)}${jno(p)}${slotBadges(p)}${pn>0?ovrBad(p.r,pn):ovrC(p.r)}<span class="nm"><i class="np p${FM.DG[p.dp]}">${FM.DP[p.dp]}</i>${esc(ln(p.n))}</span>${S.cap===p.id?'<i class="capb cpa">C</i>':""}<span class="fb"><i style="width:${p.ft}%;background:${ftCol(p.ft)}"></i></span><span class="pz">${FM.DP[sd[k]]}${off?" ⚠":pn>0?" ~":""}</span></button>`}).join("")}</div><div class="lgd"><span>😄 Moral</span><span><i class="fo">▲</i>Formkurve</span><span><i class="fbl"></i>Fitness</span></div>`;
+  const bad=!FM.avail(p),pn=FM.posPen(p,sd[k]),off=pn>=FM.FOREIGN;return`<button class="slot ${bad?"warn":""} ${off?"oop":""}" style="left:${x}%;top:${y}%" data-a="slot" data-v="${k}" data-dg="lu:${k}" data-dp="lu:${k}" data-dgi="1" data-dgn="${esc(ln(p.n))}">${av(p)}${jno(p)}${slotBadges(p)}${pn>0?ovrBad(p.r,pn):ovrC(p.r)}<span class="nm"><i class="np p${FM.DG[p.dp]}">${FM.DP[p.dp]}</i>${esc(ln(p.n))}</span>${S.cap===p.id?'<i class="capb cpa">C</i>':""}<span class="fb"><i style="width:${p.ft}%;background:${ftCol(p.ft)}"></i></span><span class="pz">${FM.DP[sd[k]]}${off?" ⚠":pn>0?" ~":""}</span></button>`}).join("")}</div><div class="lgd"><span><i class="fo">▲</i>Formkurve</span><span><i class="fbl"></i>Fitness</span></div>`;
  const tot=S.lu.filter(id=>id>=0).reduce((s,id)=>s+P(id).r,0)/11;
  h+=`<div class="row sp" style="margin:10px 2px"><span class="sm mu">Ø Stärke Startelf <b style="color:var(--tx)">${tot.toFixed(1)}</b></span><button class="btn sm gold" data-a="autoXI">✨ Beste Elf</button></div>`;
  h+=`<div class="card bnc ${UIB.elf?"col":""}"><button class="h2 bnh" data-a="bnTog" data-v="elf">Ersatzbank <b>${S.bn.length}/9</b><i>${UIB.elf?"▸ ausklappen":"▾ einklappen"}</i></button>${UIB.elf?`<div class="xs mu" style="margin-top:2px">${S.bn.map(id=>esc(ln(P(id).n))).join(" · ")||"leer"}</div>`:`<div class="bench">${Array.from({length:9},(_,k)=>{const id=S.bn[k];if(id==null)return`<button class="bs empty" data-a="bslot" data-v="${k}" data-dp="bn:${k}">＋</button>`;const p=P(id);return`<button class="bs" data-a="bslot" data-v="${k}" data-dg="bn:${k}" data-dp="bn:${k}" data-dgi="1" data-dgn="${esc(ln(p.n))}">${av(p,"s")}${ovrC(p.r)}<span class="nm">${esc(ln(p.n))}${capB(p)}</span>${dpC(p)}<span class="bv">${moIc(p)}${spark(p,22,10)}<b style="color:${ftCol(p.ft)}">${Math.round(p.ft)}</b></span></button>`}).join("")}</div>`}</div>`;
@@ -3258,6 +3273,10 @@ const PVACT={pvBuy:v=>{PVC={id:v};openSheet(pvHtml)},pvSell:v=>{PVC={id:v,sell:1
  pvBuyOk:()=>{const r=FM.privBuy(S,PVC.id);closeSheet();PVC=null;toast(r.tx);if(r.ok){save();render.keep=true;render()}},
  pvSellOk:()=>{const r=FM.privSell(S,PVC.id);closeSheet();PVC=null;toast(r.tx);if(r.ok){save();render.keep=true;render()}},
  pvAct:v=>{const r=FM.privAct(S,v);toast(r.tx);if(r.ok){save();render.keep=true;render()}}};
+/* v38: Ticketpreise je Wettbewerb */
+function tpRows(fo){const c=S.club,row=(k,key,lab,ic)=>{const t=key==="tp"?fo.tp:(fo[key]!=null?fo[key]:1),pr=FM.uPrice(S,c,k),stp=d=>Math.round(Math.min(2.5,Math.max(.5,t+d))*100)/100;
+ return`<div class="tpr"><div class="tpl"><b>${ic} ${lab}</b><span class="tag ${t>1?"go":t<1?"bl":""}">${Math.round(t*100)} %</span></div><div class="stp"><button class="btn" data-a="fopt" data-k="${key}" data-v="${stp(-.1)}" ${t<=.5?"disabled":""}>−</button><div class="v">Ø ${Math.round(pr)} €</div><button class="btn" data-a="fopt" data-k="${key}" data-v="${stp(.1)}" ${t>=2.5?"disabled":""}>＋</button></div></div>`};
+ return`<div class="tprs">${row("L","tp","Liga","⚽")}${row("P","tpP","Pokal","🏆")}${row("C","tpE","Champions / Europa League","⭐")}</div>`}
 function rVerein(){
  const tabs=`<div class="tabs"><button data-a="sub" data-k="verein" data-v="fin" class="${SUB.verein==="fin"?"on":""}">💶 Finanzen</button><button data-a="sub" data-k="verein" data-v="stad" class="${SUB.verein==="stad"?"on":""}">🏟️ Stadion</button><button data-a="sub" data-k="verein" data-v="club" class="${SUB.verein==="club"?"on":""}">🛡️ Verein</button><button data-a="sub" data-k="verein" data-v="priv" class="${SUB.verein==="priv"?"on":""}">🏡 Privat</button></div>`;
  if(SUB.verein==="priv")return tabs+rPriv();
@@ -3292,8 +3311,8 @@ function rStadion(){const c=S.club,o=FM.stadOpts(S);if(!o)return`<div class="emp
  <div class="xs mu" style="margin-top:8px">👍 Siege (vor allem zu Hause und im Derby), Titel, Star-Neuzugänge, faire Preise, Ausbau · 👎 Niederlagen, Verkauf von Leistungsträgern, teure Tickets</div></div>`;
  /* Tickets */
  const st=d=>Math.round((fo.tp+d)*100)/100;
- h+=`<div class="card"><div class="h2">🎟️ Ticketpreise <span class="tag ${fo.tp>1?"go":fo.tp<1?"bl":""}">${Math.round(fo.tp*100)} %</span></div><div class="stp" style="margin:0 0 8px"><button class="btn" data-a="fopt" data-k="tp" data-v="${st(-.05)}" ${fo.tp<=.8?"disabled":""}>−</button><div class="v">Ø ${Math.round(FM.uPrice(S,c))} €</div><button class="btn" data-a="fopt" data-k="tp" data-v="${st(.05)}" ${fo.tp>=1.4?"disabled":""}>＋</button></div>
- <div class="row sp sm"><span class="mu">Erwartete Auslastung</span><b>${Math.round(pj.occ*100)} %</b></div><div class="row sp sm"><span class="mu">Zuschauer pro Heimspiel</span><b>≈ ${numR(capE*pj.occ)}</b></div><div class="row sp sm"><span class="mu">Einnahmen pro Liga-Heimspiel</span><b>${money(pj.gateL)}</b></div><div class="xs mu" style="margin-top:4px">Über 110 % sinkt die Fanstimmung jede Woche, unter 95 % steigt sie.</div></div>`;
+ h+=`<div class="card"><div class="h2">🎟️ Ticketpreise <span class="tag ${fo.tp>1?"go":fo.tp<1?"bl":""}">${Math.round(fo.tp*100)} %</span></div>${tpRows(fo)}
+ <div class="row sp sm"><span class="mu">Erwartete Auslastung</span><b>${Math.round(pj.occ*100)} %</b></div><div class="row sp sm"><span class="mu">Zuschauer pro Heimspiel</span><b>≈ ${numR(capE*pj.occ)}</b></div><div class="row sp sm"><span class="mu">Einnahmen pro Liga-Heimspiel</span><b>${money(pj.gateL)}</b></div><div class="xs mu" style="margin-top:4px">Liga: über 110 % sinkt die Fanstimmung jede Woche, unter 95 % steigt sie. Pokal & Europapokal: Die Fans zahlen dort mehr – erst über 140 % gibt es Ärger, bei jedem Heimspiel.</div></div>`;
  /* Ausbau */
  const lvv=FM.stLv(S,c,"vip"),lvs=FM.stLv(S,c,"shop");
  h+=`<div class="card"><div class="h2">🏗️ Ausbau <span class="xs mu" style="text-transform:none;letter-spacing:0">Konto ${money(bal)}</span></div>`;
@@ -3415,7 +3434,7 @@ function rFinOpt(pj){const fo=FM.FO(S),c=S.club,fp=S.cr[c].fp,tips=FM.finTips(S)
  const step=(d)=>Math.round((fo.tp+d)*100)/100,sold=pj.ob+.04>=1;
  let h=`<div class="card"><div class="h2">🛠️ Finanzen optimieren</div>
  <div class="fo1"><div class="row sp"><b>🎟️ Ticketpreise</b><span class="tag ${pct>100?"go":pct<100?"bl":""}">${pct} %</span></div>
-  <div class="stp" style="margin:8px 0"><button class="btn" data-a="fopt" data-k="tp" data-v="${step(-.05)}" ${fo.tp<=.8?"disabled":""}>−</button><div class="v">Ø ${Math.round(pr)} €</div><button class="btn" data-a="fopt" data-k="tp" data-v="${step(.05)}" ${fo.tp>=1.4?"disabled":""}>＋</button></div>
+  ${tpRows(fo)}
   <div class="row sp sm"><span class="mu">Erwartete Auslastung</span><b style="color:${occ>=(S.fz?S.fz.occ:.85)?"#2ee6a8":"#fbbf24"}">${Math.round(occ*100)} %</b></div><div class="row sp sm"><span class="mu">Einnahmen pro Liga-Heimspiel</span><b>${money(gH)}</b></div>
   <div class="xs mu" style="margin-top:4px">${sold?"Die Nachfrage ist größer als das Stadion – moderate Erhöhungen kosten kaum Zuschauer.":"Höhere Preise = mehr pro Ticket, aber weniger Zuschauer. Das Auslastungsziel des Vorstands im Blick behalten."} Gilt auch für Dauerkarten der nächsten Saison.</div></div>
  <div class="fo1"><b>🏢 Betrieb & Personal</b><div class="seg sm" style="margin:8px 0 6px">${["✂️ Sparkurs","⚖️ Normal","📈 Investieren"].map((t,i)=>`<button data-a="fopt" data-k="ops" data-v="${i-1}" class="${fo.ops===i-1?"on":""}">${t}</button>`).join("")}</div>
@@ -3595,13 +3614,14 @@ function afterDay(r,single){
  if(r.week&&r.week.season){render();return showSeason(r.week)}
  if(S.fired){render();return showFired()}
  render();const hd=$(".hdd");if(hd){hd.classList.remove("flip");void hd.offsetWidth;hd.classList.add("flip")}
+ {const mk=r.news.find(n=>n.mrk);if(mk){openMrep(mk.mrk);return}}
  if(single){const imp=r.news.filter(n=>n.pr===2||n.sq);if(imp.length)showNews(r.news,false);if(FM.userFixture(S))mdSplash();else if(!imp.length){const k=r.news.filter(n=>n.pr>=1).length;toast(`${WDL[S.day]}, ${FM.dateOf(S).toLocaleDateString("de-DE",{day:"numeric",month:"long"})}${k?` · 📬 ${k} neu`:""}`)}}
 }
 function toBuero(){if(view!=="buero"){view="buero";render.keep=false}window.scrollTo(0,0)}
 function simStart(){if(SIM||FM.userFixture(S))return;pressExpire();SIM={news:[]};closeSheet();toBuero();render();setTimeout(simStep,250)}
 function simStep(){
  if(!SIM)return;if(FM.userFixture(S)||S.fired){simEnd();return}
- const r=FM.advanceDay(S);SIM.news.push(...r.news);if(r.news.some(n=>n.pr===2||n.sq)&&!(r.week&&r.week.season)){render();simEnd();return}
+ const r=FM.advanceDay(S);SIM.news.push(...r.news);{const mk=!(r.week&&r.week.season)&&r.news.find(n=>n.mrk);if(mk){clearTimeout(SIM.t);SIM=null;save(true);render();openMrep(mk.mrk);return}}if(r.news.some(n=>n.pr===2||n.sq)&&!(r.week&&r.week.season)){render();simEnd();return}
  if(r.week&&r.week.season){SIM=null;save(true);render();showSeason(r.week);return}
  render();const td=$("#tl .today");if(td){td.classList.add("pop")}
  if(FM.userFixture(S)||S.fired){simEnd();return}
@@ -3651,17 +3671,19 @@ function weekHtml(rep,mine){
 }
 ACT.scrimClose=()=>closeSheet();
 function miniRep(L){const me=L.h===S.club,my=me?L.hg:L.ag,ot=me?L.ag:L.hg;return`<div class="card"><div class="h2">${CIC[L.k]} ${esc(L.lab||"")} <span class="tag ${my>ot?"mi":my<ot?"re":""}">${my>ot?"SIEG":my<ot?"NIEDERLAGE":"REMIS"}</span></div><div class="row" style="justify-content:center;gap:12px">${cb(L.h)}<b style="font-size:24px">${L.hg}:${L.ag}</b>${cb(L.a)}<span class="sm mu">${exTxt(L.ex,L.ps||[0,0],true)}</span></div></div>`}
-function matchRepHtml(L,inWeek){
+const fold=(t,h)=>`<details class="fold"><summary>${t}<i>▾</i></summary>${h}</details>`;
+function matchRepHtml(L,inWeek,mode){
  if(!L)return"";const me=L.h===S.club?0:1,my=me?L.ag:L.hg,ot=me?L.hg:L.ag,res=my>ot?"SIEG":my===ot?"UNENTSCHIEDEN":"NIEDERLAGE";
  let ko="";if(L.kw!=null&&L.kw>=0)ko=L.kw===S.club?`<div class="msg ok c b">✅ Weiter! ${(L.k==="C"||L.k==="E")&&/FINALE/.test(L.lab||"")||(L.k==="P"&&/Finale/.test(L.lab||""))?"🏆 TITEL GEWONNEN!":"Nächste Runde erreicht."}</div>`:`<div class="msg bad c b">❌ Ausgeschieden.</div>`;
  let h=`<div class="card hl"><div class="h2">${CIC[L.k||"L"]} ${esc(L.lab||"Dein Spiel")} <span class="tag ${my>ot?"mi":my<ot?"re":""}">${res}</span></div>${L.dby?`<div class="c" style="margin:-4px 0 8px"><span class="mddby">🔥 ${esc(L.dby)}</span></div>`:""}<div class="mc"><div class="tm">${cb(L.h,"l")}<b class="sm">${esc(CL[L.h][0])}</b></div><div class="sc">${L.hg}:${L.ag}</div><div class="tm">${cb(L.a,"l")}<b class="sm">${esc(CL[L.a][0])}</b></div></div>${L.ex?`<div class="c sm b">${L.ex===2?`Elfmeterschießen ${L.ps[0]}:${L.ps[1]}`:"nach Verlängerung"}</div>`:""}${L.agg?`<div class="c xs mu">Gesamt ${L.agg[0]}:${L.agg[1]}</div>`:""}${ko}`;
  h+=`<div style="margin-top:8px">${L.ev.filter(x=>x.t==="goal").map(x=>`<div class="sm" style="padding:2px 0;text-align:${x.s===0?"left":"right"}"><span class="mu">${x.mi}'</span> ⚽ <b>${esc(P(x.id)?P(x.id).n:"?")}</b>${x.as>=0&&P(x.as)?` <span class="mu">(${esc(ln(P(x.as).n))})</span>`:""}</div>`).join("")}</div>`;
- h+=(L.v===25?"":`<div class="stat3"><div class="l">${L.st.pos}%</div><div class="k">Ballbesitz</div><div class="r">${100-L.st.pos}%</div><div class="l">${L.st.sh[0]}</div><div class="k">Schüsse</div><div class="r">${L.st.sh[1]}</div><div class="l">${L.st.sot[0]}</div><div class="k">aufs Tor</div><div class="r">${L.st.sot[1]}</div></div>`)+`${L.gate?`<div class="xs mu c" style="margin-top:8px">🎟️ ${(L.att||Math.round(CL[L.h][5]*L.occ*1000)).toLocaleString("de-DE")} Zuschauer${L.h===S.club?` · +${money(L.gate)}`:""}</div>`:""}</div>`;
- h+=repDataCard(L)+motmHtml(L);
+ let st=(L.v===25?"":`<div class="stat3"><div class="l">${L.st.pos}%</div><div class="k">Ballbesitz</div><div class="r">${100-L.st.pos}%</div><div class="l">${L.st.sh[0]}</div><div class="k">Schüsse</div><div class="r">${L.st.sh[1]}</div><div class="l">${L.st.sot[0]}</div><div class="k">aufs Tor</div><div class="r">${L.st.sot[1]}</div></div>`)+`${L.gate?`<div class="xs mu c" style="margin-top:8px">🎟️ ${(L.att||Math.round(CL[L.h][5]*L.occ*1000)).toLocaleString("de-DE")} Zuschauer${L.h===S.club?` · +${money(L.gate)}`:""}</div>`:""}`;
+ if(mode==="after")h+=`</div>`+motmHtml(L);
  const rows=L.me.slice().sort((a,b)=>(a.g==null)-(b.g==null)||(a.g||9)-(b.g||9));
- if(L.fx&&L.fx.length)h+=`<div class="banner warn">⚠️ Fremde Position: ${L.fx.map(([id,sp,dm])=>`${esc(ln(P(id).n))} als ${FM.DP[sp]} (Moral −${String(dm).replace(".",",")})`).join(" · ")}</div>`;
- h+=`<div class="card"><div class="h2">Noten deiner Spieler</div>${rows.map(e=>{const p=P(e.id);if(!p)return"";return`<div class="pl" data-a="pl" data-v="${e.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)} ${L.motm===e.id?"⭐":""}</b><small>${spC(e)} ${e.mi}' ${e.go?"⚽".repeat(e.go):""}${e.a?"🅰️".repeat(e.a):""}${e.yc&&!e.rc?"🟨":""}${e.rc?"🟥":""}${e.inj?` 🩹 ${e.inj} Wo.`:""}${e.sub?" 🔼":""}${e.sh?` 🎯${e.sh}`:""}${e.kp?` 🔑${e.kp}`:""}${e.sv&&e.st===0?` 🧤${e.sv}`:""}${e.bl?` 🧱${e.bl}`:""}</small></div><span class="ovr ${e.g!=null?gcls(e.g):""}" style="min-width:40px">${gtxt(e.g)}</span></div>`}).join("")}${L.v===25?`<div class="xs mu" style="margin-top:6px">🎯 Torschüsse · 🔑 Torschussvorlagen · 🧤 Paraden · 🧱 Blocks</div>`:""}</div>`;
- return h;
+ const fxb=L.fx&&L.fx.length?`<div class="banner warn">⚠️ Fremde Position: ${L.fx.map(([id,sp,dm])=>`${esc(ln(P(id).n))} als ${FM.DP[sp]} (Moral −${String(dm).replace(".",",")})`).join(" · ")}</div>`:"";
+ const grd=`<div class="card"><div class="h2">Noten deiner Spieler</div>${rows.map(e=>{const p=P(e.id);if(!p)return"";return`<div class="pl" data-a="pl" data-v="${e.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)} ${L.motm===e.id?"⭐":""}</b><small>${spC(e)} ${e.mi}' ${e.go?"⚽".repeat(e.go):""}${e.a?"🅰️".repeat(e.a):""}${e.yc&&!e.rc?"🟨":""}${e.rc?"🟥":""}${e.inj?` 🩹 ${e.inj} Wo.`:""}${e.sub?" 🔼":""}${e.sh?` 🎯${e.sh}`:""}${e.kp?` 🔑${e.kp}`:""}${e.sv&&e.st===0?` 🧤${e.sv}`:""}${e.bl?` 🧱${e.bl}`:""}</small></div><span class="ovr ${e.g!=null?gcls(e.g):""}" style="min-width:40px">${gtxt(e.g)}</span></div>`}).join("")}${L.v===25?`<div class="xs mu" style="margin-top:6px">🎯 Torschüsse · 🔑 Torschussvorlagen · 🧤 Paraden · 🧱 Blocks</div>`:""}</div>`;
+ if(mode==="after")return h+fold("📊 Statistiken",`<div class="card">${st||'<div class="sm mu">Keine Detailstatistik.</div>'}</div>`+repDataCard(L))+fold("📝 Noten deiner Spieler",fxb+grd);
+ return h+st+`</div>`+repDataCard(L)+motmHtml(L)+fxb+grd;
 }
 
 /* ---------- v25: Spielbericht-Daten (xG, Statistik, Verläufe, Spieler des Spiels) ---------- */
@@ -3985,7 +4007,8 @@ ACT.sndTog=()=>{UIB.snd=!sndOn();try{localStorage.setItem("mp-uib",JSON.stringif
 function afterUserGame(){const L=S.last,pos0=FM.posOf(S,S.club);if(L)L.g=S.week*7+S.day;FM.playDay(S);save(true);render();
  const k=L.k||"L",fx=FM.weekFx(S,S.week).filter(d=>d.k===k&&FM.fxDay(d)===S.day&&(FM.EU[k]?(d.md!=null?(FM.euC(S,k).g.find(g=>g.includes(S.club))||[]).includes(d.f[0]):true):k==="P"?d.l===FM.cupL(CL[S.club][2]):d.l===CL[S.club][2])),pos1=FM.posOf(S,S.club),dp=pos0-pos1;
  const extra=`<div class="card"><div class="h2">${k==="L"?`${esc(LG[CL[S.club][2]][1])} – Ergebnisse`:k==="P"?"Pokal – Ergebnisse":`${FM.EU[k].n} – Ergebnisse`}${k==="L"?` <span class="tag ${dp>0?"mi":dp<0?"re":""}">Platz ${pos1} ${dp>0?`▲${dp}`:dp<0?`▼${-dp}`:"="}</span>`:""}</div>${fx.map(d=>fxRow(d.f)).join("")}</div>`;
- const pc=!L.pc;openSheet(()=>`<div class="grab"></div><h3>Nach dem Spiel</h3>`+matchRepHtml(L)+extra+tblCard(k)+(pc?`<button class="btn gold full" style="height:50px" data-a="press">🎤 Zur Pressekonferenz</button>`:`<div class="xs mu c" style="margin:2px 0 8px">Heute keine Pressekonferenz – die nächste kommt nach einem der nächsten Spiele.</div><button class="btn pri full" style="height:50px" data-a="aftDone">Weiter</button>`),pc?pressLater:null);$("#sheetWrap .scrim").dataset.a="noop"}
+ const pc=!L.pc,top=pc?`<button class="btn gold full" style="height:50px;margin-bottom:12px" data-a="press">🎤 Zur Pressekonferenz</button>`:`<button class="btn pri full" style="height:50px" data-a="aftDone">Weiter ▶</button><div class="xs mu c" style="margin:6px 0 12px">Heute keine Pressekonferenz – die nächste kommt nach einem der nächsten Spiele.</div>`;
+ openSheet(()=>`<div class="grab"></div><h3>Nach dem Spiel</h3>`+top+matchRepHtml(L,false,"after")+extra+tblCard(k),pc?pressLater:null);$("#sheetWrap .scrim").dataset.a="noop"}
 function pressLater(){closeSheet();render.keep=true;render();toast("🎤 Die Presse wartet im Büro – bis zum nächsten Tag.")}
 /* ---------- Pressekonferenz ---------- */
 let PC=null;
@@ -4576,7 +4599,7 @@ function elfZoneDrop(src,x,y){const k=+src.split(":")[1],id=S.lu[k],p=id>=0?P(id
  save();render.keep=true;render();const pn=p?FM.posPen(p,r.dp):0;toast(`📐 ${p?ln(p.n):"Spieler"} spielt jetzt ${FM.DP[r.dp]} · Formation: ${r.name}${pn>=FM.FOREIGN?" · ⚠️ fremde Position":pn>0?" · leichter Abzug":""}`)}
 function lvZoneDrop(src,x,y){if(!LV||LV.M.done)return;pendSnap();const id=+src.split(":")[1],T=LV.me,M=LV.M,e=T.on.find(z=>z.id===id),old=e?e.sp:null,r=FM.liveMove(S,M,T,id,x,y);if(!r){toast("Dort kann er nicht hin.");return}
  if(old!==r.dp)LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`📐 ${N(id)} rückt auf ${FM.DP[r.dp]} · ${r.name}`,c:"u"});const pn=FM.posPen(P(id),r.dp);
- toast(`📐 ${ln(P(id).n)}: ${FM.DP[r.dp]}${pn>=FM.FOREIGN?" · ⚠️ fremde Position":""} · ${r.name}`);rLiveDyn();if(LV.luOpen){LV.lus={};luRender()}}
+ toast(`📐 ${ln(P(id).n)}: ${FM.DP[r.dp]}${pn>=FM.FOREIGN?" · ⚠️ fremde Position":""} · ${r.name}`);rLiveDyn();if(LV.luOpen||LV.htOpen){LV.lus={};luRender()}else LV.pend=null}
 /* ---------- Drag & Drop (Finger + Maus) ---------- */
 let DG=null,DGsup=0;
 function dgDown(el,x,y,touch){DG={gs:0,el,src:el.dataset.dg,x0:x,y0:y,x,y,on:false,touch,imm:el.dataset.dgi==="1",over:null,zone:null,live:!!(LV&&el.closest("#live,#lvSheet"))};if(touch&&!DG.imm)DG.tm=setTimeout(dgStart,240)}
@@ -4683,12 +4706,12 @@ function lvFmtHtml(){const T=LV.me,ps=T.on.map(e=>P(e.id)),oops=f=>{try{return F
 function luRender(){if(!LV)return;if(LV.htOpen){htRender();return}const html=lvLuHtml(),sh=$("#lvSheet .sheet");if(LV.luOpen&&sh&&!$("#lvSheet").hidden)sh.innerHTML=html;else{lvSheet(html);LV.luOpen=true}requestAnimationFrame(()=>{const pt=$("#luPitch");if(pt&&LV)fitSlots(pt,FM.slotXY(LV.me.fmt),.86)})}
 function openLu(){if(!LV||LV.M.done)return;if(!LV.htOpen){LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t)}LV.lus={};LV.luOpen=false;rLiveDyn();luRender()}
 function lvDrop(src,dst){if(!LV||LV.M.done)return;const T=LV.me,M=LV.M,[sk,sv]=src.split(":"),[dk,dv]=dst.split(":"),fe=id=>T.on.find(e=>e.id===+id);
- if(sk==="lp"&&dk==="lp"){const a=fe(sv),b=fe(dv);if(!a||!b)return;if(FM.swapPos(M,T,a,b)){LV.seen=M.ev.length;LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`↔️ Positionstausch: ${N(a.id)} (${FM.DP[a.sp]}) und ${N(b.id)} (${FM.DP[b.sp]})`,c:"u"});const w=[a,b].filter(e=>FM.foreign(P(e.id),e.sp)).map(e=>`${ln(P(e.id).n)} als ${FM.DP[e.sp]}`);toast(`↔️ ${ln(P(a.id).n)} ↔ ${ln(P(b.id).n)}${w.length?` · ⚠️ fremde Position: ${w.join(", ")}`:""}`);rLiveDyn()}if(LV.luOpen){LV.lus={};luRender()}return}
+ if(sk==="lp"&&dk==="lp"){const a=fe(sv),b=fe(dv);if(!a||!b)return;pendSnap();if(FM.swapPos(M,T,a,b)){LV.seen=M.ev.length;LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`↔️ Positionstausch: ${N(a.id)} (${FM.DP[a.sp]}) und ${N(b.id)} (${FM.DP[b.sp]})`,c:"u"});const w=[a,b].filter(e=>FM.foreign(P(e.id),e.sp)).map(e=>`${ln(P(e.id).n)} als ${FM.DP[e.sp]}`);toast(`↔️ ${ln(P(a.id).n)} ↔ ${ln(P(b.id).n)}${w.length?` · ⚠️ fremde Position: ${w.join(", ")}`:""}`);rLiveDyn()}if(LV.luOpen||LV.htOpen){LV.lus={};luRender()}else LV.pend=null;return}
  let out=null,inId=null;if(sk==="lb"&&dk==="lp"){inId=+sv;out=fe(dv)}else if(sk==="lp"&&dk==="lb"){out=fe(sv);inId=+dv}if(!out||inId==null)return;
  if(!FM.canSub(T)){toast("Keine Wechsel mehr übrig.");return}
- if(!FM.doSub(S,M,T,out,inId)){toast("Wechsel nicht möglich.");return}
+ pendSnap();if(!FM.doSub(S,M,T,out,inId)){toast("Wechsel nicht möglich.");return}
  const ne=T.on[T.on.length-1];ne.k=out.k;LV.seen=M.ev.length;toast(`🔁 ${P(inId).n} kommt für ${P(out.id).n}${FM.foreign(P(inId),ne.sp)?` · ⚠️ fremde Position ${FM.DP[ne.sp]}`:""}`);LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`🔁 Dein Wechsel: ${N(inId)} kommt für ${N(out.id)}.`,c:"u"});
- if(LV.injWait){LV.injWait=false;lvClose();LV.paused=false;loop()}rLiveDyn();if(LV.luOpen){LV.lus={};luRender()}}
+ if(LV.injWait){LV.injWait=false;LV.pend=null;lvClose();LV.paused=false;loop()}rLiveDyn();if(LV.luOpen||LV.htOpen){LV.lus={};luRender()}else LV.pend=null}
 const LACT={
  lvPause:()=>{if(LV.M.done)return;LV.paused=!LV.paused;rLiveDyn();if(!LV.paused)loop()},
  lvSkip:()=>{if(LV&&LV.busy)LV.skip=true},
@@ -4739,7 +4762,7 @@ lvRpSkip:()=>endReplay(),
  lvStats:()=>{const M=LV.M,ps=M.pos[0]+M.pos[1]?Math.round(M.pos[0]/(M.pos[0]+M.pos[1])*100):50;LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);lvSheet(`<div class="grab"></div><h3>Statistik</h3><div class="stat3"><div class="l">${LV.sc[0]}</div><div class="k">Tore</div><div class="r">${LV.sc[1]}</div><div class="l">${f1(M.h.xg)}</div><div class="k">xG</div><div class="r">${f1(M.a.xg)}</div><div class="l">${M.h.sh}</div><div class="k">Schüsse</div><div class="r">${M.a.sh}</div><div class="l">${M.h.bc||0}</div><div class="k">Großchancen</div><div class="r">${M.a.bc||0}</div><div class="l">${M.h.sot}</div><div class="k">aufs Tor</div><div class="r">${M.a.sot}</div><div class="l">${ps}%</div><div class="k">Ballbesitz</div><div class="r">${100-ps}%</div><div class="l">${M.h.cards}</div><div class="k">Gelbe Karten</div><div class="r">${M.a.cards}</div><div class="l">${LV.xs.co[0]}</div><div class="k">Ecken</div><div class="r">${LV.xs.co[1]}</div><div class="l">${LV.xs.fo[0]}</div><div class="k">Fouls</div><div class="r">${LV.xs.fo[1]}</div><div class="l">${LV.xs.of[0]}</div><div class="k">Abseits</div><div class="r">${LV.xs.of[1]}</div></div><button class="btn full" data-a="lvResume">Weiter</button>`)},
  lvResume:()=>{if(LV.htOpen)return;LV.wasRun=false;resume()},
  htTab:v=>{LV.htTab=v;LV.lus={};htRender()},
- pendYes:()=>{if(!LV)return;LV.pend=null;if(LV.htOpen){LV.htTab="tac";htRender();toast("✓ Änderungen übernommen")}else LACT.lvLuOk()},
+ pendYes:()=>{if(!LV)return;LV.pend=null;LV.lus={};if(LV.htOpen){LV.htTab="tac";htRender()}else luRender();toast("✓ Änderungen übernommen")},
  pendNo:()=>{if(!LV)return;pendUndo();toast("Änderungen verworfen");if(LV.htOpen)htRender();else luRender()},
  lvTT:v=>{const r=FM.teamTalk(S,LV.M,LV.me,v);LV.tt=r;LV.seen=LV.M.ev.length;LV.hist.unshift({m:"HZ",h:`🗣️ Kabinenansprache „${FM.TT[v].n}“: ${esc(r.tx)}`,c:"u"});for(const x of r.rs)LV.bub[x.id]={t:x.d>=.12?"🔥":x.d<=-.08?"😟":"😐",u:Date.now()+6000};openHT()},
  lvHTgo:()=>{LV.pend=null;LV.htOpen=false;LV.lock=false;LV.htTab="lu";resume()},
@@ -4772,7 +4795,7 @@ function htRender(fresh){if(!LV)return;const M=LV.M,tab=LV.htTab||"lu",bp=Math.r
  const html=`<div class="grab"></div><h3>⏸️ Halbzeit · ${M.h.g}:${M.a.g}</h3><div class="xs mu" style="margin:-6px 0 10px">xG ${f1(M.h.xg)}–${f1(M.a.xg)} · Schüsse ${M.h.sh}–${M.a.sh} · Ballbesitz ${bp}–${100-bp} %</div>
  <div class="seg httabs">${[["lu","👥 Aufstellung"],["tac","⚖️ Taktik"],["tt","🗣️ Ansprache"]].map(([k,t])=>`<button data-a="htTab" data-v="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div>${pendBar()}
  ${tab==="lu"?lvLuHtml("ht"):tab==="tac"?lvTacHtml("ht"):htTalkHtml()}
- <button class="btn gold full" style="margin-top:12px;height:50px" data-a="lvHTgo" data-xdef="1">2. Halbzeit anpfeifen ▶</button>`;
+ <div class="htgo ${LV.tt?"stk":""}"><button class="btn gold full" style="height:50px" data-a="lvHTgo" data-xdef="1">2. Halbzeit anpfeifen ▶</button></div>`;
  const sh=$("#lvSheet .sheet");if(!fresh&&sh&&!$("#lvSheet").hidden)sh.innerHTML=html;else lvSheet(html);const sc=$("#lvSheet .scrim");if(sc)sc.dataset.a="noop";
  if(tab==="lu")requestAnimationFrame(()=>{const pt=$("#luPitch");if(pt&&LV)fitSlots(pt,FM.slotXY(LV.me.fmt),.86)})}
 function htTalkHtml(){const M=LV.M,T=LV.me,my=LV.side?M.a.g:M.h.g,ot=LV.side?M.h.g:M.a.g;
@@ -4805,8 +4828,8 @@ function openFT(){const M=LV.M,T=LV.me,my=LV.side?M.a.g:M.h.g,ot=LV.side?M.h.g:M
  const rows=T.all.slice().sort((a,b)=>(a.gr==null)-(b.gr==null)||(a.gr||9)-(b.gr||9));
  const kw=M.kw,adv=kw===S.club,fin=/Finale|FINALE/.test(M.d.lab)&&M.d.neu;
  lvSheet(`<div class="grab"></div><div class="c" style="font-size:44px">${kw!=null?(adv?(fin?"🏆":"🎉"):"😞"):my>ot?"🎉":my===ot?"🤝":"😞"}</div><h3 class="c">${kw!=null?(adv?(fin?"TITEL GEWONNEN!":"Weiter!"):"Ausgeschieden"):my>ot?"Sieg!":my===ot?"Unentschieden":"Niederlage"} · ${M.h.g}:${M.a.g}${M.pso?` <span class="mu">(i.E. ${M.pso[0]}:${M.pso[1]})</span>`:M.et?" n.V.":""}</h3>${M.agg?`<div class="c sm mu">Gesamt ${FM.aggOf(M).join(":")}</div>`:""}${M.motm>=0?`<div class="c sm mu" style="margin-bottom:10px">⭐ Spieler des Spiels: <b style="color:var(--tx)">${esc(P(M.motm).n)}</b></div>`:""}
- <div class="card">${rows.map(e=>{const p=P(e.id);return`<div class="pl">${av(p,"s")}<div class="nm"><b>${esc(p.n)}</b><small>${spC(e)} ${e.min}' ${e.g?"⚽".repeat(e.g):""}${e.a?"🅰️".repeat(e.a):""}${e.inj?" 🩹":""}${e.rc?" 🟥":e.yc?" 🟨":""}</small></div><span class="ovr ${e.gr!=null?gcls(e.gr):""}" style="min-width:40px">${gtxt(e.gr)}</span></div>`}).join("")}</div>
- <button class="btn pri full" style="height:50px" data-a="lvEnd">Zum Wochenbericht</button>`);$("#lvSheet .scrim").dataset.a="noop"}
+ <button class="btn pri full" style="height:50px;margin-bottom:12px" data-a="lvEnd">Weiter ▶</button>
+ ${fold("📝 Noten deiner Spieler",`<div class="card">${rows.map(e=>{const p=P(e.id);return`<div class="pl">${av(p,"s")}<div class="nm"><b>${esc(p.n)}</b><small>${spC(e)} ${e.min}' ${e.g?"⚽".repeat(e.g):""}${e.a?"🅰️".repeat(e.a):""}${e.inj?" 🩹":""}${e.rc?" 🟥":e.yc?" 🟨":""}</small></div><span class="ovr ${e.gr!=null?gcls(e.gr):""}" style="min-width:40px">${gtxt(e.gr)}</span></div>`}).join("")}</div>`)}`);$("#lvSheet .scrim").dataset.a="noop"}
 
 /* ---------- title / new game ---------- */
 let PREV=null,TS={step:0,l:0,name:""};
