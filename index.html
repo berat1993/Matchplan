@@ -1054,7 +1054,9 @@ function avSvg(n,c){
  AVC.set(key,v);return v;
 }
 </script>
-<script>/* Spielstand-Kompression: LZW (18-Bit-Codes) über UTF-8, verpackt in 15-Bit-Zeichen (UTF-16-sicher, keine Surrogate) */
+<script>/* Spielstand-Kompression
+   Z1: LZW (18-Bit-Codes) über UTF-8, verpackt in 15-Bit-Zeichen (UTF-16-sicher, keine Surrogate) – synchron
+   D1: DEFLATE (CompressionStream "deflate", zlib-Format) in 15-Bit-Zeichen – Packen asynchron, Entpacken synchron (eigenes inflate) */
 var LZ=(function(){
  const B=18,MAX=1<<B,P15=32768;
  function enc(s){const b=new TextEncoder().encode(s),n=b.length;if(!n)return"0:";const d=new Map();let nx=256,w=b[0],acc=0,na=0;const out=[];
@@ -1072,8 +1074,34 @@ var LZ=(function(){
    else{if(nx<MAX){pre[nx]=prev;suf[nx]=fst[prev];len[nx]=len[prev]+1;fst[nx]=fst[prev];nx++}emit(c)}
    prev=c}
   return new TextDecoder().decode(out)}
- const pack=t=>"Z1"+enc(t),unpack=t=>t&&t.charCodeAt(0)===90&&t.charCodeAt(1)===49?dec(t.slice(2)):t;
- return{enc,dec,pack,unpack};
+ /* Bytes <-> 15-Bit-Zeichen */
+ function b2s(b){const n=b.length,out=[];let acc=0,na=0;for(let i=0;i<n;i++){acc=(acc<<8)|b[i];na+=8;if(na>=15){na-=15;out.push(((acc>>>na)&32767)+32);acc&=(1<<na)-1}}
+  if(na>0)out.push(((acc<<(15-na))&32767)+32);let s="";for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode.apply(null,out.slice(i,i+8192));return n.toString(36)+":"+s}
+ function s2b(z){const ci=z.indexOf(":"),n=parseInt(z.slice(0,ci),36),b=new Uint8Array(n);let acc=0,na=0,k=0;for(let j=ci+1;j<z.length&&k<n;j++){acc=(acc<<15)|(z.charCodeAt(j)-32);na+=15;while(na>=8&&k<n){na-=8;b[k++]=(acc>>>na)&255}acc&=(1<<na)-1}return b}
+ /* inflate (RFC 1951), synchron – nach puff.c */
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+  DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],
+  ORD=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+ function huff(lens,n){const cnt=new Uint16Array(16),off=new Uint16Array(16),sym=new Uint16Array(n);for(let i=0;i<n;i++)cnt[lens[i]]++;cnt[0]=0;for(let i=1;i<16;i++)off[i]=off[i-1]+cnt[i-1];for(let i=0;i<n;i++)if(lens[i])sym[off[lens[i]]++]=i;return{cnt,sym}}
+ let FX=null;
+ function inflate(src,start){let pos=start||0,bb=0,bc=0,out=new Uint8Array(Math.max(1024,src.length*6)),op=0;
+  const need=k=>{if(op+k>out.length){let m=out.length*2;while(m<op+k)m*=2;const o2=new Uint8Array(m);o2.set(out.subarray(0,op));out=o2}};
+  const bits=k=>{while(bc<k){if(pos>=src.length)throw new Error("inflate: Ende");bb|=src[pos++]<<bc;bc+=8}const v=bb&((1<<k)-1);bb>>>=k;bc-=k;return v};
+  const decode=h=>{let code=0,first=0,index=0;for(let len=1;len<16;len++){code|=bits(1);const c=h.cnt[len];if(code-c<first)return h.sym[index+(code-first)];index+=c;first+=c;first<<=1;code<<=1}throw new Error("inflate: Code")};
+  const codes=(lc,dc)=>{for(;;){let s=decode(lc);if(s<256){need(1);out[op++]=s}else if(s===256)return;else{s-=257;if(s>=29)throw new Error("inflate: Länge");const L=LB[s]+bits(LE[s]);const ds=decode(dc);const D=DB[ds]+bits(DE[ds]);if(D>op)throw new Error("inflate: Distanz");need(L);for(let i=0;i<L;i++){out[op]=out[op-D];op++}}}};
+  let last=0;do{last=bits(1);const t=bits(2);
+   if(t===0){bb=0;bc=0;if(pos+4>src.length)throw new Error("inflate: stored");const L=src[pos]|(src[pos+1]<<8);pos+=4;need(L);out.set(src.subarray(pos,pos+L),op);op+=L;pos+=L}
+   else if(t===1){if(!FX){const l=new Uint8Array(288);for(let i=0;i<144;i++)l[i]=8;for(let i=144;i<256;i++)l[i]=9;for(let i=256;i<280;i++)l[i]=7;for(let i=280;i<288;i++)l[i]=8;const d=new Uint8Array(30).fill(5);FX=[huff(l,288),huff(d,30)]}codes(FX[0],FX[1])}
+   else if(t===2){const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,cl=new Uint8Array(19);for(let i=0;i<nc;i++)cl[ORD[i]]=bits(3);const ch=huff(cl,19),L=new Uint8Array(nl+nd);let i=0;
+    while(i<nl+nd){const s=decode(ch);if(s<16)L[i++]=s;else{let r,v=0;if(s===16){if(!i)throw new Error("inflate: rep");v=L[i-1];r=3+bits(2)}else if(s===17)r=3+bits(3);else r=11+bits(7);if(i+r>nl+nd)throw new Error("inflate: rep2");while(r--)L[i++]=v}}
+    codes(huff(L.subarray(0,nl),nl),huff(L.subarray(nl),nd))}
+   else throw new Error("inflate: Blocktyp")}while(!last);
+  return out.subarray(0,op)}
+ const canD=()=>typeof CompressionStream!=="undefined"&&typeof Response!=="undefined";
+ async function packD(t){if(!canD())return null;const cs=new CompressionStream("deflate");const b=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(cs)).arrayBuffer());return"D1"+b2s(b)}
+ const isD=t=>t&&t.charCodeAt(0)===68&&t.charCodeAt(1)===49;
+ const pack=t=>"Z1"+enc(t),unpack=t=>t&&t.charCodeAt(0)===90&&t.charCodeAt(1)===49?dec(t.slice(2)):isD(t)?new TextDecoder().decode(inflate(s2b(t.slice(2)),2)):t;
+ return{enc,dec,pack,unpack,packD,canD,inflate,b2s,s2b};
 })();
 if(typeof module!=="undefined")module.exports=LZ;
 </script>
@@ -1157,7 +1185,7 @@ function AGEADJ(a){return a<=19?-5:a===20?-4:a===21?-3:a===22?-2:a===23?-1:a<=27
 const lgOf=c=>c>=0?CL[c][2]:-1;
 function mvBase(r,a,pos,lg,pt){const x=r-AGEADJ(a)-(lg>=0?LGADJ[lg]:0)-(pos===0?3:0);const L=x>=64?(-9+Math.sqrt(81+4.8*(x-64)))/2.4:(x-64)/9;let v=Math.pow(10,L)*1000;if(a<=23&&pt>r)v*=1+(pt-r)*(a<=19?.03:.018);return v}
 function mvRound(v){if(v>=10000)return Math.round(v/500)*500;if(v>=1000)return Math.round(v/100)*100;if(v>=200)return Math.round(v/25)*25;return Math.max(10,Math.round(v/10)*10)}
-const mvDamp=v=>v<=0?0:1.2866*Math.pow(v,.94);
+const mvDamp=v=>{if(v<=0)return 0;const d=1.2866*Math.pow(v,.94);return d<=150000?d:d<=350000?150000+(d-150000)*.35:220000+(d-350000)*.15};
 function mv(p){return mvRound(mvDamp(mvBase(p.r,p.a,p.p,lgOf(p.c),p.pt)*p.mva))}
 const ovr=p=>Math.min(99,Math.round(p.r));
 const stars=pt=>clamp(Math.round((pt-45)/10*2)/2,.5,5);
@@ -3440,6 +3468,8 @@ function seasonEnd(S){
  lnSeasonEnd(S);
  // contracts
  try{boSettle(S,"Saisonende",true)}catch(e){}
+ /* v60: CPU-Vereine horten kein Geld – Überschuss über der Rücklage fließt in Infrastruktur */
+ for(let c=0;c<CL.length;c++){if(c===S.club||CL[c][2]<0)continue;const cr=S.cr[c];if(!cr||!cr.R)continue;const T=cr.R*.3;if(cr.bal>T)book(S,c,"inv",Math.round((cr.bal-T)*.6),null)}
  try{nrSeason(S);shirtSeason(S);hofCheck(S)}catch(e){}
  const leaving=[];for(const p of S.pl){if(p.c>=0&&p.ce<=S.season+1){if(p.c===S.club)leaving.push(p.n);doTransfer(S,p,-1,0,0,0)}}
  {const reps=[],cnt=new Map();for(const p of S.pl)if(p.c>=0)cnt.set(p.c,(cnt.get(p.c)||0)+1);for(let c=0;c<CL.length;c++)if(c!==S.club&&CL[c][2]>=0)reps.push([c,repOf(S,c)]);reps.sort((a,b)=>b[1]-a[1]);
@@ -3500,10 +3530,14 @@ function jobOffers(S){const r=repOf(S,S.club);const cs=CL.map((_,c)=>c).filter(c
 const PK=["n","c","p","a","r","pt","mva","w","ce","fm","ft","mo","inj","sus","ps","yc","st","tl","yt","pi","lg","fs","r0","rv","rh","dp","lp","rt","mr","bw","no","sc","ad","ln","no0","bp","nt","ic","ig","iu","nsq","ntf","tw","tt","jh","ka","rb","eg","hw","aw","ak","bo","wv","rk","nsg"];
 function ser(S){
  const o=Object.assign({},S);const keepN=S.mode==="h";o.pl=S.pl.map(p=>PK.map(k=>{let v=p[k];if(k==="n"&&!p.yt&&!keepN)return 0;if(k==="r"||k==="mva"||k==="r0")return v==null?v:Math.round(v*100)/100;if(k==="st")return[v.ap,v.g,v.a,v.gs,v.gn,v.mi,v.yc,v.rc,v.cg||0,v.eg||0,v.ta||0,v.tm||0,v.tA||0];if(k==="ft"||k==="mo")return Math.round(v);return v}));
+ /* v60: spaltenweise speichern – komprimiert deutlich besser */
+ const rows=o.pl,C={};PK.forEach((k,j)=>{if(k==="st"){for(let x=0;x<13;x++)C["st"+x]=rows.map(r=>r[j][x]);return}const c=rows.map(r=>r[j]===undefined?null:r[j]);C[k]=c.every(v=>v===null)?null:c});
+ o.pl=null;o.plc={n:rows.length,c:C};
  return JSON.stringify(o);
 }
 function deser(t){
  const o=typeof t==="string"?JSON.parse(t):t;useMode(o.mode==="h"?"h":"c");NAMES=null;TXV++;
+ if(o.plc){const C=o.plc.c,n=o.plc.n,rows=[];for(let i=0;i<n;i++)rows.push(PK.map(k=>k==="st"?[0,1,2,3,4,5,6,7,8,9,10,11,12].map(x=>C["st"+x]?C["st"+x][i]:0):C[k]?C[k][i]:null));o.pl=rows;delete o.plc}
  o.pl=o.pl.map((a,i)=>{const p={id:i,wm:-1,wg:null};PK.forEach((k,j)=>p[k]=a[j]);if(!p.yt&&!p.n)p.n=PD[p.pi][0];const s=p.st;p.st={ap:s[0],g:s[1],a:s[2],gs:s[3],gn:s[4],mi:s[5],yc:s[6],rc:s[7],cg:s[8]||0,eg:s[9]||0,ta:s[10]||0,tm:s[11]||0,tA:s[12]||0};if(p.lg===undefined)p.lg=null;return p});
  if(o.cr&&o.cr.length<CL.length){const n=o.cr.length;if(!o.lgm)o.lgm=CL0.slice(0,n);if(o.pend==null)o.pend=n;for(let c=n;c<CL.length;c++){o.cr.push({bal:0,R:0,fp:null});o.lgm.push(-1)}if(o.tb)for(let c=o.tb.length;c<CL.length;c++)o.tb.push({sp:0,s:0,u:0,n:0,tf:0,tg:0,pk:0,fo:""})}
  for(const p of o.pl)if(!p.nt)p.nt=ntGuess(o,p);
@@ -3591,7 +3625,16 @@ function setSlots(a){lsSet(LSI,JSON.stringify(a))}
 const newSlotId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function slotMeta(){const c=S.club;return{id:SLOT,mode:FM.modeOf(S),club:c,l:CL[c][2],mgr:S.mgr,season:S.season,week:S.week,day:S.day||0,pos:FM.posOf(S,c),bal:Math.round(S.cr[c].bal),tr:(S.trophies||[]).length,at:S.at||Date.now()}}
 function putMeta(m){const a=slots().filter(x=>x.id!==m.id);a.unshift(m);setSlots(a.sort((x,y)=>(y.at||0)-(x.at||0)))}
-function save(now){clearTimeout(svT);const go=()=>{if(!S||!SLOT||FM.modeOf(S)!==FM.curMode())return;S.at=Date.now();const t=LZ.pack(FM.ser(S));if(!lsSet(LSP+SLOT,t)&&Date.now()-qWarn>60000){qWarn=Date.now();toast("⚠️ Gerätespeicher voll – lösche alte Spielstände")}putMeta(slotMeta());lsSet("mp-last",SLOT);queueDb(t)};if(now)go();else svT=setTimeout(go,500)}
+/* v60: Speichern mit DEFLATE (asynchron, ~45 % kleiner), Fallback LZ; beim Verlassen der App wird synchron gesichert */
+let svSeq=0,svRaw=null;
+function svPut(t,id,meta){const del=JSON.parse(lsGet(LSD)||"[]");if(del.includes(id))return;if(!lsSet(LSP+id,t)&&Date.now()-qWarn>60000){qWarn=Date.now();toast("⚠️ Gerätespeicher voll – lösche alte Spielstände")}putMeta(meta);lsSet("mp-last",id);if(id===SLOT)queueDb(t)}
+function save(now){clearTimeout(svT);svT=null;const go=()=>{svT=null;if(!S||!SLOT||FM.modeOf(S)!==FM.curMode())return;S.at=Date.now();const raw=FM.ser(S),id=SLOT,meta=slotMeta(),seq=++svSeq;
+  if(!LZ.canD()){svRaw=null;svPut(LZ.pack(raw),id,meta);return}
+  svRaw={raw,id,meta,seq};LZ.packD(raw).then(t=>{if(seq!==svSeq)return;svRaw=null;svPut(t,id,meta)}).catch(()=>{if(seq!==svSeq)return;svRaw=null;svPut(LZ.pack(raw),id,meta)})};
+ if(now)go();else svT=setTimeout(go,500)}
+function saveFlush(){if(svT){clearTimeout(svT);svT=null;if(S&&SLOT&&FM.modeOf(S)===FM.curMode()){S.at=Date.now();svSeq++;svRaw=null;svPut(LZ.pack(FM.ser(S)),SLOT,slotMeta())}return}
+ if(svRaw){const r=svRaw;svRaw=null;svSeq++;svPut(LZ.pack(r.raw),r.id,r.meta)}}
+addEventListener("visibilitychange",()=>{if(document.hidden)saveFlush()});addEventListener("pagehide",saveFlush);
 function loadSlot(id){const t=lsGet(LSP+id);if(!t)return false;try{const s2=FM.deser(LZ.unpack(t));syncD();const mg=FM.migrate(s2);S=s2;SLOT=id;lsSet("mp-last",id);if(mg)setTimeout(()=>save(true),400);return true}catch(e){return false}}
 function delSlot(id){lsDel(LSP+id);setSlots(slots().filter(x=>x.id!==id));const d=JSON.parse(lsGet(LSD)||"[]");if(!d.includes(id)){d.push(id);lsSet(LSD,JSON.stringify(d))}if(SLOT===id){SLOT=null;S=null}cloudDel()}
 function migrateLegacy(){const t=lsGet(LS);if(!t||slots().some(x=>x.id==="mp"))return;try{const s2=FM.deser(t);FM.migrate(s2);const c=s2.club;if(lsSet(LSP+"mp",LZ.pack(FM.ser(s2)))){putMeta({id:"mp",club:c,l:CL[c][2],mgr:s2.mgr,season:s2.season,week:s2.week,day:s2.day||0,pos:FM.posOf(s2,c),bal:Math.round(s2.cr[c].bal),tr:(s2.trophies||[]).length,at:s2.at||Date.now()});lsDel(LS)}}catch(e){}}
