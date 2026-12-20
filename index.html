@@ -1048,6 +1048,13 @@ details.fold ul.clog{margin:0 14px 12px}
 .clh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}.clh b{font-size:15px;flex-basis:100%}.clh small{color:var(--mu);font-size:11.5px;font-weight:600}.clh .tag{order:-1}
 details.fold>summary>span small{display:block;margin:2px 0 0}
 .btn.nwr{white-space:nowrap}
+/* v67: Beträge selbst eingeben */
+.stp .v.amtb{background:none;border:0;color:inherit;font:inherit;font-size:22px;font-weight:900;padding:6px 4px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.stp .v.amtb i{font-style:normal;font-size:13px;opacity:.65}
+.stp .v.amtb:active{background:#ffffff10}
+.amtrow{display:flex;align-items:center;gap:8px}
+.amtrow input{flex:1;min-width:0;height:46px;border-radius:12px;border:1.5px solid var(--acc,#2ee6a8);background:#0b1324;color:#fff;font:inherit;font-size:22px;font-weight:800;text-align:center;padding:0 10px}
+.amtrow span{font-size:14px}.amtrow .btn{height:46px;min-width:58px}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -3869,6 +3876,12 @@ if(typeof module!=="undefined")module.exports=FM;
 <script>/* Versionsprotokoll – neuester Eintrag oben. Bei jeder neuen Version hier ergänzen (kurze Stichpunkte, Sicht des Spielers).
    build_web.py liest die Versionsnummer aus dem ersten Eintrag. */
 const CLOG=[
+ {v:"v67",d:"20.12.2026",t:"Beträge eintippen & Halbzeit-Fix",i:[
+  "Gehalt, Ablöseangebot und Transferlisten-Preis lassen sich jetzt eintippen: auf den Betrag zwischen − und ＋ tippen",
+  "Eingabe in Mio € (z. B. 2,5) oder mit „T“ für Tausend (z. B. 850 T); darunter siehst du sofort, was übernommen wird",
+  "Halbzeit: Das Spiel läuft nicht mehr von selbst weiter – auch nicht nach „Bis zur Halbzeit vorspulen“, Gegner-Infos oder Statistik",
+  "✕ im Halbzeit-Menü startet nicht mehr die 2. Halbzeit, sondern blendet das Menü aus; ▶ holt es zurück",
+  "Die 2. Halbzeit (und die Verlängerung) startet nur noch über den Start-Button"]},
  {v:"v66",d:"20.12.2026",t:"Einstellungen & Versionsprotokoll",i:[
   "⚙️ oben rechts neben dem Kontostand: Einstellungen & Infos",
   "Spielstände, Backups, Stadionklang, Menümusik und Lautstärke sind jetzt dort statt unter „Verein“",
@@ -4747,7 +4760,7 @@ function rClog(){const it=e=>`<ul class="clog">${e.i.map(x=>`<li>${esc(x)}</li>`
 function openSettings(){openSheet(rSettings)}
 function openSheet(fn,xa){sheetFn=fn;SHX=xa||null;const el=$("#sheetWrap");el.innerHTML=`<div class="scrim" data-a="scrim"><div class="shw"><button class="xcl" data-a="sheetX" aria-label="Schließen">✕</button><div class="sheet" id="sheet">${fn()}</div></div></div>`;el.hidden=false}
 function reSheet(){if(sheetFn&&!$("#sheetWrap").hidden){const sc=$("#sheet").scrollTop;$("#sheet").innerHTML=sheetFn();$("#sheet").scrollTop=sc}}
-function closeSheet(){$("#sheetWrap").hidden=true;$("#sheetWrap").innerHTML="";sheetFn=null;NG=null;SHX=null}
+function closeSheet(){$("#sheetWrap").hidden=true;$("#sheetWrap").innerHTML="";sheetFn=null;NG=null;SHX=null;AMT=null}
 let NG=null,OFC=null;
 function formChart(p){
  const f=p.fm.slice(-10),W=320,H=130,pl=26,pr=10,pt=10,pb=22;if(!f.length)return`<div class="empty-st sm">Noch keine Noten – die Formkurve entsteht mit den ersten Einsätzen.</div>`;
@@ -4802,7 +4815,7 @@ function playerHtml(id){
  else if(own){if(NG&&NG.id===id&&NG.step==="ren")h+=contractUI(p,true);else h+=`<div class="row wrap pact" style="gap:8px"><button class="btn grow" data-a="renew" data-v="${id}">✍️ Verlängern</button>${FM.lnCanRecall(S,p)?`<button class="btn grow" data-a="lnRecall" data-v="${id}">↩️ Zurückholen</button>`:""}</div>`}
  else if(mine){
   if(NG&&NG.id===id&&NG.step==="ren")h+=contractUI(p,true);
-  else if(NG&&NG.id===id&&NG.step==="tl"){const v=NG.price;h+=`<div class="card"><div class="h2">Preis für Transferliste</div><div class="stp"><button class="btn" data-a="tlStep" data-v="-1">−</button><div class="v">${money(v)}</div><button class="btn" data-a="tlStep" data-v="1">＋</button></div><button class="btn pri full" style="margin-top:10px" data-a="tlSet" data-v="${id}">Auf die Transferliste</button></div>`}
+  else if(NG&&NG.id===id&&NG.step==="tl"){const v=NG.price;h+=`<div class="card"><div class="h2">Preis für Transferliste</div>${amtStp("price","tlStep")}<button class="btn pri full" style="margin-top:10px" data-a="tlSet" data-v="${id}">Auf die Transferliste</button></div>`}
   else if(NG&&NG.id===id&&NG.step==="lno")h+=lnOutUI(p);
   else h+=`<div class="row wrap pact" style="gap:8px"><button class="btn grow" data-a="renew" data-v="${id}">✍️ Verlängern</button><button class="btn grow" data-a="lnOut" data-v="${id}">🔁 Verleihen</button>${p.tl?`<button class="btn grow" data-a="tlOff" data-v="${id}">Von Liste (${money(p.tl,1)})</button>`:`<button class="btn grow" data-a="tlOn" data-v="${id}">🏷️ Transferliste</button>`}<button class="btn red grow" data-a="release" data-v="${id}">Auflösen</button></div>`;
  }else{
@@ -4856,10 +4869,33 @@ function lnOutUI(p){const r=FM.lnOffers(S,p);if(!r.ok)return`<div class="msg bad
 function lnInUI(p){const r=FM.lnInDeals(S,p);if(!r.ok)return`<div class="msg bad">${esc(r.tx)}</div><button class="btn full" data-a="ngCancel">Zurück</button>`;
  const nm={plain:"Leihe",opt:"Leihe + Kaufoption",obl:"Leihe + Kaufpflicht"},ds={plain:"Er spielt bis Saisonende bei dir und geht danach zurück.",opt:"Du kannst ihn bis Saisonende fest verpflichten – musst aber nicht.",obl:"Zum Saisonende wechselt er automatisch fest zu dir."};
  return`<div class="card"><div class="h2">🔁 Leihe von ${esc(CL[p.c][0])}</div><div class="xs mu" style="margin:-4px 0 8px">Bei dir: <b style="color:var(--tx)">${FM.ROLEN[r.role]}</b> · Gehalt ${money(p.w,1)}/Jahr${r.d[0].ws<1?` – ${esc(CL[p.c][1])} zahlt die Hälfte`:""}</div>${r.d.map(d=>`<div class="lnd ${d.dis?"dis":""}"><div class="grow"><b>${nm[d.k]}</b><small>${ds[d.k]}</small><small>Leihgebühr <b>${d.fee?money(d.fee,1):"keine"}</b>${d.opt?` · Option <b>${money(d.opt,1)}</b>`:""}${d.obl?` · Pflicht <b>${money(d.obl,1)}</b> + 8 %`:""}</small>${d.dis?`<small class="neg">${esc(d.dis)}</small>`:""}</div><button class="btn sm ${d.k==="plain"?"pri":""}" data-a="lnInDo" data-v="${p.id}" data-k="${d.k}" ${d.dis?"disabled":""}>Abschließen</button></div>`).join("")}<button class="btn full ghost" style="margin-top:8px" data-a="ngCancel">Abbrechen</button></div>`}
+/* v67: Beträge (Gehalt, Ablöse, Transferliste) selbst eintippen */
+let AMT=null;
+const AMTK={w:{min:30,max:99990,lab:"pro Jahr"},fee:{min:50,max:999000,lab:"Ablöse"},price:{min:50,max:999000,lab:"Preis"}};
+function amtStr(k){const m=k/1000;return(Math.round(m*1000)/1000).toString().replace(".",",")}
+function amtRnd(k){return k<1000?Math.round(k):k<10000?Math.round(k/10)*10:k<100000?Math.round(k/100)*100:Math.round(k/1000)*1000}
+function amtParse(str){let t=String(str||"").toLowerCase().replace(/€|eur(o)?/g,"").replace(/\s+/g,"");if(!t)return null;
+ let u=0;const mu=t.match(/(mio\.?|millionen|million|mi|m)$/),tu=t.match(/(tsd\.?|tausend|t|k)$/);if(mu){u=1000;t=t.slice(0,-mu[0].length)}else if(tu){u=1;t=t.slice(0,-tu[0].length)}
+ if(!/^[0-9.,]+$/.test(t))return null;
+ if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"").replace(",",".");else if(t.includes(","))t=(t.match(/,/g).length>1?t.replace(/,/g,""):t.replace(",","."));else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
+ const n=parseFloat(t);if(!isFinite(n)||n<=0)return null;
+ return u?n*u:n>=1000?n/1000:n*1000}
+function amtVal(k){return k==="w"?NG.w:k==="fee"?NG.fee:NG.price}
+function amtStp(k,stA){const v=amtVal(k);if(AMT&&AMT.k===k&&NG&&AMT.id===NG.id)return`<div class="amtrow"><input id="amtIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${amtStr(v)}" aria-label="Betrag in Mio €"><span class="mu b">Mio €</span><button class="btn pri" data-a="amtOk">OK</button></div><div class="xs mu" id="amtPv" style="margin-top:5px;text-align:center">= ${money(v)} ${AMTK[k].lab} · z. B. „2,5“ oder „850 T“</div>`;
+ return`<div class="stp"><button class="btn" data-a="${stA}" data-v="-1">−</button><button class="v amtb" data-a="amtEd" data-v="${k}" aria-label="Betrag selbst eingeben">${money(v)}<i>✏️</i></button><button class="btn" data-a="${stA}" data-v="1">＋</button></div>`}
+function amtPv(){const i=$("#amtIn"),pv=$("#amtPv");if(!i||!pv||!AMT)return;const c=AMTK[AMT.k],n=amtParse(i.value);
+ if(n==null){pv.textContent=i.value.trim()?"⚠️ Kein gültiger Betrag":"Betrag in Mio € eingeben, z. B. 2,5";return}const r=amtRnd(Math.min(c.max,Math.max(c.min,n)));pv.textContent=`= ${money(r)} ${c.lab}${r!==amtRnd(n)?` (${n<c.min?"Minimum":"Maximum"})`:""}`}
+function amtCommit(){if(!AMT)return true;const i=$("#amtIn"),k=AMT.k;if(!i||!NG){AMT=null;return true}const raw=i.value.trim();
+ if(raw===amtStr(amtVal(k))||!raw){AMT=null;return true}
+ const n=amtParse(raw);if(n==null){toast("⚠️ Bitte einen Betrag eingeben, z. B. 2,5 (Mio) oder 850 T");i.focus();return false}
+ const c=AMTK[k],v=amtRnd(Math.min(c.max,Math.max(c.min,n)));if(k==="w")NG.w=v;else if(k==="fee")NG.fee=v;else NG.price=v;AMT=null;return true}
+function amtFocus(){const i=$("#amtIn");if(!i)return;i.focus();try{i.setSelectionRange(0,i.value.length)}catch(e){}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="amtIn")amtPv()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="amtIn"){e.preventDefault();if(amtCommit())reSheet()}});
 function stepVal(v,d){const s=v<1000?50:v<5000?250:v<20000?500:v<60000?1000:2500;return Math.max(0,v+d*s)}
-function feeUI(p){return`<div class="card"><div class="h2">Ablöseangebot an ${esc(CL[p.c][0])}</div><div class="stp"><button class="btn" data-a="feeStep" data-v="-1">−</button><div class="v">${money(NG.fee)}</div><button class="btn" data-a="feeStep" data-v="1">＋</button></div><div class="row" style="gap:6px;margin-top:8px">${[-10,-5,5,10].map(v=>`<button class="btn sm grow" data-a="feePct" data-v="${v}">${v>0?"+":"−"}${Math.abs(v)} %</button>`).join("")}</div><div class="row sp xs mu" style="margin:8px 0 10px"><span>Marktwert ${money(FM.mv(p))}</span><span>Dein Konto ${money(S.cr[S.club].bal)}</span></div><button class="btn sm full ${NG.wv?"gold":""}" data-a="feeWv">${NG.wv?"✓ ":""}🤝 ${FM.WVP} % Weiterverkaufsbeteiligung anbieten</button><div class="xs mu" style="margin:4px 0 10px">${NG.wv?`Der Verein verlangt dafür rund 8 % weniger Ablöse. Verkaufst du ihn später, gehen ${FM.WVP} % der Ablöse an ${esc(CL[p.c][1])}.`:"Senkt die Ablöse – dafür bekommt der Verein bei einem späteren Verkauf einen Anteil."}</div><div class="row" style="gap:8px"><button class="btn grow" data-a="ngCancel">Abbrechen</button><button class="btn pri grow" data-a="bidSend" data-v="${p.id}">Angebot senden</button></div>${NG.cnt?`<button class="btn gold full" style="margin-top:8px" data-a="bidCnt" data-v="${p.id}">Forderung ${money(NG.cnt)} annehmen</button>`:""}</div>`}
+function feeUI(p){return`<div class="card"><div class="h2">Ablöseangebot an ${esc(CL[p.c][0])}</div>${amtStp("fee","feeStep")}<div class="row" style="gap:6px;margin-top:8px">${[-10,-5,5,10].map(v=>`<button class="btn sm grow" data-a="feePct" data-v="${v}">${v>0?"+":"−"}${Math.abs(v)} %</button>`).join("")}</div><div class="row sp xs mu" style="margin:8px 0 10px"><span>Marktwert ${money(FM.mv(p))}</span><span>Dein Konto ${money(S.cr[S.club].bal)}</span></div><button class="btn sm full ${NG.wv?"gold":""}" data-a="feeWv">${NG.wv?"✓ ":""}🤝 ${FM.WVP} % Weiterverkaufsbeteiligung anbieten</button><div class="xs mu" style="margin:4px 0 10px">${NG.wv?`Der Verein verlangt dafür rund 8 % weniger Ablöse. Verkaufst du ihn später, gehen ${FM.WVP} % der Ablöse an ${esc(CL[p.c][1])}.`:"Senkt die Ablöse – dafür bekommt der Verein bei einem späteren Verkauf einen Anteil."}</div><div class="row" style="gap:8px"><button class="btn grow" data-a="ngCancel">Abbrechen</button><button class="btn pri grow" data-a="bidSend" data-v="${p.id}">Angebot senden</button></div>${NG.cnt?`<button class="btn gold full" style="margin-top:8px" data-a="bidCnt" data-v="${p.id}">Forderung ${money(NG.cnt)} annehmen</button>`:""}</div>`}
 function contractUI(p,renew){const d=FM.demand(S,p,renew);NG.ak=0;if(NG.bo==null)NG.bo="";const cf=FM.conF(S,p,NG.ak,NG.bo);if(NG.w==null){NG.w=renew?Math.max(p.w,Math.round(d.w*cf*.9/10)*10):Math.round(d.w*cf*.9/10)*10;NG.y=Math.min(d.yMax,Math.max(d.yMin,3))}const hint=FM.mvRound(d.w*cf),mvv=FM.mv(p),star=FM.isStar(p);
- return`<div class="card"><div class="h2">${renew?"Vertragsverlängerung":NG.pre?`Vorvertrag · ablösefrei ab Sommer ${S.season+1}`:"Vertragsangebot"}</div><div class="msg" style="margin-top:0">💬 Berater: ${esc(ln(p.n))} erwartet ca. <b>${money(hint)}</b> pro Jahr, am liebsten ${d.yMin===d.yMax?`${d.yMin} Jahr${d.yMin>1?"e":""}`:`${d.yMin}–${d.yMax} Jahre`} Laufzeit.</div><div class="sm mu">Jahresgehalt ${renew?`(aktuell ${money(p.w)})`:""}</div><div class="stp"><button class="btn" data-a="wStep" data-v="-1">−</button><div class="v">${money(NG.w)}</div><button class="btn" data-a="wStep" data-v="1">＋</button></div><div class="row" style="gap:6px;margin-top:8px">${[-10,-5,5,10].map(v=>`<button class="btn sm grow" data-a="wPct" data-v="${v}">${v>0?"+":"−"}${Math.abs(v)} %</button>`).join("")}</div><div class="sm mu" style="margin-top:8px">Laufzeit</div><div class="seg sm" style="margin-top:4px">${[1,2,3,4,5].map(y=>`<button data-a="yr" data-v="${y}" class="${NG.y===y?"on":""}">${y} J. (bis ${S.season+(NG.pre?1:0)+y})</button>`).join("")}</div>${conClauses(p,star,mvv)}<div class="row" style="gap:8px"><button class="btn grow" data-a="ngCancel">Abbrechen</button><button class="btn pri grow" data-a="conSend" data-v="${p.id}">Angebot machen</button></div>${NG.cw?`<button class="btn gold full" style="margin-top:8px" data-a="conCnt" data-v="${p.id}">Forderung ${money(NG.cw)} annehmen</button>`:""}</div>`}
+ return`<div class="card"><div class="h2">${renew?"Vertragsverlängerung":NG.pre?`Vorvertrag · ablösefrei ab Sommer ${S.season+1}`:"Vertragsangebot"}</div><div class="msg" style="margin-top:0">💬 Berater: ${esc(ln(p.n))} erwartet ca. <b>${money(hint)}</b> pro Jahr, am liebsten ${d.yMin===d.yMax?`${d.yMin} Jahr${d.yMin>1?"e":""}`:`${d.yMin}–${d.yMax} Jahre`} Laufzeit.</div><div class="sm mu">Jahresgehalt ${renew?`(aktuell ${money(p.w)})`:""}</div>${amtStp("w","wStep")}<div class="row" style="gap:6px;margin-top:8px">${[-10,-5,5,10].map(v=>`<button class="btn sm grow" data-a="wPct" data-v="${v}">${v>0?"+":"−"}${Math.abs(v)} %</button>`).join("")}</div><div class="sm mu" style="margin-top:8px">Laufzeit</div><div class="seg sm" style="margin-top:4px">${[1,2,3,4,5].map(y=>`<button data-a="yr" data-v="${y}" class="${NG.y===y?"on":""}">${y} J. (bis ${S.season+(NG.pre?1:0)+y})</button>`).join("")}</div>${conClauses(p,star,mvv)}<div class="row" style="gap:8px"><button class="btn grow" data-a="ngCancel">Abbrechen</button><button class="btn pri grow" data-a="conSend" data-v="${p.id}">Angebot machen</button></div>${NG.cw?`<button class="btn gold full" style="margin-top:8px" data-a="conCnt" data-v="${p.id}">Forderung ${money(NG.cw)} annehmen</button>`:""}</div>`}
 function conClauses(p,star,mvv){const bo=[["","Keine"],["e","Einsatz"]].concat(p.p?[["g","Tore/Vorlagen"]]:[]).concat([["m","Titel"]]);
  return`<div class="ctcb"><div class="sm mu">💸 Leistungsprämie</div><div class="seg sm" style="margin-top:4px">${bo.map(([k,n])=>`<button data-a="conBo" data-v="${k}" class="${NG.bo===k?"on":""}">${n}</button>`).join("")}</div>${NG.bo?`<div class="xs mu" style="margin-top:4px">${money(FM.boVal(p,NG.w,NG.bo),1)} ${NG.bo==="e"?"pro Pflichtspiel-Einsatz":NG.bo==="g"?"pro Tor oder Vorlage":"pro gewonnenem Titel"} – dafür ${NG.bo==="m"?6:10} % weniger Grundgehalt. Abgerechnet wird monatlich.</div>`:`<div class="xs mu" style="margin-top:4px">Mit Prämie akzeptiert er ein niedrigeres Grundgehalt.</div>`}</div>`}
 function ctcCard(p){if(p.c<0&&!p.rk)return"";const L=[];
@@ -4958,7 +4994,9 @@ const ACT={
  watch:v=>{const id=+v,i=S.watch.indexOf(id);if(i>=0)S.watch.splice(i,1);else S.watch.push(id);save();reSheet()},
  bidStart:v=>{const p=P(+v);NG={id:p.id,step:"fee",fee:FM.mvRound(FM.mv(p))};reSheet()},
  feeStep:v=>{NG.fee=FM.mvRound(stepVal(NG.fee,+v));reSheet()},
- ngCancel:()=>{const id=NG&&NG.id;NG={id,msg:null};reSheet()},
+ ngCancel:()=>{const id=NG&&NG.id;NG={id,msg:null};AMT=null;reSheet()},
+ amtEd:v=>{if(!NG)return;AMT={k:v,id:NG.id};reSheet();amtFocus()},
+ amtOk:()=>{if(amtCommit())reSheet()},
  feeWv:()=>{NG.wv=!NG.wv;NG.cnt=null;reSheet()},
  bidSend:v=>{const p=P(+v),r=FM.bid(S,p,NG.fee,{wv:NG.wv});NG.msg=r.tx;NG.cls=r.r==="acc"?"ok":r.r==="cnt"?"cnt":"bad";if(r.r==="acc"){NG.step="con";NG.w=null}else if(r.r==="cnt")NG.cnt=r.cnt;else if(r.r==="rej"&&/bricht/.test(r.tx))NG.step=null;save();reSheet()},
  bidCnt:v=>{NG.fee=NG.cnt;NG.cnt=null;ACT.bidSend(v)},
@@ -5000,7 +5038,7 @@ const ACT={
  lastRep:()=>showMatchRep(S.last),
  newGame:()=>{closeSheet();showTitle(true)},toSlots:()=>{closeSheet();showTitle()},
 };
-document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const f=ACT[el.dataset.a]||LACT[el.dataset.a]||TACT[el.dataset.a];if(f){f(el.dataset.v,el,e)}});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const f=ACT[el.dataset.a]||LACT[el.dataset.a]||TACT[el.dataset.a];if(f){if(AMT&&el.dataset.a!=="amtOk"&&el.dataset.a!=="amtEd"&&!amtCommit())return;f(el.dataset.v,el,e)}});
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.a==="tks"){const k=el.dataset.k;TK[k]=k==="so"?el.value:+el.value;TK.n=50;render.keep=true;render();return}if(el.dataset&&el.dataset.a==="tfs"){const k=el.dataset.k;TF[k]=k==="sort"||k==="nat"?el.value:+el.value;TF.n=40;render.keep=true;render()}});
 let tlRaf=0;window.addEventListener("scroll",()=>{if(tlRaf)return;tlRaf=requestAnimationFrame(()=>{tlRaf=0;tlFit()})},{passive:true});window.addEventListener("resize",()=>tlFit(true));
 let qT=null;document.addEventListener("input",e=>{if(e.target.id==="q"){TF.q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const pos=e.target.selectionStart;render.keep=true;render();const q=$("#q");if(q){q.focus();q.setSelectionRange(pos,pos)}},250)}});
@@ -5448,9 +5486,9 @@ const PACT={};PACT.press=()=>openPress();
 PACT.pAns=v=>{if(!PC||PC.view!=="q")return;FM.pressAnswer(S,PC,+v);PC.view="r";save();reSheet();$("#sheet").scrollTop=0};
 PACT.pNext=()=>{if(!PC)return;PC.view=PC.i<PC.qs.length?"q":"s";reSheet();$("#sheet").scrollTop=0};
 PACT.pDone=()=>{PC=null;closeSheet();go("buero")};PACT.aftDone=()=>{closeSheet();go("buero")};
-function loop(){if(!LV)return;clearTimeout(LV.t);if(LV.paused||LV.busy||LV.M.done||LV.after||LV.fsB)return;LV.t=setTimeout(tick,SPD[LV.speed])}
+function loop(){if(!LV)return;clearTimeout(LV.t);if(LV.paused||LV.htOpen||LV.busy||LV.M.done||LV.after||LV.fsB)return;LV.t=setTimeout(tick,SPD[LV.speed])}
 function tick(){
- if(!LV||LV.paused||LV.busy)return;const M=LV.M;FM.step(S,M,false);
+ if(!LV||LV.paused||LV.htOpen||LV.busy)return;const M=LV.M;FM.step(S,M,false);
  const nev=M.ev.slice(LV.seen);LV.seen=M.ev.length;let n=0;
  for(const e of nev){const sc=scene(e);if(!sc)continue;if(sc.nb){nbLine(sc);continue}LV.q.push(sc);n++}
  if(!n&&!M.done&&!M.pause&&!M.need&&M.min-LV.lastFill>=LV.gap&&!M.sto){const f=filler();if(f){if(f.flow){const q=LV.pq||(LV.pq=[]);if(q.length<3)q.push(f.flow)}else nbLine(f);LV.lastFill=M.min;LV.gap=3+Math.floor(Math.random()*4)}}
@@ -5484,7 +5522,7 @@ function lvSkipHT(){if(!LV)return;endReplay();const M=LV.M,T=LV.me;if(M.done||(M
  const sub=()=>{if(M.need){const nd=M.need;M.need=null;const b=FM.canSub(T)?FM.benchFor(S,T,nd.e.st,nd.e.sp)[0]:null;if(b)FM.doSub(S,M,T,nd.e,b.id);else{T.on=T.on.filter(x=>x!==nd.e);nd.e.on=0}}};sub();
  M.pause=null;const from=LV.seen;let k=0;while(!M.done&&(M.half||1)<2&&k++<300){FM.step(S,M,true);sub();M.pause=null}
  for(const e of M.ev.slice(from)){if(!["goal","pmiss","yr","rc","inj","sub","cap"].includes(e.t))continue;const sc=scene(e);if(sc)LV.hist.unshift({m:sc.m||lbl(e),h:sc.sum||sc.lines.map(l=>l.t).join(" "),c:sc.cls||""})}
- LV.hist.unshift({m:"½⏭",h:"Bis zur Halbzeit simuliert.",c:""});sfx("wht");LV.seen=M.ev.length;rvAll();LV.com=[{t:`½⏭ Halbzeit – <b>${M.h.g}:${M.a.g}</b>.`,c:"big"}];const el=$("#lvCom");if(el)el.innerHTML=LV.com.map(x=>`<div class="cl ${x.c} new">${x.t}</div>`).join("");rLiveDyn();LV.paused=false;setTimeout(()=>{if(LV&&!LV.htOpen)openHT()},300)}
+ LV.hist.unshift({m:"½⏭",h:"Bis zur Halbzeit simuliert.",c:""});sfx("wht");LV.seen=M.ev.length;rvAll();LV.com=[{t:`½⏭ Halbzeit – <b>${M.h.g}:${M.a.g}</b>.`,c:"big"}];const el=$("#lvCom");if(el)el.innerHTML=LV.com.map(x=>`<div class="cl ${x.c} new">${x.t}</div>`).join("");LV.paused=true;LV.brk="ht";rLiveDyn();setTimeout(()=>{if(LV&&!LV.htOpen&&!LV.M.done)openHT()},300)}
 function lbl(e){return e.mx?`${e.mi}+${e.mx}'`:`${e.mi}'`}
 function playScene(sc,cb){
  if(LV.fs){clearSteps();LV.fs=0;LV.fsB=0;runBack();if(LV.spc&&LV.spc.t!=="ko")LV.spc=null}
@@ -5590,10 +5628,10 @@ function tgtAll(now){
 function mvStart(){if(!LV)return;cancelAnimationFrame(LV.raf);LV.lt=0;LV.raf=requestAnimationFrame(mvFrame)}
 function mvFrame(t){if(!LV)return;LV.raf=requestAnimationFrame(mvFrame);const pitch=$("#lvPitch");if(!pitch)return;
  const dt=LV.lt?Math.min(.05,(t-LV.lt)/1000):0;LV.lt=t;if(!dt)return;
- if(LV.paused&&!LV.busy&&!LV.fs)return;
+ if((LV.paused||LV.htOpen)&&!LV.busy&&!LV.fs)return;
  const W=LV.pw||pitch.clientWidth,H=LV.ph||pitch.clientHeight;if(!W||!H)return;
  if(LV.rp){rpFrame(t,W,H);camFrame(dt,W,H);return}
- if(!LV.busy&&!LV.fs&&!LV.M.done&&!LV.paused){if(LV.pq&&LV.pq.length&&!LV.ba.fl&&LV.ba.hold!=null&&!LV.spc)flowEv(LV.pq.shift());else if(t>=(LV.na||0))flowAct(t)}
+ if(!LV.busy&&!LV.fs&&!LV.M.done&&!LV.paused&&!LV.htOpen){if(LV.pq&&LV.pq.length&&!LV.ba.fl&&LV.ba.hold!=null&&!LV.spc)flowEv(LV.pq.shift());else if(t>=(LV.na||0))flowAct(t)}
  if(LV.fs&&!LV.busy&&t-(LV.btEnd||0)>2500){LV.fs=0;LV.fsB=0;if(LV.spc&&LV.spc.t!=="ko")LV.spc=null;runBack();loop()}
  const tg=tgtAll(t),f=SF[LV.speed],fast=LV.cnt&&LV.cnt.u>t,tau=(fast?.24:.42)*f,cap=(fast?88:62)/f*W/100,ka=1-Math.exp(-dt/.11),ids=Object.keys(tg);
  const spd=LV.spd||(LV.spd={}),sw=LV.spc?.35:1;
@@ -6143,7 +6181,7 @@ function lvDrop(src,dst){if(!LV||LV.M.done)return;const T=LV.me,M=LV.M,[sk,sv]=s
  const ne=T.on[T.on.length-1];ne.k=out.k;LV.seen=M.ev.length;toast(`🔁 ${P(inId).n} kommt für ${P(out.id).n}${FM.foreign(P(inId),ne.sp)?` · ⚠️ fremde Position ${FM.DP[ne.sp]}`:""}`);LV.hist.unshift({m:lbl({mi:M.min,mx:M.sto?M.x:0}),h:`🔁 Dein Wechsel: ${N(inId)} kommt für ${N(out.id)}.`,c:"u"});
  if(LV.injWait){LV.injWait=false;LV.pend=null;lvClose();LV.paused=false;loop()}rLiveDyn();if(LV.luOpen||LV.htOpen){LV.lus={};luRender()}else LV.pend=null}
 const LACT={
- lvPause:()=>{if(LV.M.done)return;LV.paused=!LV.paused;rLiveDyn();if(!LV.paused)loop()},
+ lvPause:()=>{if(LV.M.done)return;if(LV.htOpen){openBrk();return}LV.paused=!LV.paused;rLiveDyn();if(!LV.paused)loop()},
  lvSkip:()=>{if(LV&&LV.busy)LV.skip=true},
 lvCam:()=>{CAMON=!CAMON;try{localStorage.setItem("mp_cam2",CAMON?"1":"0")}catch(e){}const b=$("#lvCamB");if(b)b.classList.toggle("off",!CAMON);toast(CAMON?"🎥 TV-Kamera an – zoomt bei Angriffen mit":"🎥 TV-Kamera aus – immer ganzes Spielfeld")},
 lvRpSkip:()=>endReplay(),
@@ -6165,13 +6203,13 @@ lvRpSkip:()=>endReplay(),
   luRender()},
  lvLuOk:()=>{LV.pend=null;lvClose();if(LV.htOpen){openBrk();return}if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
  lvOp:v=>{const O=opT(),e=O.all.find(x=>x.id===+v);if(!e)return;const p=P(e.id),g=FM.gradeNow(LV.M,O,e);LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);rLiveDyn();lvSheet(`<div class="grab"></div><div class="ph">${av(p,"l")}<div class="grow"><h3 style="margin:0 0 4px">${esc(p.n)}${O.cap===e.id?' <i class="capb">C</i>':""}</h3><div class="sub">${cb(O.c,"s")} ${esc(CL[O.c][0])} · ${spC(e)} · ${p.a} J.</div></div>${ovrC(p.r)}</div><div class="rxs" style="grid-template-columns:1fr 1fr 1fr;animation:none"><div><small>Note bisher</small><b>${gtxt(g)}</b></div><div><small>Tore / Vorl.</small><b>${RV("g",e.id)} / ${RV("a",e.id)}</b></div><div><small>Fitness</small><b>${Math.round(Math.max(0,FM.ftNow(e)))} %</b></div></div><button class="btn pri full" style="margin-top:12px;height:46px" data-a="lvOpOk">Weiter ▶</button>`)},
- lvOpOk:()=>{lvClose();if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
+ lvOpOk:()=>{if(LV.htOpen){openBrk();return}lvClose();if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
  bnTog:v=>{UIB[v]=!UIB[v];try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}if(v==="lv"&&LV)rLiveDyn();else{render.keep=true;render()}},
  lvSkipAll:()=>lvSkipAll(),lvSkipHT:()=>lvSkipHT(),
  lvLog:()=>{LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);lvSheet(`<div class="grab"></div><h3>📜 Liveticker</h3><div class="tkt"><div><b>Kleiner Ticker unten</b><div class="xs mu">Ersetzt die Spielerleiste unter dem Feld</div></div><button class="tgl ${UIB.tk?"on":""}" data-a="lvTkTog" aria-label="Kleiner Ticker unten an oder aus"><i></i></button></div>${LV.hist.map(x=>`<div class="tk ${x.c||""}" style="font-size:14px"><span class="m">${x.m}</span><span>${x.h}</span></div>`).join("")}<button class="btn full" style="margin-top:10px" data-a="lvResume">Weiter</button>`)},
  lvSpd:v=>{LV.speed=+v;rLive();if(!LV.paused)loop()},
  lvScrim:(v,el,e)=>{if(e.target===el&&!LV.M.need&&!LV.lock){lvClose();if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}}},
- lvX:()=>{const w=$("#lvSheet"),sc=w.querySelector(".scrim");if(LV.htOpen&&!w.querySelector("[data-a=lvHTgo]")&&!LV.M.need){openBrk();return}if((sc&&sc.dataset.a==="noop")||LV.M.need||LV.lock){const d=w.querySelector("[data-xdef]")||w.querySelector(".sheet .btn.gold,.sheet .btn.pri")||w.querySelector(".sheet .btn.red");if(d){d.click();return}}lvClose();if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}},
+ lvX:()=>{const w=$("#lvSheet"),sc=w.querySelector(".scrim");if(LV.htOpen&&!LV.M.need){if(w.querySelector("[data-a=lvHTgo]")){lvClose();rLiveDyn();toast(`⏸️ ${LV.brk==="et"?"Pause vor der Verlängerung":"Halbzeitpause"} – mit ▶ geht's zurück ins Menü`)}else openBrk();return}if((sc&&sc.dataset.a==="noop")||LV.M.need||LV.lock){const d=w.querySelector("[data-xdef]")||w.querySelector(".sheet .btn.gold,.sheet .btn.pri")||w.querySelector(".sheet .btn.red");if(d){d.click();return}}lvClose();if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}},
  lvPl:v=>{const e=LV.me.on.find(x=>x.id===+v);if(!e)return;LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);rLiveDyn();openLvPl(e)},
  lvTalk:(v,el)=>{const e=LV.me.on.find(x=>x.id===+v);if(!e)return;const r=FM.talk(S,LV.M,LV.me,e,el.dataset.k);LV.seen=LV.M.ev.length;if(!r.ok){toast(r.tx);return}
   LV.rx[e.id]=r;LV.bub[e.id]={t:`${r.emo} ${r.q}`,u:Date.now()+4500};LV.hist.unshift({m:LV.htOpen?(LV.brk==="et"?"VL":"HZ"):lbl({mi:LV.M.min,mx:LV.M.sto?LV.M.x:0}),h:`${r.kind==="mot"?"💪":r.kind==="lob"?"👏":"☝️"} ${N(e.id)}: „${esc(r.q)}“ ${r.emo}`,c:"u"});
@@ -6190,7 +6228,7 @@ lvRpSkip:()=>endReplay(),
  lvTiT:(v,el)=>{const T=LV.me,k=el.dataset.k;T.ti=Object.assign({},FM.TI0,T.ti||{});T.ti[k]=T.ti[k]?0:1;tacSheet()},
  lvTacOk:()=>{toast(`Taktik: ${FM.TAC[LV.me.tac].n}`);lvClose();if(LV.htOpen){openBrk();return}if(LV.wasRun){LV.wasRun=false;LV.paused=false;loop()}rLiveDyn()},
  lvStats:()=>{const M=LV.M,ps=M.pos[0]+M.pos[1]?Math.round(M.pos[0]/(M.pos[0]+M.pos[1])*100):50;LV.wasRun=!LV.paused;LV.paused=true;clearTimeout(LV.t);lvSheet(`<div class="grab"></div><h3>Statistik</h3><div class="stat3"><div class="l">${LV.sc[0]}</div><div class="k">Tore</div><div class="r">${LV.sc[1]}</div><div class="l">${f1(M.h.xg)}</div><div class="k">xG</div><div class="r">${f1(M.a.xg)}</div><div class="l">${M.h.sh}</div><div class="k">Schüsse</div><div class="r">${M.a.sh}</div><div class="l">${M.h.bc||0}</div><div class="k">Großchancen</div><div class="r">${M.a.bc||0}</div><div class="l">${M.h.sot}</div><div class="k">aufs Tor</div><div class="r">${M.a.sot}</div><div class="l">${ps}%</div><div class="k">Ballbesitz</div><div class="r">${100-ps}%</div><div class="l">${M.h.cards}</div><div class="k">Gelbe Karten</div><div class="r">${M.a.cards}</div><div class="l">${LV.xs.co[0]}</div><div class="k">Ecken</div><div class="r">${LV.xs.co[1]}</div><div class="l">${LV.xs.fo[0]}</div><div class="k">Fouls</div><div class="r">${LV.xs.fo[1]}</div><div class="l">${LV.xs.of[0]}</div><div class="k">Abseits</div><div class="r">${LV.xs.of[1]}</div></div><button class="btn full" data-a="lvResume">Weiter</button>`)},
- lvResume:()=>{if(LV.htOpen)return;LV.wasRun=false;resume()},
+ lvResume:()=>{if(LV.htOpen){openBrk();return}LV.wasRun=false;resume()},
  htTab:v=>{LV.htTab=v;LV.lus={};htRender()},
  pendYes:()=>{if(!LV)return;LV.pend=null;LV.ust=[];LV.lus={};if(LV.htOpen){LV.htTab="tac";htRender()}else luRender();toast("✓ Änderungen übernommen")},
  luUndo:()=>{const x=LUU.st.pop();if(!x)return;luRestore(x);toast("↶ Letzte Änderung rückgängig");render()},
@@ -6222,7 +6260,7 @@ function openSubIn(out){const T=LV.me;if(!FM.canSub(T)){toast("Keine Wechsel meh
 function openInj(){const nd=LV.M.need,p=P(nd.e.id);LV.injWait=true;
  lvSheet(`<div class="grab"></div><h3>🩹 ${esc(p.n)} ist verletzt!</h3><div class="sm mu" style="margin-bottom:10px">Er fällt etwa ${nd.e.inj} Woche${nd.e.inj>1?"n":""} aus und muss runter.</div>${FM.canSub(LV.me)?FM.benchFor(S,LV.me,nd.e.st).map((b,i)=>`<div class="pl" ${i?"":'data-xdef="1"'} data-a="lvSubIn" data-o="${nd.e.id}" data-v="${b.id}">${av(b,"s")}<div class="nm"><b>${esc(b.n)}</b><small>${dpC(b)} ${b.p!==nd.e.st?'<span class="tag re">fremde Pos.</span>':""}</small>${vit(b)}</div>${ovrC(b.r)}</div>`).join(""):`<div class="msg bad">Kein Wechsel mehr möglich.</div>`}<button class="btn red full" style="margin-top:10px" data-a="lvPlay10">Mit 10 Mann weiterspielen</button>`);$("#lvSheet .scrim").dataset.a="noop"}
 /* v37: Halbzeit mit drei Reitern – Aufstellung · Taktik · Ansprache */
-function openHT(){LV.htOpen=true;LV.lock=true;if(!LV.htTab)LV.htTab="lu";LV.lus={};htRender(true)}
+function openHT(){LV.htOpen=true;LV.lock=true;LV.paused=true;clearTimeout(LV.t);if(!LV.htTab)LV.htTab="lu";LV.lus={};htRender(true)}
 function htRender(fresh){if(!LV)return;const M=LV.M,tab=LV.htTab||"lu",bp=Math.round(M.pos[0]/(M.pos[0]+M.pos[1])*100);
  const html=`<div class="grab"></div><h3>⏸️ Halbzeit · ${M.h.g}:${M.a.g}</h3><div class="xs mu" style="margin:-6px 0 10px">xG ${f1(M.h.xg)}–${f1(M.a.xg)} · Schüsse ${M.h.sh}–${M.a.sh} · Ballbesitz ${bp}–${100-bp} %</div>
  <div class="seg httabs">${[["lu","👥 Aufstellung"],["tac","⚖️ Taktik"],["tt","🗣️ Ansprache"]].map(([k,t])=>`<button data-a="htTab" data-v="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div>${pendBar()}
@@ -6246,7 +6284,7 @@ function htRow(e,h){const M=LV.M,T=LV.me,p=P(e.id),g=FM.gradeNow(M,T,e),r=LV.tt&
  return`<div class="pl ${my?"talked l"+rx.L:""}" data-a="lvHTpl" data-v="${e.id}">${av(p,"s")}<div class="nm"><b>${esc(p.n)}${gaTxt(e)} ${r&&h===1?`<span title="Reaktion auf die Kabinenansprache">${r.d>=.12?"🔥":r.d<=-.08?"😟":"😐"}</span>`:""}</b><small>${spC(e)} ${FM.PERS[p.ps]}${my?` · <b class="rxk">💬 ${rx.kind==="mot"?"motiviert":rx.kind==="lob"?"gelobt":"kritisiert"}</b>`:""}</small>${vit(p,ftLive(e))}${htDm(e,h)}${my?`<div class="rxq">${rx.emo} „${esc(rx.q)}“</div>`:""}</div><span class="ovr ${gcls(g)}">${gtxt(g)}</span></div>`}
 function lvXs(full){const L=S.last;if(!L||!L.st||!LV||!LV.xs)return;for(const k of["co","fo","of"])if(L.st[k]&&LV.xs[k])for(const s of[0,1])L.st[k][s]=full?LV.xs[k][s]:Math.max(L.st[k][s],LV.xs[k][s])}
 function openBrk(){if(LV.brk==="et")openET();else openHT()}
-function openET(){LV.htOpen=true;LV.lock=true;const M=LV.M,T=LV.me;
+function openET(){LV.htOpen=true;LV.lock=true;LV.paused=true;clearTimeout(LV.t);const M=LV.M,T=LV.me;
  lvSheet(`<div class="grab"></div><h3>⏱️ Verlängerung · ${M.h.g}:${M.a.g}${M.agg?` <span class="mu sm">(Gesamt ${FM.aggOf(M).join(":")})</span>`:""}</h3><div class="sm mu" style="margin-bottom:10px">30 Minuten mehr – danach Elfmeterschießen. Du kannst ${FM.talksLeft(M,T)} von ${FM.TLIM[3]} Spielern noch einmal ansprechen.</div>
  ${T.on.map(e=>htRow(e,3)).join("")}
  <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" data-a="lvSubs2">🔁 Wechsel ${T.subs}/5</button><button class="btn grow" data-a="lvTac2">${TICO[T.tac]} Taktik</button></div>
