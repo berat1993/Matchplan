@@ -1033,6 +1033,21 @@ button.lnk{background:none;border:0;color:inherit;font:inherit;text-align:left;p
 .sub.pinj{color:#ff9fb2}
 .av.lg{width:62px;height:62px}
 .av.lg{border-radius:50%;overflow:hidden}
+/* v66: Einstellungen & Versionsprotokoll */
+.hset{position:relative;flex:none;width:38px;height:38px;border-radius:12px;background:#ffffff0d;border:1px solid #2a3a5e;color:#e6ecff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.hset:active{transform:scale(.94)}
+.hset .dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff4d6a;box-shadow:0 0 0 2px #0d1528}
+.setrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;background:#ffffff08;border:1px solid #2a3a5e;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.setrow b{display:block;font-size:15px}.setrow small{display:block;color:var(--mu);font-size:12px;margin-top:2px}.setrow>i{font-style:normal;color:var(--mu);font-size:20px}
+.setinf{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px;border-top:1px solid #ffffff10}.setinf:first-of-type{border-top:0}.setinf span{color:var(--mu)}.setinf b{text-align:right}
+.tag.nwv{background:#ff4d6a;color:#fff;font-size:10.5px;padding:1px 7px;vertical-align:2px}
+ul.clog{margin:6px 0 2px;padding-left:18px}ul.clog li{font-size:13.5px;line-height:1.45;margin:4px 0}
+details.fold ul.clog{margin:0 14px 12px}
+.clogc .h2 small,details.fold>summary small{color:var(--mu);font-weight:600;font-size:11.5px;margin-left:4px}
+.tclog{display:block;margin:14px auto 0;background:none;border:0;color:var(--mu);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.clh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}.clh b{font-size:15px;flex-basis:100%}.clh small{color:var(--mu);font-size:11.5px;font-weight:600}.clh .tag{order:-1}
+details.fold>summary>span small{display:block;margin:2px 0 0}
+.btn.nwr{white-space:nowrap}
 </style></head><body>
 <div id="app"></div>
 <div id="sheetWrap" hidden></div>
@@ -3851,7 +3866,80 @@ return{INJT,injName,loadOf,rotPlan,pcCan,pcIn,susFor,susList,avkUser,COMPN,setAV
 })();
 if(typeof module!=="undefined")module.exports=FM;
 </script>
-<script>(function(G){
+<script>/* Versionsprotokoll – neuester Eintrag oben. Bei jeder neuen Version hier ergänzen (kurze Stichpunkte, Sicht des Spielers).
+   build_web.py liest die Versionsnummer aus dem ersten Eintrag. */
+const CLOG=[
+ {v:"v66",d:"20.12.2026",t:"Einstellungen & Versionsprotokoll",i:[
+  "⚙️ oben rechts neben dem Kontostand: Einstellungen & Infos",
+  "Spielstände, Backups, Stadionklang, Menümusik und Lautstärke sind jetzt dort statt unter „Verein“",
+  "Neu: Versionsprotokoll – nach jedem Update siehst du hier, was sich geändert hat",
+  "Roter Punkt am ⚙️, solange du die Neuerungen noch nicht angesehen hast",
+  "Auch auf dem Startbildschirm: „Was ist neu?“"]},
+ {v:"v65",d:"20.12.2026",t:"Angebote, Verletzungen & Rotation",i:[
+  "Info, wenn ein Spieler mit auslaufendem Vertrag ein Angebot eines anderen Vereins bekommt – mit Button „Jetzt verlängern“",
+  "Verlängerst du nicht, kann er nach zwei Wochen dort unterschreiben und geht im Sommer ablösefrei",
+  "18 Verletzungsarten mit Diagnose; ab 3 Wochen Ausfall entscheidest du über die Reha (schnell, nach Plan oder sicher)",
+  "Belastungsanzeige im Spielerprofil, hohe Ausdauer beschleunigt die Erholung",
+  "Co-Trainer schlägt bei müden Spielern eine Rotation vor – mit einem Tipp übernehmen",
+  "Spielervergleich: im Profil „Vormerken“, beim zweiten Spieler „Vergleichen“",
+  "Mehrere Textfehler in Meldungen behoben"]},
+ {v:"v64",t:"Seitenwechsel, Ausdauer & Vorverträge",i:[
+  "Ausstiegsklauseln entfernt",
+  "Seitenwechsel zur Halbzeit – das Heimteam spielt in der 1. Halbzeit von unten nach oben",
+  "Weniger Verletzungen und Rote Karten",
+  "Neues Spielerattribut Ausdauer",
+  "Sperren gelten nur noch im Wettbewerb, in dem sie entstanden sind",
+  "Drag & Drop überall nach 0,5 Sekunden Halten",
+  "Warnung vor auslaufenden Verträgen kurz vor Saisonende",
+  "Vorvertrag: Spieler mit auslaufendem Vertrag ablösefrei für den Sommer verpflichten",
+  "Freie Tage für Spieler gelten wirklich; private Termine ohne Abwesenheit des Trainers"]},
+ {v:"v63",t:"Leihen, Trainerkarussell & Saisonrückblick",i:[
+  "CPU-Vereine verleihen Talente an kleinere Klubs",
+  "Transferhistorie je Spieler und Rekordtransfers in der Chronik",
+  "Trainerkarussell: Vereine entlassen Trainer, Jobangebote auch während der Saison",
+  "Schnellere Spieltage",
+  "Stars können einen Wechselwunsch äußern",
+  "Saisonrückblick mit Meistern, Auf- und Absteigern, Pokalsiegern und Top-Transfers"]},
+ {v:"v62",t:"CPU-Transfermarkt",i:[
+  "Realistischer Transfermarkt mit rund 2.500 Wechseln im Sommer",
+  "Deadline Day mit Last-Minute-Wechseln",
+  "Transfer-Ticker unter „Transfers“"]},
+ {v:"v61",t:"Nationalteams",i:[
+  "Nationalteams mit Heimspielern und realistischer Stärke",
+  "EM- und WM-Formate je nach Jahr, Qualifikation mit Gruppen",
+  "Gastgeber haben einen Vorteil"]},
+ {v:"v60",t:"Stabilität & Balance",i:[
+  "CPU-Vereine horten kein Geld mehr",
+  "Marktwerte von Superstars realistischer",
+  "Spielstände rund 40 % kleiner"]},
+ {v:"v59",t:"Neue Ligen",i:[
+  "2. Liga Österreich, Superliga Dänemark, Super League 1 Griechenland, MLS und Brasileirão – in beiden Modi",
+  "Neue Derbys"]},
+ {v:"v58",t:"Szenarien",i:[
+  "8 Szenarien je Modus mit Ziel und Frist",
+  "Wochentage stimmen ab der 2. Saison wieder",
+  "Absturz nach Supercup-Spielen behoben"]},
+ {v:"v57",t:"Verein",i:[
+  "Namensrechte am Stadion verkaufen",
+  "Neues Stadion bauen",
+  "Trikotverkäufe und Trikot-Bestseller",
+  "Hall of Fame"]},
+ {v:"v56",t:"Vertragsklauseln",i:[
+  "Prämien, Weiterverkaufsbeteiligung und Rückkaufoption in Verträgen"]},
+ {v:"v55",t:"Supercups & Klub-WM",i:[
+  "Nationale Supercups und UEFA-Supercup",
+  "Klub-WM alle vier Jahre",
+  "Sommer-Vorbereitung: Asien- oder USA-Tour oder Testturnier"]},
+ {v:"v54",t:"Eingewöhnung & Awards",i:[
+  "Eingewöhnung nach einem Wechsel ins Ausland, Heimweh-Gespräche",
+  "Länder-Filter in der Transfersuche",
+  "Saison-Awards mit Ballon d'Or und Elf der Saison"]},
+ {v:"v53",t:"Mehr Ligen",i:[
+  "Championship, LaLiga 2 und Österreichische Bundesliga – in beiden Modi"]}
+];
+const APPV=CLOG[0].v;
+
+(function(G){
 "use strict";
 /* v45: Spielmodi – die UI arbeitet immer mit den Daten des aktiven Modus */
 FM.init(G.LG,G.CL,G.PD);if(G.CLH)FM.reg("h",G.LG,G.CLH,G.PDH);
@@ -3960,7 +4048,7 @@ async function initDb(){
 }
 
 /* ---------- shell ---------- */
-function hdr(){const c=S.club,b=S.cr[c].bal,wi=FM.winInfo(S);return`<div class="hd">${cb(c,"")}<div class="ti"><b>${esc(CL[c][0])}</b><small class="ell" style="display:block"><b class="hdd">${WDL[S.day]}, ${FM.dateOf(S).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})}</b>${wi.open?" · 🔄":""}</small></div><div class="money ${b<0?"neg":""}" data-a="toFin">${money(b)}<small>Kontostand ›</small></div></div>`}
+function hdr(){const c=S.club,b=S.cr[c].bal,wi=FM.winInfo(S);return`<div class="hd">${cb(c,"")}<div class="ti"><b>${esc(CL[c][0])}</b><small class="ell" style="display:block"><b class="hdd">${WDL[S.day]}, ${FM.dateOf(S).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})}</b>${wi.open?" · 🔄":""}</small></div><div class="money ${b<0?"neg":""}" data-a="toFin">${money(b)}<small>Kontostand ›</small></div><button class="hset" data-a="setOpen" aria-label="Einstellungen & Infos">⚙️${clogNew()?`<i class="dot"></i>`:""}</button></div>`}
 function nav(){const it=[["buero","🏠","Büro"],["kader","👥","Kader"],["trans","🔄","Transfers"],["liga","🏆","Liga"],["verein","💶","Finanzen"]];const no=S.off.length;return`<nav class="nav"><div class="in">${it.map(([k,i,t])=>`<button data-a="nav" data-v="${k}" class="${view===k?"on":""}"><i>${i}</i>${t}${k==="trans"&&no?` (${no})`:""}${k==="buero"&&unreadN()?`<span class="nbdg">${unreadN()}</span>`:""}</button>`).join("")}</div></nav>`}
 function fab(){
  const uf=FM.userFixture(S);let h="";
@@ -4457,7 +4545,6 @@ function rVerein(){
  const c=S.club,cr=S.cr[c],f=S.fin,W=FM.wageBill(S,c);let h=tabs+`<div class="card hl"><div class="row">${cb(c,"xl")}<div class="grow"><h3 style="margin:0 0 4px;font-size:20px">${esc(CL[c][0])}</h3><div class="mu sm">${FLAG[CL[c][2]]} ${LG[CL[c][2]][1]} · Stadion ${numP(FM.stCap(S,c))} Plätze</div><div class="sm" style="margin-top:4px">Trainer & Manager: <b>${esc(S.mgr)}</b></div></div></div></div>`;
  h+=`<div class="card"><div class="h2">Vorstand</div><div class="sm" style="margin-bottom:6px">Saisonziel: <b>${FM.goalText(S,S.board.goal)}</b></div><div class="meter"><i style="width:${S.board.conf}%"></i></div><div class="xs mu" style="margin-top:6px">Vertrauen ${Math.round(S.board.conf)}%. Fällt es auf 0, wirst du entlassen.</div></div>`;
  h+=`<div class="card"><div class="h2">Erfolge & Historie</div>${S.trophies.map(t=>`<div class="row sm" style="padding:4px 0">${t.k==="C"?"⭐":t.k==="E"?"🔶":"🏆"} <b>${FM.EU[t.k]?FM.EU[t.k].n:t.k==="P"?FM.CUPNAME[t.l]:"Meister "+LG[t.l][1]} ${season(t.s)}</b> <span class="mu">${esc(CL[t.c][1])}</span></div>`).join("")}${S.trophies.length?"":`<div class="sm mu" style="padding:4px 0">Noch kein Titel.</div>`}<button class="btn full" style="margin-top:8px" data-a="toChr">📜 Chronik & Rekorde</button></div>`;
- h+=`<div class="card"><div class="h2">Spiel</div><div class="sm mu" style="margin-bottom:10px">Gespeichert wird automatisch${dbOk?" – auch in deinem Konto":" auf diesem Gerät"}.</div><button class="btn pri full" data-a="toSlots">📂 Spielstände · neues Spiel</button><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" data-a="bakOpen">💾 Backup sichern</button><button class="btn grow" data-a="bakImp">📥 Backup laden</button></div>${(()=>{const b=+(lsGet("mp-bak-"+SLOT)||0),dd=b?Math.floor((Date.now()-b)/864e5):null;return`<div class="xs ${dd==null||dd>14?"bkw":"mu"}" style="margin-top:6px">${dd==null?"⚠️ Noch kein Backup dieses Spielstands":dd===0?"✅ Letztes Backup: heute":`Letztes Backup: vor ${dd} Tag${dd>1?"en":""}`}</div>`})()}<div class="row sp" style="margin-top:12px"><span class="sm">🔊 Stadionklang im Live-Spiel</span><button class="tgl ${sndOn()?"on":""}" data-a="sndTog" aria-label="Stadionklang an oder aus"><i></i></button></div><div class="row sp" style="margin-top:12px"><span class="sm">🎵 Menümusik <span class="xs mu">${MUS.st?{lofi:"· Lo-Fi",house:"· Elektro",fest:"· Festlich"}[MUS.st]:""}</span></span><button class="tgl ${musOn()?"on":""}" data-a="musTog" aria-label="Menümusik an oder aus"><i></i></button></div><button class="btn full sm" style="margin-top:12px" data-a="sndTest">🔈 Ton testen</button><div class="row" style="gap:10px;margin-top:8px;align-items:center"><span class="xs mu">Lautstärke</span><input type="range" id="musV" min="0" max="100" value="${Math.round(musVol()*100)}" class="grow rng" ${musOn()?"":"disabled"}></div><div class="xs mu c" style="margin-top:6px">Ein neues Spiel überschreibt nichts – jeder Spielstand bleibt erhalten.</div></div>`;
  return h;
 }
 
@@ -4645,6 +4732,19 @@ function balChart(){
 /* ---------- sheets ---------- */
 /* jedes Fenster hat oben rechts ein ✕ – Pflicht-Fenster geben eine eigene Schließen-Aktion mit (xa) */
 let SHX=null;
+/* ---------- v66: Einstellungen & Infos, Versionsprotokoll ---------- */
+const clogNew=()=>UIB.seenV!==APPV;
+function setSeen(){if(!clogNew())return;UIB.seenV=APPV;try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}}
+function rSettings(){const md=S&&FM.MODES[S.mode||"c"],nw=clogNew(),b=SLOT?+(lsGet("mp-bak-"+SLOT)||0):0,dd=b?Math.floor((Date.now()-b)/864e5):null;
+ return`<div class="grab"></div><h3>⚙️ Einstellungen & Infos</h3>
+ <div class="card"><div class="h2">💾 Spielstände</div><div class="sm mu" style="margin-bottom:10px">Gespeichert wird automatisch${dbOk?" – auch in deinem Konto":" auf diesem Gerät"}.</div><button class="btn pri full" data-a="toSlots">📂 Spielstände · neues Spiel</button><div class="row" style="gap:8px;margin-top:8px"><button class="btn grow sm nwr" data-a="bakOpen">💾 Backup sichern</button><button class="btn grow sm nwr" data-a="bakImp">📥 Backup laden</button></div><div class="xs ${dd==null||dd>14?"bkw":"mu"}" style="margin-top:6px">${dd==null?"⚠️ Noch kein Backup dieses Spielstands":dd===0?"✅ Letztes Backup: heute":`Letztes Backup: vor ${dd} Tag${dd>1?"en":""}`}</div><div class="xs mu" style="margin-top:6px">Ein neues Spiel überschreibt nichts – jeder Spielstand bleibt erhalten.</div></div>
+ <div class="card"><div class="h2">🔊 Ton & Musik</div><div class="row sp"><span class="sm">🔊 Stadionklang im Live-Spiel</span><button class="tgl ${sndOn()?"on":""}" data-a="sndTog" aria-label="Stadionklang an oder aus"><i></i></button></div><div class="row sp" style="margin-top:12px"><span class="sm">🎵 Menümusik <span class="xs mu">${MUS.st?{lofi:"· Lo-Fi",house:"· Elektro",fest:"· Festlich"}[MUS.st]:""}</span></span><button class="tgl ${musOn()?"on":""}" data-a="musTog" aria-label="Menümusik an oder aus"><i></i></button></div><div class="row" style="gap:10px;margin-top:12px;align-items:center"><span class="xs mu">Lautstärke</span><input type="range" id="musV" min="0" max="100" value="${Math.round(musVol()*100)}" class="grow rng" ${musOn()?"":"disabled"}></div><button class="btn full sm" style="margin-top:12px" data-a="sndTest">🔈 Ton testen</button></div>
+ <div class="card"><div class="h2">📋 Versionsprotokoll</div><button class="setrow" data-a="clogOpen"><span class="grow"><b>Version ${APPV}${nw?` <span class="tag nwv">Neu</span>`:""}</b><small>${esc(CLOG[0].t)}</small></span><i>›</i></button></div>
+ <div class="card"><div class="h2">ℹ️ Infos</div>${S?`<div class="setinf"><span>Spielmodus</span><b>${md.ic} ${md.n}</b></div><div class="setinf"><span>Trainer</span><b>${esc(S.mgr)}</b></div><div class="setinf"><span>Saison</span><b>${season(S.season)} · Woche ${S.week+1}</b></div>`:""}<div class="setinf"><span>Speicherort</span><b>${dbOk?"☁️ Konto + Gerät":"💾 Dieses Gerät"}</b></div><div class="setinf"><span>App-Version</span><b>${APPV}</b></div></div>`}
+function rClog(){const it=e=>`<ul class="clog">${e.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,hd=e=>`${e.v} · ${esc(e.t)}${e.d?` <small>${e.d}</small>`:""}`,e0=CLOG[0];
+ return`<div class="grab"></div>${S&&$("#title").hidden?`<button class="btn ghost sm" data-a="setOpen" style="margin-bottom:8px">‹ Einstellungen</button>`:""}<h3>📋 Versionsprotokoll</h3><div class="sm mu" style="margin-bottom:12px">Was sich zuletzt geändert hat – neueste Version oben.</div>
+ <div class="card clogc"><div class="clh"><span class="tag nwv">Aktuell</span><b>${e0.v} · ${esc(e0.t)}</b>${e0.d?`<small>${e0.d}</small>`:""}</div>${it(e0)}</div>${CLOG.slice(1).map(e=>fold(`<span>${hd(e)}</span>`,`<div>${it(e)}</div>`)).join("")}`}
+function openSettings(){openSheet(rSettings)}
 function openSheet(fn,xa){sheetFn=fn;SHX=xa||null;const el=$("#sheetWrap");el.innerHTML=`<div class="scrim" data-a="scrim"><div class="shw"><button class="xcl" data-a="sheetX" aria-label="Schließen">✕</button><div class="sheet" id="sheet">${fn()}</div></div></div>`;el.hidden=false}
 function reSheet(){if(sheetFn&&!$("#sheetWrap").hidden){const sc=$("#sheet").scrollTop;$("#sheet").innerHTML=sheetFn();$("#sheet").scrollTop=sc}}
 function closeSheet(){$("#sheetWrap").hidden=true;$("#sheetWrap").innerHTML="";sheetFn=null;NG=null;SHX=null}
@@ -5309,11 +5409,13 @@ function startLive(quick){
  let hn=0;try{hn=+localStorage.getItem("mp_lvhint")||0;localStorage.setItem("mp_lvhint",hn+1)}catch(e){}if(hn<3)setTimeout(()=>toast("Tipp: Eigene Spieler antippen = ansprechen (2× im Spiel, 3× in der Halbzeit) · „Bank“ = Aufstellung, Wechsel und Vorschläge · Gegner antippen = Infos"),1200);
 }
 ACT.playLive=()=>startLive(false);ACT.playQuick=()=>startLive(true);
+ACT.setOpen=()=>openSettings();
+ACT.clogOpen=()=>{const nw=clogNew();setSeen();openSheet(rClog);if(!$("#title").hidden){$("#sheetWrap").style.zIndex="96";if(nw)rTitle()}else if(nw&&S){render.keep=true;render()}};
 ACT.bakOpen=()=>openBak();ACT.bakFile=()=>{bakFile();if(SLOT)lsSet("mp-bak-"+SLOT,String(Date.now()))};ACT.bakCopy=()=>{bakCopy();if(SLOT)lsSet("mp-bak-"+SLOT,String(Date.now()))};ACT.bakImp=()=>{openImp();if(!$("#title").hidden)$("#sheetWrap").style.zIndex="96"};ACT.bakPaste=()=>{const t=$("#bakT");bakLoad(t?t.value:"")};
-ACT.musTog=()=>{UIB.mus=!musOn();try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}toast(musOn()?"🎵 Menümusik an":"🔇 Menümusik aus");if(musOn())audioUnlock();else musGo(null);if(!$("#title").hidden)rTitle();if(S){render.keep=true;render()}};
+ACT.musTog=()=>{UIB.mus=!musOn();try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}toast(musOn()?"🎵 Menümusik an":"🔇 Menümusik aus");if(musOn())audioUnlock();else musGo(null);if(!$("#title").hidden)rTitle();if(S){render.keep=true;render()}reSheet()};
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="musV")musSetVol(+e.target.value/100)});
 ACT.sndTest=()=>{const c=actx();if(!c){toast("❌ Dieses Gerät/diese Ansicht unterstützt keinen Web-Ton.");return}const go=()=>{if(sndOn()){fanBus();fanDim(1);sfx("w1");setTimeout(()=>sfx("kick"),450);setTimeout(()=>sfx("goal"),800)}musUpdate()};if(c.state==="running")go();else{const r=c.resume();if(r&&r.then)r.then(go).catch(()=>{})}setTimeout(()=>{const nm={running:"läuft",suspended:"pausiert",interrupted:"unterbrochen",closed:"geschlossen"}[c.state]||c.state;toast(`🔈 Ton-Test · Audio: ${nm}${sndOn()?"":" · Stadionklang aus"}${musOn()?` · Musik: ${MUS.st?{lofi:"Lo-Fi",house:"Elektro",fest:"Festlich"}[MUS.st]:"startet nicht"}`:" · Musik aus"}`)},700)};
-ACT.sndTog=()=>{UIB.snd=!sndOn();try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}toast(sndOn()?"🔊 Stadionklang an":"🔇 Stadionklang aus");render.keep=true;render()};
+ACT.sndTog=()=>{UIB.snd=!sndOn();try{localStorage.setItem("mp-uib",JSON.stringify(UIB))}catch(e){}toast(sndOn()?"🔊 Stadionklang an":"🔇 Stadionklang aus");render.keep=true;render();reSheet()};
 function afterUserGame(){const L=S.last,pos0=FM.posOf(S,S.club);if(L)L.g=S.week*7+S.day;FM.playDay(S);save(true);render();
  const k=L.k||"L",fx=FM.weekFx(S,S.week).filter(d=>d.k===k&&FM.fxDay(d)===S.day&&(FM.EU[k]?(d.md!=null?(FM.euC(S,k).g.find(g=>g.includes(S.club))||[]).includes(d.f[0]):true):k==="P"?d.l===FM.cupL(CL[S.club][2]):d.l===CL[S.club][2])),pos1=FM.posOf(S,S.club),dp=pos0-pos1;
  const extra=`<div class="card"><div class="h2">${k==="L"?`${esc(LG[CL[S.club][2]][1])} – Ergebnisse`:k==="P"?"Pokal – Ergebnisse":`${FM.EU[k].n} – Ergebnisse`}${k==="L"?` <span class="tag ${dp>0?"mi":dp<0?"re":""}">Platz ${pos1} ${dp>0?`▲${dp}`:dp<0?`▼${-dp}`:"="}</span>`:""}</div>${fx.map(d=>fxRow(d.f)).join("")}</div>`;
@@ -6172,7 +6274,7 @@ const ago=t=>{const m=Math.round((Date.now()-(t||0))/60000);return m<1?"gerade e
 function slotCard(m,i){const c=m.club,MD=m.mode==="h"?"h":"c",DD=FM.dataOf(MD),K=DD.CL[c];if(c==null||!K)return"";const conf=TS.del===m.id,lgi=m.l!=null?m.l:DD.CL0?DD.CL0[c]:K[2];return`<div class="slc ${conf?"del":""} ${i===0?"top":""}">${conf?`<div class="b" style="margin-bottom:4px">Spielstand „${esc(K[0])}“ (${esc(m.mgr)}) wirklich löschen?</div><div class="xs mu" style="margin-bottom:10px">Das kann nicht rückgängig gemacht werden.</div><div class="row" style="gap:8px"><button class="btn grow" data-a="tDelNo">Abbrechen</button><button class="btn red grow" data-a="tDelYes" data-v="${m.id}">🗑️ Löschen</button></div>`:`<div class="row" style="gap:12px" data-a="tLoad" data-v="${m.id}"><span class="cb l" style="--c1:${K[3]};--c2:${K[4]}">${esc(K[1])}</span><div class="grow" style="min-width:0"><b class="ell" style="display:block;font-size:16px">${esc(K[0])}</b><div class="sm mu ell">${esc(m.mgr)} · ${FLAG[lgi]} ${esc(DD.LG[lgi][1])}</div>${MD==="h"?`<div class="xs slm">⏳ Zeitreise</div>`:""}<div class="xs mu" style="margin-top:3px">Saison ${season(m.season)} · Woche ${m.week+1} · Platz ${m.pos}</div><div class="xs mu">${money(m.bal,1)}${m.tr?` · 🏆 ${m.tr}`:""} · ${ago(m.at)}</div></div><span class="slp">▶</span></div><button class="sld" data-a="tDel" data-v="${m.id}" aria-label="Löschen">🗑️</button>`}</div>`}
 function rTitle(){
  const t=$("#title");let h=`<div class="in"><button class="tmu" data-a="musTog" aria-label="Menümusik an oder aus">${musOn()?"🎵":"🔇"}</button><div class="logo">Matchplan<small>Fußball-Manager · Saison ${S&&TS.step===0?season(S.season):season(FM.MODES[TS.m||"c"].s0)}</small></div>`;
- if(TS.step===0){const sl=slots();h+=`<div class="sm b mu" style="margin:26px 2px 8px;letter-spacing:.06em">DEINE SPIELSTÄNDE (${sl.length})</div>${sl.map(slotCard).join("")}${sl.length<MAXSL?`<button class="btn gold full" style="height:52px;font-size:16px;margin-top:6px" data-a="tNew">＋ Neues Spiel</button>`:`<div class="msg cnt">Maximal ${MAXSL} Spielstände – lösche einen, um ein neues Spiel zu starten.</div>`}<button class="btn ghost full" style="margin-top:10px" data-a="bakImp">📥 Backup laden</button><div class="xs mu c" style="margin-top:12px">${dbOk?"☁️ Spielstände werden auch in deinem Konto gesichert.":"💾 Spielstände liegen auf diesem Gerät."}</div>`}
+ if(TS.step===0){const sl=slots();h+=`<div class="sm b mu" style="margin:26px 2px 8px;letter-spacing:.06em">DEINE SPIELSTÄNDE (${sl.length})</div>${sl.map(slotCard).join("")}${sl.length<MAXSL?`<button class="btn gold full" style="height:52px;font-size:16px;margin-top:6px" data-a="tNew">＋ Neues Spiel</button>`:`<div class="msg cnt">Maximal ${MAXSL} Spielstände – lösche einen, um ein neues Spiel zu starten.</div>`}<button class="btn ghost full" style="margin-top:10px" data-a="bakImp">📥 Backup laden</button><div class="xs mu c" style="margin-top:12px">${dbOk?"☁️ Spielstände werden auch in deinem Konto gesichert.":"💾 Spielstände liegen auf diesem Gerät."}</div><button class="tclog" data-a="clogOpen">📋 ${APPV} · Was ist neu?${clogNew()?` <span class="tag nwv">Neu</span>`:""}</button>`}
  else if(TS.step===1){h+=`${slots().length?`<button class="btn ghost sm" style="margin-top:10px" data-a="tBack">← Spielstände</button>`:""}${modePick()}<p class="mu" style="margin:10px 0 22px">${modeIntro()}</p><div class="sm b mu" style="margin-bottom:6px">DEIN NAME</div><input id="mgrName" style="width:100%;margin-bottom:18px" placeholder="z. B. Berat Satilmis" value="${esc(TS.name)}" maxlength="30"><button class="scnb" data-a="tScn"><span>🎯</span><div class="grow"><b>Szenario spielen</b><small>${FM.scnList(TS.m).length} Aufgaben mit Ziel und Frist – z. B. „${esc(FM.scnList(TS.m)[0].n)}“</small></div>›</button><div class="sm b mu" style="margin-bottom:8px">ODER FREI SPIELEN – WÄHLE EINE LIGA</div><div class="lgt">${LORD.filter(i=>CL.some((_,c)=>FM.lg0(c)===i)).map(i=>`<button data-a="tLg" data-v="${i}"><span>${FLAG[i]}</span><b>${LG[i][1]}</b><small>${LG[i][2]} · ${CL.filter((_,c)=>FM.lg0(c)===i).length} Teams</small></button>`).join("")}</div>`}
  else if(TS.step===2){if(!PREV){PREV=FM.newGame(0,"x");if(S&&FM.modeOf(S)===FM.curMode())FM.applyLgm(S)}const l=TS.l,cs=CL.map((_,c)=>c).filter(c=>FM.lg0(c)===l).sort((a,b)=>FM.repOf(PREV,b)-FM.repOf(PREV,a)),t2=FM.tierOf(l)===2,sm=cs.length<=12;
   h+=`<div class="row sp" style="margin:14px 0 12px"><b style="font-size:18px">${FLAG[l]} ${LG[l][1]}</b><button class="btn sm" data-a="tBack1">← Liga</button></div><div class="sm mu" style="margin-bottom:10px">Wähle deinen Verein. Starke Klubs = hohe Erwartungen.</div>${cs.map((c,i)=>{const g=i===0?"Meister":t2?(i<=5?"Aufstieg":i<=9?"Obere Hälfte":"Klassenerhalt"):sm?(i<=2?"Top 3":i<=5?"Europa":"Klassenerhalt"):i<=2?"Top 4":i<=5?"Europa":i<=8?"Top 9":i<=11?"Mittelfeld":"Klassenerhalt";const bud=PREV.cr[c].R*.3;return`<button class="clb" data-a="tClub" data-v="${c}">${cb(c,"l")}<div class="grow"><b>${esc(CL[c][0])}</b><div class="sm mu">Stärke ${FM.repOf(PREV,c).toFixed(1)} · Budget ~${money(bud,1)} · Ziel: ${g}</div></div>›</button>`}).join("")}`}
