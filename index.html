@@ -4927,7 +4927,7 @@ function sellToCpu(S,o,cl){const p=S.pl[o.id];if(!p||p.c!==S.club||p.ln||!isWin(
  news(S,"💰","Verkauft",`${p.n} wechselt für ${fmtM(f)} zu ${CL[o.c][0]}${cl==="wv"?` – mit ${WVS} % Weiterverkaufsbeteiligung`:cl==="rk"?` – mit Rückkaufoption (${fmtM(p.rk.f)} bis Sommer ${S.season+3})`:""}.`,{pid:p.id});return true}
 function haggle(S,o){if(o.hg)return{r:"no",tx:"Mehr ist nicht drin."};o.hg=1;const x=R();if(x<.5){o.fee=mvRound(o.fee*1.12);return{r:"up",tx:`${CL[o.c][0]} erhöht auf ${fmtM(o.fee)}.`}}if(x<.8)return{r:"stay",tx:`${CL[o.c][0]} bleibt bei ${fmtM(o.fee)}.`};S.off=S.off.filter(x=>x!==o);return{r:"gone",tx:`${CL[o.c][0]} zieht das Angebot zurück.`}}
 /* ---------- v40: Leihgeschäfte ---------- */
-const LOANMAX=5,ROLEN=["Ergänzungsspieler","Rotation","Stammspieler"],lnR=x=>x<50?0:mvRound(x);
+const LOANMAX=9,ROLEN=["Ergänzungsspieler","Rotation","Stammspieler"],lnR=x=>x<50?0:mvRound(x);
 function lnAct(S){return(S.loans||(S.loans=[])).map(id=>S.pl[id]).filter(p=>p&&p.ln)}
 function lnOut(S){return lnAct(S).filter(p=>p.ln.f===S.club)}
 function lnIn(S){return lnAct(S).filter(p=>p.ln.t===S.club)}
@@ -5319,6 +5319,8 @@ if(typeof module!=="undefined")module.exports=FM;
 <script>/* Versionsprotokoll – neuester Eintrag oben. Bei jeder neuen Version hier ergänzen (kurze Stichpunkte, Sicht des Spielers).
    build_web.py liest die Versionsnummer aus dem ersten Eintrag. */
 const CLOG=[
+ {v:"v79",d:"24.12.2026",t:"Mehr Leihspieler",i:[
+  "Du darfst jetzt bis zu 9 Leihspieler gleichzeitig im Kader haben (bisher 5) – in beiden Modi"]},
  {v:"v78",d:"23.12.2026",t:"Auszeichnungen, Deadline Day live, kürzere Simulation im Transferfenster",i:[
   "Nach dem Saisonabschluss folgt eine eigene Seite mit Auszeichnungen – „Dein Team“ und „Weltweit“",
   "Weltweit: Ballon d'Or mit Podium und Top 10, Goldener Schuh (bester Torjäger Europas), bester Vorlagengeber Europas, Torjäger der Welt, bester Torhüter, Verteidiger, Mittelfeldspieler, Stürmer, bester junger Spieler, Spieler und Torschützenkönig der Champions League und Europa League, Trainer des Jahres, Elf der Saison",
